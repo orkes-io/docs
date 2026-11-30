@@ -6,7 +6,7 @@ description: "Learn how to integrate Common Room with Orkes Conductor to automat
 # Common Room Integration with Orkes Conductor
 
 :::info Available since
-- v5.3.0 and later
+- v5.7.0 and later
 :::
 
 Integrating Common Room with Orkes Conductor lets you build workflows that interact with your Common Room using the following operations:
@@ -32,27 +32,27 @@ This guide explains how to set up and use the integration. Here’s an overview:
 
 ## Step 1: Get the Common Room credentials
 
-To integrate Common Room with Orkes Conductor, get the API key from Common Room.
+To integrate Common Room with Orkes Conductor, get the API token from Common Room.
 
-### Get the API key
+### Get the API token
 
-**To get the API key:**
+**To get the API token:**
 
 1. Log in to the [Common Room](https://app.commonroom.io/).
-2. Go to **Settings** > **API Keys**.
-3. Select **Create New API Key**.
-4. Enter a descriptive name for your key.
-5. Copy and store the API key as it will be shown only once.
+2. Go to **Settings** > **API/CLI tokens**.
+3. Select **New Token**. The token is generated immediately.
+4. Copy and store the token as it will be shown only once.
 
 ### Get the Destination Source ID
 
-The Destination Source ID is required for the [Add or Edit User](/content/integrations/common-room-operations#add-or-edit-user) and [Add or Edit Activity](/content/integrations/common-room-operations#add-or-edit-activity) operations.
+The Destination Source ID is required for the [Add or Edit User](/content/integrations/common-room-operations#add-or-edit-user) and [Add or Edit Activity](/content/integrations/common-room-operations#add-or-edit-activity) operations. Common Room shows this value as **Destination ID**.
 
 **To get the Destination Source ID:**
 
-1. Go to **Settings** > **Signals** on your Common Room console.
-2. Select **Add Signal** > **API Signal**, or select an existing API Signal.
-3. Copy the **Destination Source ID** from the signal configuration.
+1. Go to **Settings** > **Signals and integrations** on your Common Room console.
+2. In the **API** card, select **Add More**.
+3. Select an existing configuration or create a new one.
+4. Copy the **Destination ID**.
 
 For more information, refer to the [Common Room API Signal Documentation](https://www.commonroom.io/docs/signals/custom-integrations/zapier-api/#create-an-api-signal).
 
@@ -72,7 +72,7 @@ After obtaining the credentials, add a Common Room integration to your Conductor
 | Parameter | Description | Required/Optional |
 | --------- | ----------- | ----------------- |
 | Integration name | A name for the integration. | Required. | 
-| API Key | The Admin API key retrieved from Common Room in [Step 1](/content/integrations/common-room#get-the-api-key). | Required. | 
+| Room API Token | The Common Room API token created in [Step 1](/content/integrations/common-room#get-the-api-token). | Required. | 
 | Description | A description of the integration. | Required. | 
 
 <ol start="5">
