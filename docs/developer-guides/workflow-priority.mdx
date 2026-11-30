@@ -18,7 +18,7 @@ You can give a workflow a priority from 0 to 99 when you start it. A lower numbe
 
 | Priority | Behavior |
 | -------- | -------- |
-| 1 to 99 | Handled ahead of any workflow started without a priority. Within this range, 1 is served first. |
+| 1 to 99 | Handled ahead of any workflow started without a priority. Within this range, tasks from priority 1 are handed to workers first. |
 | 0 (default) | Used when you don't set a priority. Ranks below all of 1 to 99. Workflows with no priority are handled roughly in the order they were started, oldest first. |
 
 ### Priority of sub-workflows and event handlers
@@ -89,11 +89,11 @@ workflow_id = workflow_client.start_workflow(request)
 <TabItem value="javascript" label="JavaScript">
 
 ```javascript
-const workflowId = await workflow.startWorkflow(
-  input,
-  correlationId,
-  5 // priority
-);
+const workflowId = await executor.startWorkflow({
+  name: "order-processing-workflow",
+  version: 1,
+  priority: 5,
+});
 ```
 
 </TabItem>
@@ -213,21 +213,20 @@ Priority decides which waiting task is handed out next when tasks of the same ty
 - **It doesn't work across task types or domains**. Priority orders tasks within one task type in one domain. A high-priority task on a busy task type still waits for a worker of that type.
 - **It is lost on delayed or throttled tasks**. If a task is held back, it rejoins the queue by time rather than by priority. See [Delayed and throttled tasks](#delayed-and-throttled-tasks).
 - **It doesn't affect workflow-level limits**. Workflows waiting for a concurrency slot are let through in arrival order, not by priority.
-- **It isn't exact**. Servers fetch queued tasks in batches, so a high-priority task that arrives just after a batch was fetched may wait briefly behind it.
 
 ### Delayed and throttled tasks
 
 A task loses its priority advantage when it is held back. This happens when:
 
-- it hits a concurrency or rate limit
 - it is retried with a delay
+- it hits a concurrency or rate limit
 - it asks to be checked again later
 
-Under heavy load, that task can end up behind newer tasks that are ready to run straight away. This describes clusters that use Redis for task queues. Clusters that use Postgres for task queues order held-back tasks differently.
+Under heavy load, that task can end up behind newer tasks that are ready to run straight away.
 
 ## Best practices
 
 - **Use priority to favour urgent work when there's a backlog, not to guarantee speed**. Priority only reorders tasks that are already waiting.
 - **Use a separate task domain for guaranteed capacity**. If you need isolation for critical workloads, run them in a separate task domain with their own workers.
-- **Be careful combining priority with throttling**. Task rate limits, concurrency limits, and retry delays make tasks lose their advantage.
+- **Be careful combining priority with task rate limits, concurrency limits, and retry delays**. A task that is delayed or held back loses its advantage.
 - **Set priority explicitly when you use it**. Default-priority workflows are always handled after any workflow that has one.
