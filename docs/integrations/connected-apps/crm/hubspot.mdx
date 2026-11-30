@@ -6,47 +6,10 @@ description: "Learn how to integrate HubSpot with Orkes Conductor to automate yo
 # HubSpot Integration with Orkes Conductor
 
 :::info Available since
-- v5.3.0 and later
+- v5.7.0 and later
 :::
 
-Integrating HubSpot with Orkes Conductor lets you build workflows that interact with your HubSpot CRM using the following operations:
-
-- Create Contact
-- Get Contact
-- List Contacts
-- Search Contacts
-- Search Contacts by Email
-- Update Contact
-- Delete Contact
-- Create Company
-- Get Company
-- List Companies
-- Search Companies
-- Search Companies by Domain
-- Update Company
-- Delete Company
-- Get Deal Pipelines
-- Get Ticket Pipelines
-- Create Deal
-- Get Deal
-- List Deals
-- Search Deals
-- Update Deal
-- Delete Deal
-- Create Ticket
-- Get Ticket
-- List Tickets
-- Update Ticket
-- Delete Ticket
-- Create Note
-- Get Note
-- List Notes
-- Delete Note
-- Create Association
-- Get Associations
-- Get Owners
-- Get Form Fields
-- Submit Form
+Integrating HubSpot with Orkes Conductor lets you build workflows that manage records in your HubSpot CRM, including contacts, companies, deals, tickets, notes, associations, pipelines, owners, and forms.
 
 This guide explains how to set up and use the integration. Here’s an overview:
 
@@ -56,39 +19,43 @@ This guide explains how to set up and use the integration. Here’s an overview:
 
 ## Step 1: Get the HubSpot credentials
 
-To integrate HubSpot with Orkes Conductor, create a private (legacy) application in Hubspot and retrieve the access token.
+To integrate HubSpot with Orkes Conductor, create a service key in HubSpot and copy its token. Use a HubSpot account service key or an approved account-level app access token. Do not use a personal user token.
 
-**To retrieve the access token:**
+**To create a service key:**
 
 <ol>
 <li>Log in to <a href="https://app.hubspot.com/">HubSpot</a>.</li>
 <li>Select the settings icon (⚙) in the top navigation bar.</li>
-<li>Go to <strong>Integrations</strong> &gt; <strong>Legacy Apps</strong>.</li>
-<li>Select <strong>Create legacy app</strong>.</li>
-<li>Enter a name and description for your app.</li>
-<li>Go to the <strong>Scopes</strong> tab and add the required scopes based on your use case.</li>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Service Keys</strong>.</li>
+<li>Select <strong>Create service key</strong>.</li>
+<li>Enter a name for the service key. The name must be unique in your HubSpot account.</li>
+<li>Select <strong>Add new scope</strong>, tick the scopes required for the operations you plan to use, and select <strong>Update</strong>.</li>
 </ol>
 
 | Scope | Operations |
 | ----- | ---------- |
-| crm.objects.contacts.read | Get Contact, List Contacts, Search Contacts, Search Contacts by Email | 
-| crm.objects.contacts.write | Create Contact, Update Contact, Delete Contact | 
-| crm.objects.companies.read | Get Company, List Companies, Search Companies, Search Companies by Domain | 
-| crm.objects.companies.write | Create Company, Update Company, Delete Company | 
-| crm.objects.deals.read | Get Deal, List Deals, Search Deals, Get Deal Pipelines | 
-| crm.objects.deals.write | Create Deal, Update Deal, Delete Deal | 
-| crm.objects.owners.read | Get Owners | 
-| tickets | Create Ticket, Get Ticket, List Tickets, Update Ticket, Delete Ticket, Get Ticket Pipelines | 
-| forms | Get Form Fields, Submit Form | 
+| crm.objects.contacts.read | Get Contact, List Contacts, Search Contacts, Search Contacts By Email |
+| crm.objects.contacts.write | Create Contact, Update Contact, Delete Contact |
+| crm.objects.companies.read | Get Company, List Companies, Search Companies, Search Companies By Domain |
+| crm.objects.companies.write | Create Company, Update Company, Delete Company |
+| crm.objects.deals.read | Get Deal, List Deals, Search Deals, Get Deal Pipelines |
+| crm.objects.deals.write | Create Deal, Update Deal, Delete Deal |
+| crm.objects.owners.read | Get Owners |
+| crm.objects.tickets.read | Get Ticket, List Tickets, Get Ticket Pipelines |
+| crm.objects.tickets.write | Create Ticket, Update Ticket, Delete Ticket |
+| forms | Get Form Fields |
+
+Note and association operations use the scopes of the objects involved. HubSpot has no separate notes scope.
 
 <ol start="7">
-<li>Select <strong>Create app</strong>.</li>
-<li>Go to the <strong>Auth</strong> tab and copy the <strong>Access Token</strong>.</li>
+<li>Select <strong>Create</strong> and copy the token.</li>
 </ol>
 
 ## Step 2: Add an integration for HubSpot
 
 After obtaining the credentials, add a HubSpot integration to your Conductor cluster.
+
+**To create an integration:**
 
 <ol>
 <li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
@@ -100,7 +67,7 @@ After obtaining the credentials, add a HubSpot integration to your Conductor clu
 | Parameter | Description | Required/Optional |
 | --------- | ----------- | ----------------- |
 | Integration name | A name for the integration. | Required. | 
-| API Key | The Access Token copied in [Step 1](/content/integrations/hubspot#step-1-get-the-hubspot-credentials). | Required. | 
+| Service Key / Access Token | The HubSpot account service key or approved account-level app access token generated from [Step 1](/content/integrations/hubspot#step-1-get-the-hubspot-credentials). Do not use a personal user token. | Required. | 
 | Description | A description of the integration. | Required. | 
 
 <ol start="5">
@@ -130,15 +97,15 @@ The following operations are available for use with this integration.
 | [Create Contact](/content/integrations/hubspot-operations#create-contact) | Creates a new contact in HubSpot. |
 | [Get Contact](/content/integrations/hubspot-operations#get-contact) | Retrieves a contact by ID from HubSpot. |
 | [List Contacts](/content/integrations/hubspot-operations#list-contacts) | Lists contacts from HubSpot with optional pagination and sorting. |
-| [Search Contacts](/content/integrations/hubspot-operations#search-contacts) | Searches contacts in HubSpot using a query string. |
-| [Search Contacts by Email](/content/integrations/hubspot-operations#search-contacts-by-email) | Searches contacts in HubSpot by exact email address. |
+| [Search Contacts](/content/integrations/hubspot-operations#search-contacts) | Searches contacts in HubSpot by email. |
+| [Search Contacts By Email](/content/integrations/hubspot-operations#search-contacts-by-email) | Searches contacts in HubSpot by exact email address. |
 | [Update Contact](/content/integrations/hubspot-operations#update-contact) | Updates an existing contact in HubSpot. |
 | [Delete Contact](/content/integrations/hubspot-operations#delete-contact) | Deletes a contact from HubSpot. |
 | [Create Company](/content/integrations/hubspot-operations#create-company) | Creates a new company in HubSpot. |
 | [Get Company](/content/integrations/hubspot-operations#get-company) | Retrieves a company by ID from HubSpot. |
 | [List Companies](/content/integrations/hubspot-operations#list-companies) | Lists companies from HubSpot with optional pagination and sorting. |
 | [Search Companies](/content/integrations/hubspot-operations#search-companies) | Searches companies in HubSpot by name. |
-| [Search Companies by Domain](/content/integrations/hubspot-operations#search-companies-by-domain) | Searches companies in HubSpot by domain name. |
+| [Search Companies By Domain](/content/integrations/hubspot-operations#search-companies-by-domain) | Searches companies in HubSpot by domain name. |
 | [Update Company](/content/integrations/hubspot-operations#update-company) | Updates an existing company in HubSpot. |
 | [Delete Company](/content/integrations/hubspot-operations#delete-company) | Deletes a company from HubSpot. |
 | [Get Deal Pipelines](/content/integrations/hubspot-operations#get-deal-pipelines) | Retrieves all deal pipelines and their stages from HubSpot. |
@@ -169,4 +136,4 @@ The following operations are available for use with this integration.
 <li>Select <strong>Execute</strong> to run the workflow.</li>
 </ol>
 
-For the complete operations parameters and output reference, see [HubSpot Operation Reference](/content/integrations/hubspot-operations).
+For the complete operations parameters and output reference, see [HubSpot Operations Reference](/content/integrations/hubspot-operations).
