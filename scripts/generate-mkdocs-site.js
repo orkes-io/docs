@@ -1158,13 +1158,45 @@ function transformUrl(rawUrl, sourceRel) {
   return rawUrl;
 }
 
+// Links that point at a URL listed in docs-redirects.json are rewritten to the
+// final URL, so pages do not link through a redirect hop.
+let redirectTargets = null;
+function loadRedirectTargets() {
+  if (redirectTargets) return redirectTargets;
+  redirectTargets = new Map();
+  const file = path.join(ROOT, "docs-redirects.json");
+  if (fs.existsSync(file)) {
+    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const [from, to] of Object.entries(raw)) {
+      redirectTargets.set(from.replace(/^\/+|\/+$/g, ""), to.replace(/^\/+|\/+$/g, ""));
+    }
+  }
+  return redirectTargets;
+}
+
+function resolveRedirectedUrl(url) {
+  const prefix = `${BASE_URL}/`;
+  if (!url.startsWith(prefix)) return url;
+  const match = url.slice(prefix.length).match(/^([^?#]*?)\/?([?#].*)?$/);
+  if (!match) return url;
+  let route = match[1];
+  const rest = match[2] || "";
+  const targets = loadRedirectTargets();
+  for (let hops = 0; hops < 5 && targets.has(route); hops++) {
+    const target = targets.get(route);
+    if (target.includes("#") && rest.startsWith("#")) return url;
+    route = target;
+  }
+  return `${prefix}${route}${rest}`;
+}
+
 function rewriteLinks(body, sourceRel) {
   let output = body.replace(/(!?\[[^\]]*\]\()([^)]+)(\))/g, (all, prefix, url, suffix) => {
-    return `${prefix}${transformUrl(url.trim(), sourceRel)}${suffix}`;
+    return `${prefix}${resolveRedirectedUrl(transformUrl(url.trim(), sourceRel))}${suffix}`;
   });
   output = output.replace(
     /\b(href|src)=["']([^"']+)["']/g,
-    (all, attr, url) => `${attr}="${transformUrl(url, sourceRel)}"`,
+    (all, attr, url) => `${attr}="${resolveRedirectedUrl(transformUrl(url, sourceRel))}"`,
   );
   return output;
 }
@@ -3193,8 +3225,11 @@ function makeHomePage() {
 hide:
   - navigation
   - toc
-description: "Orkes Conductor documentation for building durable workflows, API orchestration, microservice orchestration, and AI agent orchestration."
+title: "Orkes Conductor Documentation: Durable Workflows & AI Agents"
+description: "Orkes Conductor documentation: guides, tutorials, SDK and API reference, and task and integration docs for developers."
 ---
+
+<h1 id="orkes-conductor-documentation">Orkes Conductor Documentation</h1>
 
 ${body}`;
 }
@@ -4246,7 +4281,11 @@ copyright: Orkes, Inc.
   if (fs.existsSync(redirectsFile)) {
     const redirects = JSON.parse(read(redirectsFile));
     const entries = Object.entries(redirects)
-      .map(([from, to]) => `        ${from}.md: ${to}.md`)
+      .map(([from, to]) => {
+        // A target may carry an anchor (page#section); the .md goes before it.
+        const [toPage, toAnchor] = to.split("#");
+        return `        ${from}.md: ${toPage}.md${toAnchor ? `#${toAnchor}` : ""}`;
+      })
       .join("\n");
     if (entries) {
       mkdocsOut = mkdocsOut.replace(
@@ -4684,7 +4723,9 @@ function writeOverrides() {
 {% endblock %}
 
 {% block htmltitle %}
-  {% if page and not page.is_homepage %}
+  {% if page and (page.is_homepage or page.url in ["", ".", "index.html"]) and page.meta and page.meta.title %}
+    <title>{{ page.meta.title | striptags }}</title>
+  {% elif page and not page.is_homepage %}
     {% set resolved_title = page.meta.title if page.meta and page.meta.title else page.title %}
     <title>{{ resolved_title | striptags }} | Orkes Docs</title>
   {% else %}
@@ -4712,7 +4753,7 @@ ${fontLinksBlock(ossFontUrls)}
   main = main.replace(
     /{% set page_title = page\.title ~ " — " ~ config\.site_name if page and page\.title else config\.site_name ~ " — Durable Execution Engine" %}/,
     `{% set resolved_title = page.meta.title if page and page.meta and page.meta.title else page.title if page and page.title else "" %}
-  {% set page_title = resolved_title ~ " | Orkes Docs" if resolved_title else "Orkes Conductor Docs" %}`,
+  {% set page_title = resolved_title if page and (page.is_homepage or page.url in ["", ".", "index.html"]) and page.meta and page.meta.title else resolved_title ~ " | Orkes Docs" if resolved_title else "Orkes Conductor Docs" %}`,
   );
   // Define the schema/JSON-LD vars the TechArticle block needs. Anchored on the
   // page_url `{% set %}` line in whatever form the OSS main.html uses — the
@@ -4761,7 +4802,7 @@ ${fontLinksBlock(ossFontUrls)}
       {
         "@type": "WebSite",
         "@id": "{{ config.site_url }}#website",
-        "name": "Agentic Workflow Engine",
+        "name": "Orkes Conductor Documentation",
         "url": "{{ config.site_url }}",
         "publisher": { "@id": "https://orkes.io/#organization" },
         "inLanguage": "en"
@@ -4955,7 +4996,7 @@ ${fontLinksBlock(ossFontUrls)}
     let notFound = read(notFoundPath);
     notFound = notFound
       .replace(/{{ config\.site_url }}quickstart\//g, "{{ config.site_url }}quickstarts")
-      .replace(/{{ config\.site_url }}devguide\/ai\//g, "{{ config.site_url }}ai-orchestration");
+      .replace(/{{ config\.site_url }}devguide\/ai\//g, "{{ config.site_url }}developer-guides/ai-orchestration");
     write(notFoundPath, notFound);
   }
 }
