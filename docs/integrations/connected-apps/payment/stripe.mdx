@@ -6,7 +6,7 @@ description: "Learn how to integrate Stripe with Orkes Conductor to automate you
 # Stripe Integration with Orkes Conductor
 
 :::info Available since
-- v5.3.0 and later
+- v5.7.0 and later
 :::
 
 Integrating Stripe with Orkes Conductor lets you build workflows that interact with your Stripe using the following operations:
@@ -45,10 +45,10 @@ To integrate Stripe with Orkes Conductor, get the API key from Stripe.
 
 **To get the API key:**
 
-1. Log in to [Stripe](https://stripe.com).
-2. Select the settings icon on the top-right.
-3. Go to **Developers** > **API keys**.
-4. Copy the **Secret key** (starts with `sk_test_` for test mode or `sk_live_` for live mode).
+1. Log in to [Stripe](https://dashboard.stripe.com/).
+2. Select **Developers** from the bottom-left menu.
+3. Go to the **API keys** tab.
+4. Under **Standard keys**, copy the **Secret key** (starts with `sk_test_` for test mode or `sk_live_` for live mode).
 
 For testing, use the test mode API keys and for production use the live mode keys.
 
@@ -68,8 +68,8 @@ After obtaining the credentials, add a Stripe integration to your Conductor clus
 | Parameter | Description | Required/Optional |
 | --------- | ----------- | ----------------- |
 | Integration name | A name for the integration. | Required. |
-| API Key | The API key retrieved from Stripe in [Step 1](/content/integrations/stripe#step-1-get-the-stripe-credentials). | Required. |
-| API Endpoint | The stripe API endpoint. Defaults to https://api.stripe.com. | Required. |
+| API Key | The Stripe secret key retrieved in [Step 1](/content/integrations/stripe#step-1-get-the-stripe-credentials). | Required. |
+| API Endpoint | The Stripe API endpoint. Defaults to https://api.stripe.com. | Required. |
 | Description | A description of the integration. | Required. |
 
 <ol start="5">
@@ -94,7 +94,7 @@ The following operations are available for use with this integration.
 
 | Operation | Description |
 | --------- | ----------- |
-| [Get Balance](/content/integrations/stripe-operations#get-balance) | Retrieves the current balance for your Stripe account, including available and pending amounts across all currencies. |
+| [Get Balance](/content/integrations/stripe-operations#get-balance) | Retrieves the current balance for your Stripe account, including the available and pending amounts. |
 | [List Customers](/content/integrations/stripe-operations#list-customers) | Retrieves a list of customers from your Stripe account. |
 | [Create Customer](/content/integrations/stripe-operations#create-customer) | Creates a new customer record in Stripe. |
 | [Get Customer](/content/integrations/stripe-operations#get-customer) | Retrieves the details of an existing Stripe customer. |
