@@ -47,7 +47,6 @@ category/reference-docs/alerting-tasks
 category/reference-docs/operators
 category/reference-docs/system-tasks
 category/sdks
-category/templates/alerting
 category/tutorials
 conductor-architecture
 conductor-skills

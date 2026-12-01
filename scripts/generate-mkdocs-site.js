@@ -317,11 +317,6 @@ const CATEGORY_PAGE_COPY = {
     outcome:
       "Use the examples as production patterns for combining AI tasks, human review, notifications, and durable failure handling.",
   },
-  "category/templates/alerting": {
-    audience: "Use these recipes when workflows need to monitor endpoints, detect failures, and trigger operational alerts.",
-    outcome:
-      "Start with a monitoring or notification workflow, configure the alert provider, then adapt retry and escalation behavior for your production environment.",
-  },
 };
 
 const API_RESOURCE_LABELS = {
@@ -3666,18 +3661,6 @@ function createCookbookGeneratedPages() {
     { type: "doc", id: "tutorials/finance", label: "Loan Approval Workflow" },
     { type: "doc", id: "tutorials/fraud-dispute", label: "Handling Fraud Disputes" },
   ];
-  const alertItems = [
-    {
-      type: "doc",
-      id: "tutorials/scanning-an-endpoint-and-triggering-pagerduty-alert",
-      label: "PagerDuty Alert Workflow",
-    },
-    {
-      type: "doc",
-      id: "tutorials/availability-monitoring-for-http-endpoints",
-      label: "Monitor HTTP Endpoints",
-    },
-  ];
   const cookbookSections = [
     { type: "doc", id: "cookbook/microservice-orchestration", label: "Microservice orchestration" },
     { type: "doc", id: "cookbook/dynamic-parallelism", label: "Dynamic parallelism" },
@@ -3723,12 +3706,6 @@ function createCookbookGeneratedPages() {
     "Finance",
     "Cookbook recipes for finance workflows, including loan approvals, fraud disputes, notifications, and review steps.",
     financeItems,
-  );
-  createGeneratedPage(
-    "category/templates/alerting",
-    "Alerts and Notifications",
-    "Cookbook recipes for monitoring endpoints, detecting failures, and sending operational alerts from workflows.",
-    alertItems,
   );
 }
 
