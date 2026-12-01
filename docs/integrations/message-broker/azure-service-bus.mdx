@@ -84,18 +84,12 @@ To consume from a queue, name the queue in the last segment. To consume from a t
 }
 ```
 
-The subscription must already exist in your Service Bus namespace. Conductor attaches to a subscription and never creates one. A handler whose topic or subscription is missing retries every few minutes and begins consuming once the subscription exists, so the handler and the subscription can be created in either order.
-
-### When a handler cannot attach
-
-A handler that cannot attach to its subscription records a failed execution against itself, with the reason in the description — the subscription does not exist, the topic was deleted, or the credentials cannot listen on it. Look at the handler's event executions to find it.
-
-Conductor writes a record when the state changes rather than on every retry, so a handler left misconfigured does not fill the table. Once the handler attaches, because the missing subscription was created, a completed record appears in the same place.
+The subscription must already exist in your Service Bus namespace. Conductor attaches to a subscription and never creates one. A handler whose topic or subscription is missing retries every few minutes and begins consuming once the subscription exists, so the handler and the subscription can be created in either order. While it retries, the handler still shows as active. If the subscription is missing, the Conductor worker log names the topic and subscription it cannot attach to.
 
 Two event strings are worth checking first:
 
 - A suffix naming no subscription, such as `azure:my-service-bus:orders-topic?subscription=`, is rejected when the handler is saved.
-- A four-segment string, such as `azure:my-service-bus:orders-topic:billing`, is not a valid address. The handler saves, but never attaches.
+- The subscription goes in the `?subscription=` suffix, not in a fourth segment. A string with a fourth segment and a suffix, such as `azure:my-service-bus:orders:orders-topic?subscription=billing`, saves but never attaches. Without a suffix, a fourth segment is read as before: `azure:my-service-bus:orders-topic:billing` consumes from a queue named `billing`.
 
 ### Publishing to a queue or topic
 
@@ -114,6 +108,10 @@ An Event task publishes with the same format and no suffix. A topic is addressed
 ```
 
 The `?subscription=` suffix belongs on an event handler only. A sink carrying one fails the Event task, and the failure reason says that a subscription cannot be published to and repeats what Azure reported — usually an authorization error rather than a missing entity, because the suffixed path is not an entity the credentials are scoped to.
+
+### Consumer concurrency
+
+By default, each Conductor worker processes one message at a time from each queue or topic subscription it consumes. The worker property `conductor.azure.servicebus.consumer.maxConcurrentCalls` raises that limit. The setting applies to queue and topic consumers alike. A worker refuses to start if it is set below `1`.
 
 ## Next steps
 
