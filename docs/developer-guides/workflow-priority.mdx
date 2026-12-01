@@ -140,7 +140,7 @@ workflow_id = workflow_executor.start_workflow(request)
 
 ### Via the Start Workflow task
 
-Use the Start Workflow task inside a workflow to trigger another workflow with a priority:
+Use the Start Workflow task inside a workflow to trigger another workflow with a priority. Unlike the Sub Workflow task, the Start Workflow task does not inherit the parent's priority. If you don't set `priority`, the started workflow runs at priority 0.
 
 ```json
 {
@@ -179,6 +179,8 @@ The Sub Workflow task takes the parent's priority by default. To use a different
 }
 ```
 
+The priority can also be dynamic. For example, set `"priority": "${taskRef.output.someValue}"` to use a value produced by an earlier task.
+
 ### Via the Scheduler
 
 When defining a workflow schedule, set `priority` in the `startWorkflowRequest`. It supports values from 0 to 99.
@@ -211,6 +213,7 @@ Priority decides which waiting task is handed out next when tasks of the same ty
 - **It doesn't add capacity**. If your workers keep up with demand, nothing is waiting and priority has no visible effect. It only matters when tasks are queued.
 - **It doesn't interrupt running work**. Tasks that are already running are never paused or pre-empted.
 - **It doesn't work across task types or domains**. Priority orders tasks within one task type in one domain. A high-priority task on a busy task type still waits for a worker of that type.
+- **It doesn't apply to tasks that run inline**. When a workflow runs with SYNCHRONOUS consistency, tasks such as HTTP run directly on the server instead of waiting in a queue for a worker, so there is no queue for priority to reorder.
 - **It is lost on delayed or throttled tasks**. If a task is held back, it rejoins the queue by time rather than by priority. See [Delayed and throttled tasks](#delayed-and-throttled-tasks).
 - **It doesn't affect workflow-level limits**. Workflows waiting for a concurrency slot are let through in arrival order, not by priority.
 
