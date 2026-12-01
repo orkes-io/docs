@@ -1,0 +1,128 @@
+---
+slug: "/integrations/gitlab"
+description: "Learn how to integrate GitLab with Orkes Conductor to automate your workflows and manage your projects, issues, merge requests, and pipelines directly from Conductor."
+---
+
+# GitLab Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating GitLab with Orkes Conductor lets you build workflows that interact with your GitLab projects by managing issues, merge requests, branches, files, releases, pipelines, and more. The integration authenticates with a project or group access token.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Create an access token in GitLab.
+2. Configure a new GitLab integration in Orkes Conductor.
+3. Use the GitLab integration in workflows.
+
+## Step 1: Get the GitLab credentials
+
+To integrate GitLab with Orkes Conductor, create a project access token or a group access token with the **api** scope. Use a project or group bot token, not a personal token.
+
+**To create the token:**
+
+1. Sign in to [GitLab](https://gitlab.com/) and open the project (for a project access token) or the group (for a group access token).
+2. Go to **Settings** > **Access Tokens** and select **Add new token**.
+3. Enter a token name, select a role and an expiry date, and select the **api** scope.
+
+<ol start="4">
+<li>The api scope is required. The role you select determines which operations the token can run:
+<ol type="a">
+<li><strong>Maintainer</strong> can run all operations</li>
+<li><strong>Developer</strong> can run all operations except Merge Merge Request and writing to the default branch</li>
+<li><strong>Reporter</strong> can run the read operations and the issue operations</li>
+</ol>
+<p>For details on each role, see GitLab’s <a href="https://docs.gitlab.com/user/permissions/">roles and permissions</a>.</p>
+</li>
+<li>Select <strong>Create token</strong> and copy the token. GitLab shows it only once.</li>
+</ol>
+
+This token is not renewed automatically. When it expires, an administrator must replace it in the integration.
+
+## Step 2: Add an integration for GitLab
+
+After obtaining the token, add a GitLab integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Source Control</strong> section, choose <strong>GitLab</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Token Type | The type of access token. Supported values:<ul><li>Project Access Token</li><li>Group Access Token</li></ul> | Required. |
+| Project / Group Access Token | The project or group access token from [Step 1](/content/integrations/gitlab#step-1-get-the-gitlab-credentials). | Required. |
+| API Base URL | The GitLab API base URL. Defaults to https://gitlab.com/api/v4. | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+The integration is created successfully.
+
+## Step 3: Use GitLab integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use GitLab integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon and select <strong>Connected Apps</strong>.</li>
+<li>In <strong>Add Task</strong> panel on the right, search for <strong>GitLab</strong>, and select the integration created in <a href="/content/integrations/gitlab#step-2-add-an-integration-for-gitlab">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [List Projects](/content/integrations/gitlab-operations#list-projects) | Lists the projects accessible to the authenticated user. |
+| [Get Project](/content/integrations/gitlab-operations#get-project) | Retrieves the details of a project by its project ID or path. |
+| [Create Project](/content/integrations/gitlab-operations#create-project) | Creates a new project. |
+| [Get User Projects](/content/integrations/gitlab-operations#get-user-projects) | Lists all projects owned by a specific user. |
+| [List Issues](/content/integrations/gitlab-operations#list-issues) | Lists the issues in a project. |
+| [Create Issue](/content/integrations/gitlab-operations#create-issue) | Creates a new issue in a project. |
+| [Update Issue](/content/integrations/gitlab-operations#update-issue) | Updates an issue by its IID (the project-scoped internal ID). |
+| [Close Issue](/content/integrations/gitlab-operations#close-issue) | Closes an issue by its IID. |
+| [Get Issue](/content/integrations/gitlab-operations#get-issue) | Retrieves a single issue by its IID. |
+| [Create Issue Comment](/content/integrations/gitlab-operations#create-issue-comment) | Adds a comment (note) to an issue. |
+| [Lock Issue](/content/integrations/gitlab-operations#lock-issue) | Locks or unlocks the discussion on an issue. |
+| [List Releases](/content/integrations/gitlab-operations#list-releases) | Lists all releases in a project. |
+| [Get Release](/content/integrations/gitlab-operations#get-release) | Retrieves a single release by its tag name. |
+| [Create Release](/content/integrations/gitlab-operations#create-release) | Creates a new release. |
+| [Update Release](/content/integrations/gitlab-operations#update-release) | Updates an existing release. |
+| [Delete Release](/content/integrations/gitlab-operations#delete-release) | Deletes a release. |
+| [List Merge Requests](/content/integrations/gitlab-operations#list-merge-requests) | Lists the merge requests in a project. |
+| [Create Merge Request](/content/integrations/gitlab-operations#create-merge-request) | Creates a new merge request. |
+| [Update Merge Request](/content/integrations/gitlab-operations#update-merge-request) | Updates a merge request by its IID. |
+| [Merge Merge Request](/content/integrations/gitlab-operations#merge-merge-request) | Merges a merge request by its IID. |
+| [List Commits](/content/integrations/gitlab-operations#list-commits) | Lists the commits in a project. |
+| [Get Commit](/content/integrations/gitlab-operations#get-commit) | Retrieves a specific commit by its SHA. |
+| [List Branches](/content/integrations/gitlab-operations#list-branches) | Lists the branches in a repository. |
+| [Create Branch](/content/integrations/gitlab-operations#create-branch) | Creates a new branch. |
+| [Delete Branch](/content/integrations/gitlab-operations#delete-branch) | Deletes a branch. |
+| [List Pipelines](/content/integrations/gitlab-operations#list-pipelines) | Lists the CI/CD pipelines in a project. |
+| [Get Pipeline](/content/integrations/gitlab-operations#get-pipeline) | Retrieves the details of a pipeline. |
+| [Trigger Pipeline](/content/integrations/gitlab-operations#trigger-pipeline) | Triggers a new pipeline on a branch or tag. |
+| [Get File Contents](/content/integrations/gitlab-operations#get-file-contents) | Retrieves the contents of a file from a repository. |
+| [List Files](/content/integrations/gitlab-operations#list-files) | Lists the files and directories in a repository. |
+| [Create or Update File](/content/integrations/gitlab-operations#create-or-update-file) | Creates or updates a file in a repository. |
+| [Delete File](/content/integrations/gitlab-operations#delete-file) | Deletes a file from a repository. |
+| [Push Files](/content/integrations/gitlab-operations#push-files) | Pushes multiple file changes to a repository in a single commit. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [GitLab Operations Reference](/content/integrations/gitlab-operations).

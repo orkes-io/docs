@@ -1292,6 +1292,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'GitLab',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/source-control/gitlab' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/source-control/gitlab-operations',
+                                            label: 'GitLab Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {
