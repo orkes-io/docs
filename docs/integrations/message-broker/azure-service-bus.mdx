@@ -109,10 +109,6 @@ An Event task publishes with the same format and no suffix. A topic is addressed
 
 The `?subscription=` suffix belongs on an event handler only. A sink carrying one fails the Event task, and the failure reason says that a subscription cannot be published to and repeats what Azure reported — usually an authorization error rather than a missing entity, because the suffixed path is not an entity the credentials are scoped to.
 
-### Consumer concurrency
-
-By default, each Conductor worker processes one message at a time from each queue or topic subscription it consumes. The worker property `conductor.azure.servicebus.consumer.maxConcurrentCalls` raises that limit. The setting applies to queue and topic consumers alike. A worker refuses to start if it is set below `1`.
-
 ## Next steps
 
 With the integration in place, you can now:
