@@ -1304,6 +1304,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Bitbucket',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/source-control/bitbucket' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/source-control/bitbucket-operations',
+                                            label: 'Bitbucket Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {

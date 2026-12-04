@@ -1,0 +1,110 @@
+---
+slug: "/integrations/bitbucket"
+description: "Learn how to integrate Bitbucket with Orkes Conductor to automate your workflows and manage your repositories, pull requests, branches, commits, and pipelines directly from Conductor."
+---
+
+# Bitbucket Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Bitbucket with Orkes Conductor lets you build workflows that interact with your Bitbucket Cloud repositories by managing repositories, pull requests, branches, commits, pipelines, and more. The integration authenticates with a workspace OAuth client.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the Bitbucket credentials.
+2. Configure a new Bitbucket integration in Orkes Conductor.
+3. Use the Bitbucket integration in workflows.
+
+## Step 1: Get the Bitbucket credentials
+
+To integrate Bitbucket with Orkes Conductor, create an OAuth client in your Bitbucket workspace that uses the client credentials grant.
+
+**To create the OAuth client:**
+
+1. Sign in to [Bitbucket](https://bitbucket.org/) and open your workspace.
+2. Select the **Settings** (gear) icon in the top bar, then select **Workspace settings**.
+3. Under **Apps and features**, select **OAuth clients**, then select **Create OAuth client**.
+4. On the **Details** tab, enter a name for the OAuth client.
+5. On the **Authorisation** tab, select **Client credentials**.
+6. On the **Scopes** tab, select the scopes required for the operations you want to run:
+
+| Scope | Operations |
+| ----- | ---------- |
+| <ul><li>Repositories: Read</li><li>Pull requests: Read</li><li>Pipelines: Read</li></ul> | List Repositories, Get Repository, List Pull Requests, Get Pull Request, List Commits, Get Commit, List Branches, List Pipelines |
+| Repositories: Admin | Create Repository |
+| Repositories: Write | Create Branch |
+| Pull requests: Write | Create Pull Request, Update Pull Request, Merge Pull Request |
+| Pipelines: Write | Trigger Pipeline |
+
+<ol start="7">
+<li>Select <strong>Save</strong>, open the OAuth client, and copy the <strong>Client ID</strong> and <strong>Secret</strong>.</li>
+</ol>
+
+## Step 2: Add an integration for Bitbucket
+
+After creating the OAuth client, add a Bitbucket integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Source Control</strong> section, choose <strong>Bitbucket</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Workspace | The Bitbucket workspace ID, which appears in the workspace URL after `bitbucket.org/`. The workspace owns the OAuth client and the repositories. | Required. |
+| Client ID | The **Client ID** of the OAuth client from [Step 1](/content/integrations/bitbucket#step-1-get-the-bitbucket-credentials). | Required. |
+| Client Secret | The **Secret** of the OAuth client from Step 1. | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+The integration is created successfully.
+
+## Step 3: Use Bitbucket integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use Bitbucket integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon and select <strong>Connected Apps</strong>.</li>
+<li>In <strong>Add Task</strong> panel on the right, search for <strong>Bitbucket</strong>, and select the integration created in <a href="/content/integrations/bitbucket#step-2-add-an-integration-for-bitbucket">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [List Repositories](/content/integrations/bitbucket-operations#list-repositories) | Lists the repositories in the workspace. |
+| [Get Repository](/content/integrations/bitbucket-operations#get-repository) | Retrieves the details of a repository. |
+| [Create Repository](/content/integrations/bitbucket-operations#create-repository) | Creates a new repository in the workspace. |
+| [List Pull Requests](/content/integrations/bitbucket-operations#list-pull-requests) | Lists the pull requests in a repository. |
+| [Get Pull Request](/content/integrations/bitbucket-operations#get-pull-request) | Retrieves the details of a pull request. |
+| [Create Pull Request](/content/integrations/bitbucket-operations#create-pull-request) | Creates a new pull request. |
+| [Update Pull Request](/content/integrations/bitbucket-operations#update-pull-request) | Updates the title or description of a pull request. |
+| [Merge Pull Request](/content/integrations/bitbucket-operations#merge-pull-request) | Merges a pull request. |
+| [List Commits](/content/integrations/bitbucket-operations#list-commits) | Lists the commits in a repository. |
+| [Get Commit](/content/integrations/bitbucket-operations#get-commit) | Retrieves a specific commit by its hash. |
+| [List Branches](/content/integrations/bitbucket-operations#list-branches) | Lists the branches in a repository. |
+| [Create Branch](/content/integrations/bitbucket-operations#create-branch) | Creates a new branch. |
+| [List Pipelines](/content/integrations/bitbucket-operations#list-pipelines) | Lists the pipelines in a repository. |
+| [Trigger Pipeline](/content/integrations/bitbucket-operations#trigger-pipeline) | Triggers a new pipeline on a branch. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Bitbucket Operations Reference](/content/integrations/bitbucket-operations).
