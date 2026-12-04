@@ -21,6 +21,7 @@ Lists all Function Apps in the subscription or a specific resource group. Use th
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
+| Subscription ID | The Azure subscription that contains the Function App. | string | Required. |
 | Resource Group | Resource group name to filter results. If not provided, lists all Function Apps across the subscription. | string | Optional. |
 
 </TabItem>
@@ -40,13 +41,14 @@ Retrieves detailed information about a specific Function App.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Resource Group | Resource group name. Uses the default configured resource group if not specified. | string | Optional. |
+| Subscription ID | The Azure subscription that contains the Function App. | string | Required. |
+| Resource Group | The resource group that contains the Function App. | string | Required. |
 | Function App Name | The name of the Function App to retrieve. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-A JSON object containing the `name`, `resourceGroup`, `region`, `state`, `defaultHostName`, `url`, `operatingSystem`, `id`, `runtime`, `appServicePlanId`, and `tags` of the specified Function App. Includes `error`, `errorMessage`, and `errorType` fields on failure.
+A JSON object containing the `name`, `resourceGroup`, `region`, `state`, `defaultHostName`, `url`, `operatingSystem`, `id`, `runtime`, `appServicePlanId`, `tags`, and `configuration` of the specified Function App. The `configuration` object contains `runtimeName`, `runtimeVersion`, `instanceMemoryMB`, `maximumInstanceCount`, and `httpConcurrencyPerInstance`. Includes `error`, `errorMessage`, and `errorType` fields on failure.
 
 </TabItem>
 </Tabs>
@@ -60,7 +62,8 @@ Lists all functions within a specific Function App.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Resource Group | Resource group name. Uses the default configured resource group if not specified. | string | Optional. |
+| Subscription ID | The Azure subscription that contains the Function App. | string | Required. |
+| Resource Group | The resource group that contains the Function App. | string | Required. |
 | Function App Name | The name of the Function App to retrieve the functions from. | string | Required. |
 
 </TabItem>
@@ -80,7 +83,8 @@ Retrieves configuration and metadata for a specific function within a Function A
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Resource Group | Resource group name. Uses the default configured resource group if not specified. | string | Optional. |
+| Subscription ID | The Azure subscription that contains the Function App. | string | Required. |
+| Resource Group | The resource group that contains the Function App. | string | Required. |
 | Function App Name | The name of the Function App to retrieve the function from. | string | Required. |
 | Function Name | Name of the function. This field is case-sensitive. | string | Required. |
 
@@ -101,20 +105,154 @@ Invokes an HTTP-triggered Azure Function with a custom request.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Resource Group | Resource group name. Uses the default configured resource group if not specified. | string | Optional. |
+| Subscription ID | The Azure subscription that contains the Function App. | string | Required. |
+| Resource Group | The resource group that contains the Function App. | string | Required. |
 | Function App Name | The name of the Function App to retrieve the function from. | string | Required. |
 | Function Name | Name of the function. This field is case-sensitive. | string | Required. |
 | Method | HTTP method to use. Supported values: <ul><li>`GET`</li><li>`POST`</li><li>`PUT`</li><li>`DELETE`</li><li>`PATCH`</li></ul>. Defaults to `GET`. | string | Optional. |
 | Path | Additional path to append after the function name in the URL. | string | Optional. |
 | Query Params | Query parameters as a JSON string. For example, `{"name": "World"}`. | string | Optional. |
 | Headers | Custom request headers as a JSON string. For example, `{"X-Custom-Header": "value"}`. | string | Optional. |
-| Body | Request body content. Typically a JSON string for POST/PUT requests. | string | Optional. |
+| Body | Request body content. Typically a JSON string for POST/PUT requests. Not sent for GET and DELETE requests. | string | Optional. |
 | Use Function Key | Whether to use the function key for authentication. Defaults to true. | boolean | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
 A JSON object containing the `statusCode`, `body`, `headers` (a map of response header names to value lists), `functionName`, `method`, and the resolved `url` that was called. For error status codes (4xx/5xx), the `body` includes additional error detail along with the request URL and method for debugging.
+
+</TabItem>
+</Tabs>
+
+## Create Function App
+
+Creates a new Function App on the Flex Consumption plan. The app gets a system-assigned managed identity, unless you provide an existing user-assigned managed identity. If an app with the same name already exists, the operation fails and does not replace it.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Subscription ID | The Azure subscription that contains the Function App. | string | Required. |
+| Resource Group | The resource group for the new Function App. | string | Required. |
+| Function App Name | The globally unique name for the new Function App. Use 2 to 60 characters: letters, numbers, and hyphens. | string | Required. |
+| Location | The Azure region ID that matches the existing plan. For example, `eastus`. | string | Required. |
+| Runtime Name | The runtime. Supported values: <ul><li>`node`</li><li>`python`</li><li>`java`</li><li>`dotnet-isolated`</li><li>`powershell`</li></ul> | string | Required. |
+| Runtime Version | The numeric runtime version that Azure supports in the target region. For example, `22` or `3.12`. | string | Required. |
+| Plan Resource ID | The full resource ID of an existing Flex Consumption (FC1) hosting plan in the same subscription. To find it, open the plan in the Azure portal, select **JSON View** on the **Overview** page, and copy the `id` value. See [Flex Consumption plan](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan) and [Create and manage Flex Consumption apps](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-how-to). | string | Required. |
+| Storage Account Resource ID | The resource ID of the storage account, used for ownership and existence checks. The account name is taken from the container URL. To find it, open the storage account in the Azure portal, select **JSON View** on the **Overview** page, and copy the `id` value. | string | Optional. |
+| Deployment Container URL | The HTTPS URL of an existing Azure Blob container, without credentials or query parameters. For example, `https://<storage-account>.blob.core.windows.net/<container>`. The container is in your storage account, under **Data storage** > **Containers**. See [Create a container](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-quickstart-blobs-portal). | string | Required. |
+| Managed Identity Resource ID | The resource ID of an existing user-assigned managed identity that has storage permissions. If omitted, a system-assigned identity is created, and you must grant its storage permissions afterward. To find it, open the managed identity in the Azure portal, select **JSON View** on the **Overview** page, and copy the `id` value. See [Manage user-assigned managed identities](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities). | string | Optional. |
+| Instance Memory MB | The instance memory in MB. Supported values: <ul><li>`512`</li><li>`2048`</li><li>`4096`</li></ul>Defaults to `2048`. | integer | Optional. |
+| Maximum Instance Count | The maximum number of on-demand instances per scaling group, from 1 to 1000. Defaults to `100`. | integer | Optional. |
+| HTTP Concurrency Per Instance | The number of concurrent HTTP requests per instance. Must be a positive number. | integer | Optional. |
+| Environment Variables JSON | The initial app-wide environment variables as a JSON object of strings. The `AzureWebJobsStorage` settings are managed by this operation and cannot be set. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+A JSON object containing `state`, `resourceName` (the resource ID of the Function App), `deploymentId`, `functionUrl`, `isError`, and `errorMessage`. When Azure completes the request directly, `state` is `READY` and `deploymentId` is null. When Azure accepts the request for later completion, `deploymentId` holds an ID that you can pass to [Get Deployment Status](/content/integrations/azure-functions-operations#get-deployment-status). A `state` of `UNKNOWN` means it is uncertain whether Azure accepted the request. Check the Function App in Azure before retrying.
+
+</TabItem>
+</Tabs>
+
+:::note
+Azure allows one Function App per Flex Consumption plan. If the plan already has an app, the operation fails with HTTP 400.
+:::
+
+## Deploy Function App Package
+
+Deploys a ZIP package to an existing Function App.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Subscription ID | The Azure subscription that contains the Function App. | string | Required. |
+| Resource Group | The resource group that contains the Function App. | string | Required. |
+| Function App Name | The name of the existing Function App. | string | Required. |
+| Source type | The source of the package. Supported values: <ul><li>`BASE64`</li><li>`CLOUD_LOCATION`</li></ul> | string | Required. |
+| ZIP file (Base64) | The ZIP file encoded as Base64. | string | Required if Source type is `BASE64`. |
+| Source location | The HTTPS URL of a ZIP archive in Azure Blob storage, without credentials or query parameters. The integration's identity reads the archive. The format is `https://<storage-account>.blob.core.windows.net/<container>/<file>.zip`. | string | Required if Source type is `CLOUD_LOCATION`. |
+| Object version | The version ID of the blob to deploy. Applies when Source type is `CLOUD_LOCATION`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+A JSON object containing `state`, `deploymentId`, `resourceName`, `functionUrl`, `isError`, and `errorMessage`. Pass the `deploymentId` to [Get Deployment Status](/content/integrations/azure-functions-operations#get-deployment-status). A `state` of `UNKNOWN` means it is uncertain whether Azure accepted the request. Check the Function App in Azure before retrying.
+
+</TabItem>
+</Tabs>
+
+## Get Deployment Status
+
+Retrieves the status of a deployment.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Subscription ID | The Azure subscription that contains the Function App. | string | Required. |
+| Resource Group | The resource group that contains the Function App. | string | Required. |
+| Function App Name | The name of the existing Function App. | string | Required. |
+| Deployment ID | The `deploymentId` returned by [Deploy Function App Package](/content/integrations/azure-functions-operations#deploy-function-app-package), [Create Function App](/content/integrations/azure-functions-operations#create-function-app), or [Update Function App Configuration](/content/integrations/azure-functions-operations#update-function-app-configuration). | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+A JSON object containing `state`, `deploymentId`, `resourceName`, `isError`, and `errorMessage`. The `state` is one of `ACCEPTED`, `DEPLOYING`, `READY`, `FAILED`, or `UNKNOWN`.
+
+</TabItem>
+</Tabs>
+
+## Update Function App Configuration
+
+Updates the configuration of an existing Function App. The changes affect every function inside the app. Settings you leave out keep their current values. The runtime, memory, maximum instance, and concurrency settings require a Flex Consumption app, while environment variables also work on other plans. Changes can restart the app.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Subscription ID | The Azure subscription that contains the Function App. | string | Required. |
+| Resource Group | The resource group that contains the Function App. | string | Required. |
+| Function App Name | The name of the Function App. | string | Required. |
+| Runtime Name | The runtime. Provide Runtime Version when you change the language. Supported values: <ul><li>`node`</li><li>`python`</li><li>`java`</li><li>`dotnet-isolated`</li><li>`powershell`</li></ul> | string | Optional. |
+| Runtime Version | The numeric runtime version that Azure supports. For example, `22` or `3.12`. | string | Optional. |
+| Instance Memory MB | The instance memory in MB. Supported values: <ul><li>`512`</li><li>`2048`</li><li>`4096`</li></ul> | integer | Optional. |
+| Maximum Instance Count | The maximum number of on-demand instances per scaling group, from 1 to 1000. | integer | Optional. |
+| HTTP Concurrency Per Instance | The number of concurrent HTTP requests per instance. Must be a positive number. | integer | Optional. |
+| Environment Variables JSON | The environment variables to add or replace, as a JSON object of strings. Variables that you don't list are kept. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+A JSON object containing `state`, `resourceName` (the resource ID of the Function App), `deploymentId`, `functionUrl`, `isError`, and `errorMessage`. When Azure completes the request directly, `state` is `READY` and `deploymentId` is null. When Azure accepts the request for later completion, `deploymentId` holds an ID that you can pass to [Get Deployment Status](/content/integrations/azure-functions-operations#get-deployment-status). A `state` of `UNKNOWN` means it is uncertain whether Azure accepted the request. Check the Function App in Azure before retrying.
+
+</TabItem>
+</Tabs>
+
+Provide at least one setting or Environment Variables JSON.
+
+## Delete Function App
+
+Deletes a Function App. All functions inside the app are deleted.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Subscription ID | The Azure subscription that contains the Function App. | string | Required. |
+| Resource Group | The resource group that contains the Function App. | string | Required. |
+| Function App Name | The name of the Function App to delete. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+A JSON object containing `status` (`success`), `functionAppName`, `resourceGroup`, and `id`.
 
 </TabItem>
 </Tabs>
