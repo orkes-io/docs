@@ -1152,30 +1152,6 @@ const sidebars = {
                         },
                         {
                             type: 'category',
-                            label: 'CMS',
-                            link: {
-                                type: 'generated-index',
-                                title: 'CMS',
-                                slug: '/category/integrations/cms',
-                                description: 'Learn how to connect CMS platforms to manage and publish content through workflows.',
-                            },
-                            items: [
-                                {
-                                    type: 'category',
-                                    label: 'WordPress',
-                                    link: { type: 'doc', id: 'integrations/connected-apps/cms/wordpress' },
-                                    items: [
-                                        {
-                                            type: 'doc',
-                                            id: 'integrations/connected-apps/cms/wordpress-operations',
-                                            label: 'WordPress Operations Reference',
-                                        },
-                                    ],
-                                },
-                            ],
-                        },
-                        {
-                            type: 'category',
                             label: 'Cloud',
                             link: {
                                 type: 'generated-index',
@@ -1376,30 +1352,6 @@ const sidebars = {
                                 description: 'Learn how to connect Database platforms to manage and automate databases through workflows.',
                             },
                             items: [
-                                {
-                                    type: 'category',
-                                    label: 'MySQL',
-                                    link: { type: 'doc', id: 'integrations/connected-apps/database/mysql' },
-                                    items: [
-                                        {
-                                            type: 'doc',
-                                            id: 'integrations/connected-apps/database/mysql-operations',
-                                            label: 'MySQL Operations Reference',
-                                        },
-                                    ],
-                                },
-                                {
-                                    type: 'category',
-                                    label: 'PostgreSQL',
-                                    link: { type: 'doc', id: 'integrations/connected-apps/database/postgresql' },
-                                    items: [
-                                        {
-                                            type: 'doc',
-                                            id: 'integrations/connected-apps/database/postgresql-operations',
-                                            label: 'PostgreSQL Operations Reference',
-                                        },
-                                    ],
-                                },
                                 {
                                     type: 'category',
                                     label: 'Redis',
