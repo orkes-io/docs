@@ -6,7 +6,7 @@ description: "Learn how to integrate Redis with Orkes Conductor to automate your
 # Redis Integration with Orkes Conductor
 
 :::info Available since
-- v5.3.0 and later
+- v5.7.0 and later
 :::
 
 Integrating Redis with Orkes Conductor lets you build workflows that interact with the Redis database using the following operations:
@@ -30,25 +30,21 @@ This guide explains how to set up and use the integration. Here's an overview:
 
 ## Step 1: Get the Redis credentials
 
-:::note
-
-You can use this integration in either of the following scenarios:
-- [Conductor is running locally](https://orkes.io/content/get-orkes-conductor#local-setup-with-docker), and Redis server is running locally.
-- Conductor is running in the cloud, and the Redis server is exposed via a secure tunnel or hosted on a cloud database service.
-:::
-
-To integrate Redis with Orkes Conductor, get the following credentials from your Redis server:
+To integrate Redis with Orkes Conductor, get the following details for your Redis server:
 
 **Required:**
 
-- Host
-- Port
+- **Host**: The Redis server hostname or IP address.
+- **Port**: The Redis server port. The default is 6379.
+- **TLS**: Whether the server uses TLS/SSL. The default is No.
 
 **Optional:**
 
-- Database index
-- Username (if using Redis ACL)
-- Password (if authentication is enabled)
+- **Username**: The Redis ACL username. Leave it empty to use the default user.
+- **Password**: The Redis password or ACL secret, if authentication is enabled.
+- **Database index**: A number from 0 to 15. The default is 0. Many Redis cluster deployments only support database 0.
+
+Your Conductor cluster must be able to reach the Redis host and port.
 
 ## Step 2: Add an integration for Redis
 
@@ -88,8 +84,8 @@ Once the integration is ready, this can be used directly within the workflows.
 <ol>
 <li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
 <li>Select <strong>+ Define workflow</strong>.</li>
-<li>In your workflow, select the (<strong>+</strong>) icon and select <strong>Connected Apps</strong>.</li>
-<li>In <strong>Add Task</strong> panel on the right, search for <strong>Redis</strong>, and select the integration created in <a href="/content/integrations/redis#step-2-add-an-integration-for-redis">Step 2</a>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Redis</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/redis#step-2-add-an-integration-for-redis">Step 2</a>.</li>
 </ol>
 
 The following operations are available for use with this integration.

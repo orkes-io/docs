@@ -29,7 +29,7 @@ Sets a string value for a key, with optional expiration and conditional write su
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the key that was set, the operation status (`OK` on success), and the TTL of the key in seconds.
+Returns the key, the status, and `expiresInSeconds`. The status is `OK` when the value is stored and `NOT_SET` when **Only If Absent** is on and the key already exists. `expiresInSeconds` is the **TTL Seconds** value you passed in (**0** if none), not the time remaining.
 
 </TabItem>
 </Tabs>
@@ -43,12 +43,12 @@ Retrieves a string value for a specified key.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Key | The key to retrieve. | string | Required. |
+| Key | The name of the key to retrieve. This is the key that was set earlier. Use [List Keys](#list-keys) to find existing keys. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the key, a flag indicating whether the key was found, and the stored value.
+Returns the key, a flag indicating whether the key was found, and the stored value. If the key does not exist, the flag is false and the value is an empty string.
 
 </TabItem>
 </Tabs>
@@ -83,19 +83,19 @@ Retrieves all fields and values from a hash key.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Key | The hash key name to retrieve. | string | Required. |
+| Key | The name of the hash key to retrieve. This is the hash key that was set earlier. Use [List Keys](#list-keys) to find existing keys. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the key and all its fields as an object.
+Returns the key and all its fields as an object. If the key does not exist, the fields object is empty.
 
 </TabItem>
 </Tabs>
 
 ## List Keys
 
-Lists keys matching a specified pattern using SCAN.
+Lists the keys that match a pattern.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -103,7 +103,7 @@ Lists keys matching a specified pattern using SCAN.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Pattern | The glob-style pattern to match keys against. Defaults to __*__ (all keys). | string | Optional. |
-| Limit | The maximum number of keys to return. | integer | Optional. |
+| Limit | The maximum number of keys to return. Defaults to 100 and is capped at 10000. A value of 0 or less uses the default. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -122,12 +122,12 @@ Deletes one or more keys from the Redis database.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Keys | A comma-separated list of keys to delete. | string | Required. |
+| Keys | A comma-separated list of key names to delete. Spaces around keys and blank entries are ignored. Use [List Keys](#list-keys) to find existing keys. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the list of keys targeted for deletion and the number of keys successfully deleted.
+Returns the list of keys it tried to delete and the number of keys actually deleted. Keys that do not exist are listed but not counted.
 
 </TabItem>
 </Tabs>
@@ -141,7 +141,7 @@ Retrieves the remaining time to live for a key in seconds.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Key | The key to inspect. | string | Required. |
+| Key | The name of the key to inspect. Use [List Keys](#list-keys) to find existing keys. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -160,7 +160,7 @@ Increments a counter key by a specified delta value.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Key | The key to increment. | string | Required. |
+| Key | The name of the counter key to increment. If the key does not exist, it is created with the delta as its value. | string | Required. |
 | Delta | The amount to increment by. Defaults to 1. | integer | Optional. |
 
 </TabItem>
@@ -186,7 +186,7 @@ Publishes a message to a Redis pub/sub channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the channel name and the number of subscribers that received the message.
+Returns the channel name and `receivers`, the number of subscribers that received the message. It is **0** when no one is subscribed to the channel.
 
 </TabItem>
 </Tabs>
@@ -205,7 +205,7 @@ Retrieves information and statistics about the Redis instance.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the requested section name, the parsed info fields as an object, and the raw INFO response string.
+Returns the requested section name, the parsed info fields as an object, and the raw INFO response string. The keys in the info object are prefixed with the section name, for example `server.redis_version`.
 
 </TabItem>
 </Tabs>
