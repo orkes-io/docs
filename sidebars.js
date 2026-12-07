@@ -1160,6 +1160,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Asana',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/project-management/asana' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/project-management/asana-operations',
+                                            label: 'Asana Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {

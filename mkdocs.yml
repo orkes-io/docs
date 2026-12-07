@@ -278,6 +278,9 @@ nav:
             - Linear:
               - Linear: integrations/linear.md
               - Linear Operations Reference: integrations/linear-operations.md
+            - Asana:
+              - Asana: integrations/asana.md
+              - Asana Operations Reference: integrations/asana-operations.md
           - CMS:
             - CMS: category/integrations/cms.md
             - WordPress:

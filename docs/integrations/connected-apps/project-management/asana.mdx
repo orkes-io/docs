@@ -1,0 +1,111 @@
+---
+slug: "/integrations/asana"
+description: "Learn how to integrate Asana with Orkes Conductor to automate your workflows and manage your Asana workspace directly from Conductor."
+---
+
+# Asana Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Asana with Orkes Conductor lets you build workflows that interact with your Asana workspace using the following operations:
+
+- Create Task
+- Get Task
+- Update Task
+- Delete Task
+- Search Tasks
+- Get Tasks For Project
+- List Projects
+- Create Project
+- Get Project
+- List Sections
+- Create Section
+- Add Comment
+- List Workspaces
+- List Tags
+- Create Tag
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the required credentials from Asana.
+2. Configure a new Asana integration in Orkes Conductor.
+3. Use Asana integration in workflows.
+
+## Step 1: Get the Asana credentials
+
+To integrate Asana with Orkes Conductor, you need a service account token. Service accounts are available on Asana Enterprise plans, and only a super admin can create one.
+
+**To create the service account:**
+
+<ol>
+<li>In Asana, open the <strong>Admin Console</strong> and select the <strong>Apps</strong> tab.</li>
+<li>Select <strong>Service Accounts</strong>, then select <strong>Add Service Account</strong>.</li>
+<li>Enter a name and select <strong>Full Permissions</strong>. Full Permissions is required for the operations in this integration, such as tasks and projects.</li>
+<li>Copy the token and store it securely.</li>
+</ol>
+
+## Step 2: Add an integration for Asana
+
+After obtaining the credentials, add an Asana integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Project Management</strong> section, choose <strong>Asana</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| Service Account Token | The service account token from [Step 1](/content/integrations/asana#step-1-get-the-asana-credentials). | Required. | 
+| Description | A description of the integration. | Required. | 
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Asana integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use Asana integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Asana</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/asana#step-2-add-an-integration-for-asana">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description | 
+| --------- | ----------- | 
+| [Create Task](/content/integrations/asana-operations#create-task) | Creates a new task in Asana. | 
+| [Get Task](/content/integrations/asana-operations#get-task) | Retrieves the details of a specific task by its GID. | 
+| [Update Task](/content/integrations/asana-operations#update-task) | Updates an existing task. | 
+| [Delete Task](/content/integrations/asana-operations#delete-task) | Deletes a task by its GID. | 
+| [Search Tasks](/content/integrations/asana-operations#search-tasks) | Searches for tasks in a workspace, with optional filters for text, project, assignee, and completion status. | 
+| [Get Tasks For Project](/content/integrations/asana-operations#get-tasks-for-project) | Retrieves the tasks in a project. | 
+| [List Projects](/content/integrations/asana-operations#list-projects) | Lists the projects in a workspace. | 
+| [Create Project](/content/integrations/asana-operations#create-project) | Creates a new project in a workspace. | 
+| [Get Project](/content/integrations/asana-operations#get-project) | Retrieves the details of a specific project by its GID. | 
+| [List Sections](/content/integrations/asana-operations#list-sections) | Lists the sections in a project. | 
+| [Create Section](/content/integrations/asana-operations#create-section) | Creates a new section in a project. | 
+| [Add Comment](/content/integrations/asana-operations#add-comment) | Adds a comment to a task. | 
+| [List Workspaces](/content/integrations/asana-operations#list-workspaces) | Lists the workspaces the service account token/authenticated account can access. | 
+| [List Tags](/content/integrations/asana-operations#list-tags) | Lists the tags in a workspace. | 
+| [Create Tag](/content/integrations/asana-operations#create-tag) | Creates a new tag in a workspace. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Asana Operations Reference](/content/integrations/asana-operations).

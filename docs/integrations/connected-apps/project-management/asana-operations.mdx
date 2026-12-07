@@ -1,0 +1,319 @@
+---
+slug: "/integrations/asana-operations"
+description: "Look up the input and output parameters for each operation available in the Asana integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Asana Operations Reference
+
+Orkes Conductor integrates with Asana to let you manage tasks, projects, sections, comments, workspaces, and tags directly from your workflows. Once you configure the Asana integration, you can use the following operations to create, retrieve, and update data in Asana without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Asana integration](/content/integrations/asana).
+
+## Create Task
+
+Creates a new task in Asana.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the task. | string | Required. |
+| Workspace | The GID of the workspace to create the task in. To find the workspace GID, use the [List Workspaces](/content/integrations/asana-operations#list-workspaces) operation and copy the `gid` value from its output. | string | Required. |
+| Notes | The description of the task. | string | Optional. |
+| Project | The GID of the project to add the task to. To find the project GID, use the [List Projects](/content/integrations/asana-operations#list-projects) operation and copy the `gid` value from its output. | string | Optional. |
+| Assignee | The GID of the user to assign the task to. To find the user GID, use the [Get Task](/content/integrations/asana-operations#get-task) operation on an assigned task and copy the `gid` value from `assignee` in its output. | string | Optional. |
+| Due On | The due date of the task, in `YYYY-MM-DD` format. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created task under `data`, with `gid`, `name`, `notes`, `completed`, `due_on`, `assignee`, `projects`, `memberships`, `workspace`, `permalink_url`, `created_at`, and `modified_at`.
+
+</TabItem>
+</Tabs>
+
+## Get Task
+
+Retrieves the details of a specific task by its GID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Task Gid | The GID of the task to retrieve. To find the task GID, use the [Get Tasks For Project](/content/integrations/asana-operations#get-tasks-for-project) operation and copy the `gid` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the task under `data`, with `gid`, `name`, `notes`, `completed`, `due_on`, `assignee`, `projects`, `memberships`, `workspace`, `permalink_url`, `created_at`, and `modified_at`.
+
+</TabItem>
+</Tabs>
+
+## Update Task
+
+Updates an existing task.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Task Gid | The GID of the task to update. To find the task GID, use the [Get Tasks For Project](/content/integrations/asana-operations#get-tasks-for-project) operation and copy the `gid` value from its output. | string | Required. |
+| Name | The updated name of the task. | string | Optional. |
+| Notes | The updated description of the task. | string | Optional. |
+| Completed | Set to `true` to mark the task as completed, or `false` to reopen it. | boolean | Optional. |
+| Assignee | The GID of the user to assign the task to. To find the user GID, use the [Get Task](/content/integrations/asana-operations#get-task) operation on an assigned task and copy the `gid` value from `assignee` in its output. | string | Optional. |
+| Due On | The updated due date of the task, in `YYYY-MM-DD` format. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated task under `data`, with `gid`, `name`, `notes`, `completed`, `due_on`, `assignee`, `projects`, `memberships`, `workspace`, `permalink_url`, `created_at`, and `modified_at`. Only the fields you provide are changed.
+
+</TabItem>
+</Tabs>
+
+## Delete Task
+
+Deletes a task by its GID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Task Gid | The GID of the task to delete. To find the task GID, use the [Get Tasks For Project](/content/integrations/asana-operations#get-tasks-for-project) operation and copy the `gid` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an empty `data` object. The task is deleted.
+
+</TabItem>
+</Tabs>
+
+## Search Tasks
+
+Searches for tasks in a workspace, with optional filters for text, project, assignee, and completion status. This operation requires an Asana premium plan.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workspace | The GID of the workspace to search in. To find the workspace GID, use the [List Workspaces](/content/integrations/asana-operations#list-workspaces) operation and copy the `gid` value from its output. | string | Required. |
+| Text | The text to search for. | string | Optional. |
+| Project | The GID of a project to filter by. To find the project GID, use the [List Projects](/content/integrations/asana-operations#list-projects) operation and copy the `gid` value from its output. | string | Optional. |
+| Assignee | The GID of an assignee to filter by. To find the user GID, use the [Get Task](/content/integrations/asana-operations#get-task) operation on an assigned task and copy the `gid` value from `assignee` in its output. | string | Optional. |
+| Completed | Set to `true` to return only completed tasks. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of matching tasks under `data`, each with `gid`, `name`, and `resource_type`.
+
+</TabItem>
+</Tabs>
+
+## Get Tasks For Project
+
+Retrieves the tasks in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Gid | The GID of the project. To find the project GID, use the [List Projects](/content/integrations/asana-operations#list-projects) operation and copy the `gid` value from its output. | string | Required. |
+| Limit | The maximum number of tasks to return, from 0 to 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of tasks under `data`, newest first, each with `gid`, `name`, `resource_subtype`, and `resource_type`. Use [Get Task](/content/integrations/asana-operations#get-task) to retrieve the full details of a task.
+
+</TabItem>
+</Tabs>
+
+## List Projects
+
+Lists the projects in a workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workspace | The GID of the workspace. To find the workspace GID, use the [List Workspaces](/content/integrations/asana-operations#list-workspaces) operation and copy the `gid` value from its output. | string | Required. |
+| Limit | The maximum number of projects to return, from 0 to 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of projects under `data`, each with `gid`, `name`, `resource_subtype`, and `resource_type`.
+
+</TabItem>
+</Tabs>
+
+## Create Project
+
+Creates a new project in a workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the project. | string | Required. |
+| Workspace | The GID of the workspace to create the project in. To find the workspace GID, use the [List Workspaces](/content/integrations/asana-operations#list-workspaces) operation and copy the `gid` value from its output. | string | Required. |
+| Notes | The description of the project. | string | Optional. |
+| Color | The color of the project, for example `dark-green`. For the allowed values, see the `color` field in the [Asana API reference for creating a project](https://developers.asana.com/reference/createproject). | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created project under `data`, with `gid`, `name`, `notes`, `color`, `archived`, `completed`, `owner`, `members`, `followers`, `workspace`, `privacy_setting`, `public`, `permalink_url`, `created_at`, and `modified_at`.
+
+</TabItem>
+</Tabs>
+
+## Get Project
+
+Retrieves the details of a specific project by its GID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Gid | The GID of the project to retrieve. To find the project GID, use the [List Projects](/content/integrations/asana-operations#list-projects) operation and copy the `gid` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the project under `data`, with `gid`, `name`, `notes`, `color`, `archived`, `completed`, `owner`, `members`, `followers`, `workspace`, `privacy_setting`, `public`, `permalink_url`, `created_at`, and `modified_at`.
+
+</TabItem>
+</Tabs>
+
+## List Sections
+
+Lists the sections in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Gid | The GID of the project. To find the project GID, use the [List Projects](/content/integrations/asana-operations#list-projects) operation and copy the `gid` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of sections under `data`, each with `gid`, `name`, and `resource_type`.
+
+</TabItem>
+</Tabs>
+
+## Create Section
+
+Creates a new section in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the section. | string | Required. |
+| Project Gid | The GID of the project to add the section to. To find the project GID, use the [List Projects](/content/integrations/asana-operations#list-projects) operation and copy the `gid` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created section under `data`, with `gid`, `name`, `project`, `resource_type`, and `created_at`.
+
+</TabItem>
+</Tabs>
+
+## Add Comment
+
+Adds a comment to a task.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Task Gid | The GID of the task to comment on. To find the task GID, use the [Get Tasks For Project](/content/integrations/asana-operations#get-tasks-for-project) operation and copy the `gid` value from its output. | string | Required. |
+| Text | The text of the comment. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created comment under `data`, with `gid`, `text`, `type`, `created_by`, `created_at`, and `target`.
+
+</TabItem>
+</Tabs>
+
+## List Workspaces
+
+Lists the workspaces the service account token/authenticated account can access.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of workspaces under `data`, each with `gid`, `name`, and `resource_type`.
+
+</TabItem>
+</Tabs>
+
+## List Tags
+
+Lists the tags in a workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workspace | The GID of the workspace. To find the workspace GID, use the [List Workspaces](/content/integrations/asana-operations#list-workspaces) operation and copy the `gid` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of tags under `data`, each with `gid`, `name`, and `resource_type`.
+
+</TabItem>
+</Tabs>
+
+## Create Tag
+
+Creates a new tag in a workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the tag. | string | Required. |
+| Workspace | The GID of the workspace to create the tag in. To find the workspace GID, use the [List Workspaces](/content/integrations/asana-operations#list-workspaces) operation and copy the `gid` value from its output. | string | Required. |
+| Color | The color of the tag, for example `light-green`. For the allowed values, see the `color` field in the [Asana API reference for creating a tag](https://developers.asana.com/reference/createtag). | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created tag under `data`, with `gid`, `name`, `color`, `notes`, `workspace`, `permalink_url`, and `created_at`.
+
+</TabItem>
+</Tabs>
