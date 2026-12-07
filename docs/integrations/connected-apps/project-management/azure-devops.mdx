@@ -1,0 +1,127 @@
+---
+slug: "/integrations/azure-devops"
+description: "Learn how to integrate Azure DevOps with Orkes Conductor to automate your workflows and manage your Azure DevOps organization directly from Conductor."
+---
+
+# Azure DevOps Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Azure DevOps with Orkes Conductor lets you build workflows that interact with your Azure DevOps organization using the following operations:
+
+- List Projects
+- Get Project
+- WIQL Query
+- Get Work Item
+- Create Work Item
+- Update Work Item
+- Link Child
+- Delete Work Item
+- List Pipelines
+- Run Pipeline
+- List Builds
+- Get Build
+- Queue Build
+- Create Repository
+- List Repositories
+- Delete Repository
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the required credentials from Azure.
+2. Configure a new Azure DevOps integration in Orkes Conductor.
+3. Use Azure DevOps integration in workflows.
+
+## Step 1: Get the Azure DevOps credentials
+
+To integrate Azure DevOps with Orkes Conductor, you need a Microsoft Entra application (service principal) that has access to your Azure DevOps organization.
+
+**To register the application:**
+
+<ol>
+<li>In the Azure portal, go to <strong>Microsoft Entra ID</strong> &gt; <strong>App registrations</strong> and select <strong>New registration</strong>.</li>
+<li>Enter a name, select <strong>Single tenant</strong>, and leave <strong>Redirect URI</strong> blank. Select <strong>Register</strong>.</li>
+<li>On the <strong>Overview</strong> page, copy the <strong>Application (client) ID</strong> and the <strong>Directory (tenant) ID</strong>.</li>
+<li>Go to <strong>Certificates &amp; secrets</strong> &gt; <strong>Client secrets</strong> and select <strong>New client secret</strong>. Enter a description and an expiry, then select <strong>Add</strong>.</li>
+<li>Copy the secret <strong>Value</strong>. It is shown only once, so copy it before you leave the page.</li>
+</ol>
+
+**To give the application access to Azure DevOps:**
+
+<ol>
+<li>In Azure DevOps, go to <strong>Organization settings</strong> &gt; <strong>Microsoft Entra</strong> and confirm that your organization is connected to the same tenant.</li>
+<li>Go to <strong>Organization settings</strong> &gt; <strong>Users</strong> and select <strong>Add users</strong>.</li>
+<li>Search for the Microsoft Entra application created in the previous step and select it from the suggestions. Set <strong>Access level</strong> to <strong>Basic</strong>, select the project to add it to, and select <strong>Add</strong>.</li>
+<li>Go to <strong>Project settings</strong> &gt; <strong>Permissions</strong>, select the <strong>Project Administrators</strong> group, and add the Entra app as a member. Repeat for each project you want to use.</li>
+</ol>
+
+## Step 2: Add an integration for Azure DevOps
+
+After obtaining the credentials, add an Azure DevOps integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Project Management</strong> section, choose <strong>Azure DevOps</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| Organization URL | The URL of your Azure DevOps organization, for example `https://dev.azure.com/myorg`. You can copy it from the address bar when you open your organization in Azure DevOps. | Required. | 
+| Tenant ID | The Directory (tenant) ID of the Microsoft Entra tenant connected to your organization, from [Step 1](/content/integrations/azure-devops#step-1-get-the-azure-devops-credentials). | Required. | 
+| Client ID | The Application (client) ID of your application, from [Step 1](/content/integrations/azure-devops#step-1-get-the-azure-devops-credentials). | Required. | 
+| Client Secret | The client secret value of your application, from [Step 1](/content/integrations/azure-devops#step-1-get-the-azure-devops-credentials). | Required. | 
+| Default Project | The name of the project to use when an operation does not specify one. To find the project names, open your organization in Azure DevOps. | Optional. | 
+| Description | A description of the integration. | Required. | 
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Azure DevOps integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use Azure DevOps integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Azure DevOps</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/azure-devops#step-2-add-an-integration-for-azure-devops">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description | 
+| --------- | ----------- | 
+| [List Projects](/content/integrations/azure-devops-operations#list-projects) | Lists the projects in your Azure DevOps organization. | 
+| [Get Project](/content/integrations/azure-devops-operations#get-project) | Retrieves the details of a project by its ID or name. | 
+| [WIQL Query](/content/integrations/azure-devops-operations#wiql-query) | Runs a Work Item Query Language (WIQL) query to find work items. | 
+| [Get Work Item](/content/integrations/azure-devops-operations#get-work-item) | Retrieves a work item by its ID. | 
+| [Create Work Item](/content/integrations/azure-devops-operations#create-work-item) | Creates a work item in a project. | 
+| [Update Work Item](/content/integrations/azure-devops-operations#update-work-item) | Updates the fields of a work item using JSON Patch operations. | 
+| [Link Child](/content/integrations/azure-devops-operations#link-child) | Links a work item as a child of another work item. | 
+| [Delete Work Item](/content/integrations/azure-devops-operations#delete-work-item) | Deletes a work item. | 
+| [List Pipelines](/content/integrations/azure-devops-operations#list-pipelines) | Lists the pipelines in a project. | 
+| [Run Pipeline](/content/integrations/azure-devops-operations#run-pipeline) | Starts a run of a pipeline. | 
+| [List Builds](/content/integrations/azure-devops-operations#list-builds) | Lists the builds in a project. | 
+| [Get Build](/content/integrations/azure-devops-operations#get-build) | Retrieves a build by its ID. | 
+| [Queue Build](/content/integrations/azure-devops-operations#queue-build) | Queues a new build for a build definition. | 
+| [Create Repository](/content/integrations/azure-devops-operations#create-repository) | Creates a Git repository in a project. | 
+| [List Repositories](/content/integrations/azure-devops-operations#list-repositories) | Lists the Git repositories in a project. | 
+| [Delete Repository](/content/integrations/azure-devops-operations#delete-repository) | Deletes a Git repository from a project. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Azure DevOps Operations Reference](/content/integrations/azure-devops-operations).

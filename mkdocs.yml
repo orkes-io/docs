@@ -281,6 +281,9 @@ nav:
             - Asana:
               - Asana: integrations/asana.md
               - Asana Operations Reference: integrations/asana-operations.md
+            - Azure DevOps:
+              - Azure DevOps: integrations/azure-devops.md
+              - Azure DevOps Operations Reference: integrations/azure-devops-operations.md
           - CMS:
             - CMS: category/integrations/cms.md
             - WordPress:

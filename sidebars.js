@@ -1172,6 +1172,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Azure DevOps',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/project-management/azure-devops' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/project-management/azure-devops-operations',
+                                            label: 'Azure DevOps Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {

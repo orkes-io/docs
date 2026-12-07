@@ -1,0 +1,335 @@
+---
+slug: "/integrations/azure-devops-operations"
+description: "Look up the input and output parameters for each operation available in the Azure DevOps integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Azure DevOps Operations Reference
+
+Orkes Conductor integrates with Azure DevOps to let you manage projects, work items, pipelines, builds, and repositories directly from your workflows. Once you configure the Azure DevOps integration, you can use the following operations to create, retrieve, and update data in Azure DevOps without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Azure DevOps integration](/content/integrations/azure-devops).
+
+## List Projects
+
+Lists the projects in your Azure DevOps organization.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Limit | The maximum number of projects to return. Defaults to 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `count` and `projects`, each with `id`, `name`, `description`, `url`, `state`, `revision`, and `visibility`.
+
+</TabItem>
+</Tabs>
+
+## Get Project
+
+Retrieves the details of a project by its ID or name.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id Or Name | The ID or name of the project. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the project with `id`, `name`, `description`, `url`, `state`, `revision`, and `visibility`.
+
+</TabItem>
+</Tabs>
+
+## WIQL Query
+
+Runs a Work Item Query Language (WIQL) query to find work items.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | The WIQL query. For example, `SELECT [System.Id], [System.Title] FROM WorkItems WHERE [System.State] = 'Active'`. | string | Required. |
+| Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `count`, `queryType`, and `workItems`, each with `id` and `url`. Use [Get Work Item](/content/integrations/azure-devops-operations#get-work-item) to retrieve the details of a work item.
+
+</TabItem>
+</Tabs>
+
+## Get Work Item
+
+Retrieves a work item by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Id | The ID of the work item. To find the ID, use the [WIQL Query](/content/integrations/azure-devops-operations#wiql-query) operation and copy the `id` value from its output. | integer | Required. |
+| Expand Relations | Set to `true` to include the links to other work items. Defaults to `false`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the work item with `id`, `rev`, `fields`, `relations`, and `url`. `relations` is empty unless Expand Relations is `true`.
+
+</TabItem>
+</Tabs>
+
+## Create Work Item
+
+Creates a work item in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
+| Type | The work item type, such as `Epic`, `Issue`, or `Task`. The available types depend on the process of the project. For example, the Basic process has Epic, Issue, and Task. | string | Required. |
+| Title | The title of the work item. | string | Required. |
+| Description | The description of the work item. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created work item with `id`, `rev`, `fields`, `relations`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Update Work Item
+
+Updates the fields of a work item using JSON Patch operations.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Id | The ID of the work item to update. To find the ID, use the [WIQL Query](/content/integrations/azure-devops-operations#wiql-query) operation and copy the `id` value from its output. | integer | Required. |
+| Patch Operations Json | The JSON Patch operations as a JSON array. For example, `[{"op":"replace","path":"/fields/System.Title","value":"New title"}]`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated work item with `id`, `rev`, `fields`, `relations`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Link Child
+
+Links a work item as a child of another work item.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Parent Id | The ID of the work item that becomes the parent, for example an Issue. To find the ID, use the [WIQL Query](/content/integrations/azure-devops-operations#wiql-query) operation and copy the `id` value from its output. | integer | Required. |
+| Child Id | The ID of the work item to link under the parent, for example a Task. To find the ID, use the [WIQL Query](/content/integrations/azure-devops-operations#wiql-query) operation and copy the `id` value from its output. | integer | Required. |
+| Comment | A comment for the link. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the parent work item with `id`, `rev`, `fields`, `relations`, and `url`. A work item cannot be linked to itself, and the link cannot create a circular relationship.
+
+</TabItem>
+</Tabs>
+
+## Delete Work Item
+
+Deletes a work item.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Id | The ID of the work item to delete. To find the ID, use the [WIQL Query](/content/integrations/azure-devops-operations#wiql-query) operation and copy the `id` value from its output. | integer | Required. |
+| Destroy | Set to `true` to delete the work item permanently. Defaults to `false`, which moves the work item to the recycle bin. A work item that is already in the recycle bin cannot be deleted permanently with this operation. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `status`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## List Pipelines
+
+Lists the pipelines in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `count` and `pipelines`, each with `id`, `name`, `folder`, `revision`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Run Pipeline
+
+Starts a run of a pipeline.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
+| Pipeline Id | The ID of the pipeline to run. To find the ID, use the [List Pipelines](/content/integrations/azure-devops-operations#list-pipelines) operation and copy the `id` value from its output. | integer | Required. |
+| Branch | The branch to run, such as `main` or `refs/heads/main`. | string | Optional. |
+| Variables Json | The variables as a JSON object. For example, `{"var1":"value1"}`. A variable can be set only if the pipeline allows it to be set at queue time. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `state`, `result`, `createdDate`, `finishedDate`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## List Builds
+
+Lists the builds in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
+| Top | The maximum number of builds to return, from 1 to 5000. Defaults to 50. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `count` and `builds`, each with `id`, `buildNumber`, `status`, `result`, `sourceBranch`, `sourceVersion`, `queueTime`, `startTime`, `finishTime`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Get Build
+
+Retrieves a build by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
+| Build Id | The ID of the build. To find the ID, use the [List Builds](/content/integrations/azure-devops-operations#list-builds) operation and copy the `id` value from its output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the build with `id`, `buildNumber`, `status`, `result`, `sourceBranch`, `sourceVersion`, `queueTime`, `startTime`, `finishTime`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Queue Build
+
+Queues a new build for a build definition.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
+| Definition Id | The ID of the build definition. To find the ID, use the [List Pipelines](/content/integrations/azure-devops-operations#list-pipelines) operation and copy the `id` value from its output. | integer | Required. |
+| Source Branch | The branch to build, such as `main` or `refs/heads/main`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the queued build with `id`, `buildNumber`, `status`, `result`, `sourceBranch`, `sourceVersion`, `queueTime`, `startTime`, `finishTime`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Create Repository
+
+Creates a Git repository in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
+| Name | The name of the repository. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `url`, `defaultBranch`, and `projectName`. `defaultBranch` is empty until the repository has a commit.
+
+</TabItem>
+</Tabs>
+
+## List Repositories
+
+Lists the Git repositories in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `count` and `repositories`, each with `id`, `name`, `url`, `defaultBranch`, and `projectName`.
+
+</TabItem>
+</Tabs>
+
+## Delete Repository
+
+Deletes a Git repository from a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
+| Repository Id | The ID of the repository to delete. To find the ID, use the [List Repositories](/content/integrations/azure-devops-operations#list-repositories) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `status`, and `message`.
+
+</TabItem>
+</Tabs>
