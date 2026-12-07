@@ -457,7 +457,7 @@ Retrieves all reactions on a specific message.
 | --------- | ----------- | ---- | ----------------- |
 | Channel Id | The ID of the channel containing the message. To get the channel ID, use the [List Channels](/content/integrations/slack-operations#list-channels) operation or open the channel in Slack, click the channel name at the top, and scroll to the bottom to find the channel ID. | string | Required. | 
 | Message Ts | The timestamp of the message to retrieve reactions from. To get the message timestamp, use the [Get Channel History](/content/integrations/slack-operations#get-channel-history) operation and copy the `ts` value from the response. | string | Required. | 
-| Full | Whether to return the full reaction details, including the list of users who reacted. | boolean | Optional. | 
+| Full | Whether to always return the complete list of users for each reaction. When this is not selected, the `users` list may not include everyone who reacted. The `count` always reflects the total. | boolean | Optional. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
