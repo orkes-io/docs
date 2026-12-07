@@ -204,7 +204,7 @@ Starts a run of a pipeline.
 | Project | The name of the project. If you leave it empty, the Default Project set in the integration is used. | string | Optional. |
 | Pipeline Id | The ID of the pipeline to run. To find the ID, use the [List Pipelines](/content/integrations/azure-devops-operations#list-pipelines) operation and copy the `id` value from its output. | integer | Required. |
 | Branch | The branch to run, such as `main` or `refs/heads/main`. | string | Optional. |
-| Variables Json | The variables as a JSON object. For example, `{"var1":"value1"}`. A variable can be set only if the pipeline allows it to be set at queue time. | string | Optional. |
+| Variables Json | The variables as a JSON object, where each variable has a value. For example, `{"var1":{"value":"value1"}}`. A variable can be set only if the pipeline allows it to be set at queue time. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
