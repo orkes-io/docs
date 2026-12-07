@@ -1,0 +1,114 @@
+---
+slug: "/integrations/linear"
+description: "Learn how to integrate Linear with Orkes Conductor to automate your workflows and manage your Linear workspace directly from Conductor."
+---
+
+# Linear Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Linear with Orkes Conductor lets you build workflows that interact with your Linear workspace using the following operations:
+
+- Create Issue
+- Get Issue
+- Update Issue
+- Delete Issue
+- Search Issues
+- Add Comment
+- List Projects
+- Get Project
+- List Teams
+- Get Team
+- List Users
+- Get User
+- List Cycles
+- List Labels
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the required credentials from Linear.
+2. Configure a new Linear integration in Orkes Conductor.
+3. Use Linear integration in workflows.
+
+## Step 1: Get the Linear credentials
+
+To integrate Linear with Orkes Conductor, you need a Linear OAuth application with the client credentials grant enabled.
+
+**To create the OAuth application:**
+
+<ol>
+<li>In Linear, go to <strong>Settings</strong> &gt; <strong>API</strong>.</li>
+<li>Under <strong>OAuth applications</strong>, select the <strong>+</strong> icon.</li>
+<li>Enter the application name, developer name, and description.</li>
+<li>Leave <strong>Redirect URIs</strong> blank. Linear allows this only for applications that use client credentials.</li>
+<li>Turn on <strong>Client credentials</strong>.</li>
+<li>Select <strong>Create</strong>.</li>
+<li>Copy the <strong>Client ID</strong> and <strong>Client Secret</strong>. The Client Secret is shown only once, so copy it before you leave the page.</li>
+</ol>
+
+## Step 2: Add an integration for Linear
+
+After obtaining the credentials, add a Linear integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Project Management</strong> section, choose <strong>Linear</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| Client ID | The Client ID of your Linear OAuth application, from [Step 1](/content/integrations/linear#step-1-get-the-linear-credentials). | Required. | 
+| Client Secret | The Client Secret of your Linear OAuth application, from [Step 1](/content/integrations/linear#step-1-get-the-linear-credentials). | Required. | 
+| Scopes | The comma-separated scopes required by the operations you want to use. Defaults to `read,write`. | Required. | 
+| Description | A description of the integration. | Required. | 
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Linear integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use Linear integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Linear</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/linear#step-2-add-an-integration-for-linear">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description | 
+| --------- | ----------- | 
+| [Create Issue](/content/integrations/linear-operations#create-issue) | Creates a new issue in Linear. | 
+| [Get Issue](/content/integrations/linear-operations#get-issue) | Retrieves the details of a specific issue by its ID or identifier. | 
+| [Update Issue](/content/integrations/linear-operations#update-issue) | Updates an existing issue. | 
+| [Delete Issue](/content/integrations/linear-operations#delete-issue) | Deletes an issue by its ID. | 
+| [Search Issues](/content/integrations/linear-operations#search-issues) | Searches for issues, with optional filters for team, assignee, state, and priority. | 
+| [Add Comment](/content/integrations/linear-operations#add-comment) | Adds a comment to an issue. | 
+| [List Projects](/content/integrations/linear-operations#list-projects) | Lists the projects in the workspace, with an optional team filter. | 
+| [Get Project](/content/integrations/linear-operations#get-project) | Retrieves the details of a specific project by its ID. | 
+| [List Teams](/content/integrations/linear-operations#list-teams) | Lists the teams in the workspace. | 
+| [Get Team](/content/integrations/linear-operations#get-team) | Retrieves the details of a specific team by its ID, including its members and workflow states. | 
+| [List Users](/content/integrations/linear-operations#list-users) | Lists the users in the workspace. | 
+| [Get User](/content/integrations/linear-operations#get-user) | Retrieves the details of a specific user by their ID, including their assigned issues. | 
+| [List Cycles](/content/integrations/linear-operations#list-cycles) | Lists the cycles of a team, with an optional filter for active cycles. | 
+| [List Labels](/content/integrations/linear-operations#list-labels) | Lists the labels in the workspace, or for a specific team. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Linear Operations Reference](/content/integrations/linear-operations).

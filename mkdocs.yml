@@ -275,6 +275,9 @@ nav:
             - Jira:
               - Jira: integrations/jira.md
               - Jira Operations Reference: integrations/jira-operations.md
+            - Linear:
+              - Linear: integrations/linear.md
+              - Linear Operations Reference: integrations/linear-operations.md
           - CMS:
             - CMS: category/integrations/cms.md
             - WordPress:

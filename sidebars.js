@@ -1148,6 +1148,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Linear',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/project-management/linear' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/project-management/linear-operations',
+                                            label: 'Linear Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {

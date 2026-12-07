@@ -1,0 +1,299 @@
+---
+slug: "/integrations/linear-operations"
+description: "Look up the input and output parameters for each operation available in the Linear integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Linear Operations Reference
+
+Orkes Conductor integrates with Linear to let you manage issues, comments, projects, teams, users, cycles, and labels directly from your workflows. Once you configure the Linear integration, you can use the following operations to create, retrieve, and update data in Linear without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Linear integration](/content/integrations/linear).
+
+## Create Issue
+
+Creates a new issue in Linear.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Title | The title of the issue. | string | Required. |
+| Team Id | The ID of the team to create the issue in. To find the team ID, use the [List Teams](/content/integrations/linear-operations#list-teams) operation and copy the `id` value from its output. | string | Required. |
+| Description | The description of the issue. | string | Optional. |
+| Priority | The priority of the issue: `0` (none), `1` (urgent), `2` (high), `3` (medium), or `4` (low). | integer | Optional. |
+| Assignee Id | The ID of the user to assign the issue to. To find the user ID, use the [List Users](/content/integrations/linear-operations#list-users) operation and copy the `id` value from its output. | string | Optional. |
+| Project Id | The ID of the project to add the issue to. To find the project ID, use the [List Projects](/content/integrations/linear-operations#list-projects) operation and copy the `id` value from its output. | string | Optional. |
+| Label Ids | The IDs of the labels to apply to the issue, as a comma-separated list. To find the label IDs, use the [List Labels](/content/integrations/linear-operations#list-labels) operation and copy the `id` values from its output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success` and the created `issue` under `data.issueCreate`. The issue includes `id`, `identifier`, `title`, `description`, `priority`, `state` (`name`), `assignee` (`name`, `email`), and `createdAt`.
+
+</TabItem>
+</Tabs>
+
+## Get Issue
+
+Retrieves the details of a specific issue by its ID or identifier.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Issue Id | The ID or identifier of the issue to retrieve. The identifier is the issue key shown in Linear, made of the team key, a hyphen and the issue number, for example `ENG-123`. It also appears in the issue URL, for example `https://linear.app/your-workspace/issue/ENG-123/issue-title`. To get the ID, use the [Search Issues](/content/integrations/linear-operations#search-issues) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the `issue` under `data`, with `id`, `identifier`, `title`, `description`, `priority`, `priorityLabel`, `state` (`name`, `color`), `assignee` (`name`, `email`), `creator` (`name`, `email`), `team` (`name`), `project` (`name`), `labels` (a `nodes` list with `name` and `color`), `createdAt`, `updatedAt`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Update Issue
+
+Updates an existing issue.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Issue Id | The ID of the issue to update. To find the issue ID, use the [Search Issues](/content/integrations/linear-operations#search-issues) operation and copy the `id` value from its output. | string | Required. |
+| Title | The updated title of the issue. | string | Optional. |
+| Description | The updated description of the issue. | string | Optional. |
+| State Id | The ID of the workflow state to move the issue to. To find the state ID, use the [Get Team](/content/integrations/linear-operations#get-team) operation and copy the `id` of the state from the `states` list in its output. | string | Optional. |
+| Priority | The updated priority of the issue: `0` (none), `1` (urgent), `2` (high), `3` (medium), or `4` (low). | integer | Optional. |
+| Assignee Id | The ID of the user to assign the issue to. To find the user ID, use the [List Users](/content/integrations/linear-operations#list-users) operation and copy the `id` value from its output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success` and the updated `issue` under `data.issueUpdate`, with `id`, `identifier`, `title`, `description`, `priority`, `state` (`name`), `assignee` (`name`), and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Delete Issue
+
+Deletes an issue by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Issue Id | The ID of the issue to delete. To find the issue ID, use the [Search Issues](/content/integrations/linear-operations#search-issues) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success` under `data.issueDelete`.
+
+</TabItem>
+</Tabs>
+
+## Search Issues
+
+Searches for issues, with optional filters for team, assignee, state, and priority. When you set more than one filter, the results match all of them.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team Id | The ID of the team to filter by. To find the team ID, use the [List Teams](/content/integrations/linear-operations#list-teams) operation and copy the `id` value from its output. | string | Optional. |
+| Assignee Id | The ID of the assignee to filter by. To find the user ID, use the [List Users](/content/integrations/linear-operations#list-users) operation and copy the `id` value from its output. | string | Optional. |
+| State Id | The ID of the workflow state to filter by. To find the state ID, use the [Get Team](/content/integrations/linear-operations#get-team) operation and copy the `id` of the state from the `states` list in its output. | string | Optional. |
+| Priority | The priority to filter by (`0` to `4`). | integer | Optional. |
+| First | The maximum number of results to return (default 50, maximum 250). | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `issues` under `data`, with a `nodes` list of the matching issues. Each issue includes `id`, `identifier`, `title`, `description`, `priority`, `priorityLabel`, `state` (`name`, `color`), `assignee` (`name`, `email`), `team` (`name`), `createdAt`, `updatedAt`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Add Comment
+
+Adds a comment to an issue.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Issue Id | The ID of the issue to comment on. To find the issue ID, use the [Search Issues](/content/integrations/linear-operations#search-issues) operation and copy the `id` value from its output. | string | Required. |
+| Body | The text of the comment. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success` and the `comment` under `data.commentCreate`, with `id`, `body`, `user` (`name`, `email`), and `createdAt`.
+
+</TabItem>
+</Tabs>
+
+## List Projects
+
+Lists the projects in the workspace, with an optional team filter.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team Id | The ID of the team to filter by. To find the team ID, use the [List Teams](/content/integrations/linear-operations#list-teams) operation and copy the `id` value from its output. | string | Optional. |
+| First | The maximum number of results to return (default 50). | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `projects` under `data`, with a `nodes` list. Each project includes `id`, `name`, `description`, `state`, `progress`, `startDate`, `targetDate`, `lead` (`name`, `email`), `teams` (a `nodes` list with `name`), `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Get Project
+
+Retrieves the details of a specific project by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The ID of the project to retrieve. To find the project ID, use the [List Projects](/content/integrations/linear-operations#list-projects) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the `project` under `data`, with `id`, `name`, `description`, `state`, `progress`, `startDate`, `targetDate`, `lead` (`name`, `email`), `teams` (a `nodes` list with `id` and `name`), `issues` (a `nodes` list with `identifier`, `title`, and `state` `name`), `createdAt`, `updatedAt`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## List Teams
+
+Lists the teams in the workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| First | The maximum number of results to return (default 50, maximum 250). | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `teams` under `data`, with a `nodes` list. Each team includes `id`, `name`, `key`, `description`, `private`, `issueCount`, and `createdAt`.
+
+</TabItem>
+</Tabs>
+
+## Get Team
+
+Retrieves the details of a specific team by its ID, including its members and workflow states.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team Id | The ID of the team to retrieve. To find the team ID, use the [List Teams](/content/integrations/linear-operations#list-teams) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the `team` under `data`, with `id`, `name`, `key`, `description`, `private`, `issueCount`, `members` (a `nodes` list with `name`, `email`, `admin`), `states` (a `nodes` list with `id`, `name`, `type`, `color`, `position`), `labels` (a `nodes` list with `id`, `name`, `color`), and `createdAt`.
+
+</TabItem>
+</Tabs>
+
+## List Users
+
+Lists the users in the workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| First | The maximum number of results to return (default 50, maximum 250). | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `users` under `data`, with a `nodes` list. Each user includes `id`, `name`, `email`, `displayName`, `avatarUrl`, `admin`, `active`, and `createdAt`.
+
+</TabItem>
+</Tabs>
+
+## Get User
+
+Retrieves the details of a specific user by their ID, including their assigned issues.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| User Id | The ID of the user to retrieve. To find the user ID, use the [List Users](/content/integrations/linear-operations#list-users) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the `user` under `data`, with `id`, `name`, `email`, `displayName`, `avatarUrl`, `admin`, `active`, `createdAt`, and `assignedIssues` (a `nodes` list of up to 10 issues, each with `identifier`, `title`, `state` `name`, and `priority`).
+
+</TabItem>
+</Tabs>
+
+## List Cycles
+
+Lists the cycles of a team, with an optional filter for active cycles.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team Id | The ID of the team to list cycles for. To find the team ID, use the [List Teams](/content/integrations/linear-operations#list-teams) operation and copy the `id` value from its output. | string | Required. |
+| Active Only | Select to list only active cycles. | boolean | Optional. |
+| First | The maximum number of results to return (default 50). | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the team's `cycles` under `data.team`, with a `nodes` list. Each cycle includes `id`, `number`, `name`, `startsAt`, `endsAt`, `progress`, `completedIssueCount`, and `issueCount`.
+
+</TabItem>
+</Tabs>
+
+## List Labels
+
+Lists the labels in the workspace, or for a specific team.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team Id | The ID of the team to list labels for. If not set, all labels in the workspace are returned. To find the team ID, use the [List Teams](/content/integrations/linear-operations#list-teams) operation and copy the `id` value from its output. | string | Optional. |
+| First | The maximum number of results to return (default 50, maximum 250). | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the labels as a `nodes` list under `data.issueLabels`, or under `data.team.labels` when Team Id is set. Each label includes `id`, `name`, `description`, `color`, and `createdAt`.
+
+</TabItem>
+</Tabs>
