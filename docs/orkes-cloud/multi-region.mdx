@@ -81,7 +81,7 @@ The replica is read-only while the clusters are peered. You can view the definit
 
 ## Failover
 
-If the primary becomes unavailable and automatic failover is enabled for the pair, Orkes detects it and promotes the replica automatically. Automatic failover is off by default. You can also promote the replica yourself at any time. The multiregion name then points to the new primary, so applications and workers that use it need no changes. The former primary becomes a replica once it can be reached.
+If the primary becomes unavailable and automatic failover is enabled for the pair, Orkes detects it and promotes the replica automatically. Automatic failover is on by default for new pairs. You can also promote the replica yourself at any time. The multiregion name then points to the new primary, so applications and workers that use it need no changes. The former primary becomes a replica once it can be reached.
 
 ![How failover works](/img/multi-region-failover.png)
 

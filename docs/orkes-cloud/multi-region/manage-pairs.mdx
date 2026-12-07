@@ -35,6 +35,8 @@ Peering joins two standalone clusters into a pair. Start it from either cluster.
 
 After peering completes, replication starts from the primary to the replica. The multiregion name is set up afterward and can take up to a few minutes before it points to the primary.
 
+Peering also turns on automatic failover for both clusters. If you don't want Orkes to promote the replica without your action, turn the setting off after peering. See [Enable or disable automatic failover](#enable-or-disable-automatic-failover).
+
 ![Peering two clusters](/img/peering-clusters.png)
 
 To confirm the pair, open either cluster in the Cloud portal. Once peering completes, you see:
@@ -78,14 +80,18 @@ Promotion takes a few minutes to complete. To track it, open the **Details** tab
 
 ## Enable or disable automatic failover
 
-You can turn automatic failover on or off from either cluster in the pair. The setting applies to both clusters, and is off by default.
+You can turn automatic failover on or off from either cluster in the pair. The setting applies to both clusters. It is on by default for new pairs, and unpeering turns it off.
 
-To enable automatic failover:
+To disable automatic failover:
 
-1. From either cluster's **Details** tab, turn on the **Automatic Failover** switch. The switch appears only on peered clusters.
+1. From either cluster's **Details** tab, turn off the **Automatic Failover** switch. The switch appears only on peered clusters.
+
+This takes effect immediately and doesn't ask for confirmation. With the setting off, Orkes does not promote the replica if the primary goes down. Promote it yourself using the [Promote to Primary](#promote-a-replica-to-primary) action.
+
+To enable it again:
+
+1. From either cluster's **Details** tab, turn on the **Automatic Failover** switch.
 2. Type the cluster name, and select **Confirm**.
-
-To disable it, turn the switch off. This takes effect immediately and doesn't ask for confirmation.
 
 ## Rename the multiregion name
 
