@@ -22,12 +22,12 @@ Create a public or private channel in the Slack workspace. May fail if the works
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Name | The name of the channel to create, without #. | string | Required. | 
-| Is Private | Whether the channel is private. Set to `true` to create a private channel. Defaults to` false`. | boolean | Optional. | 
+| Is Private | Whether the channel is private. Set to `true` to create a private channel. Defaults to `false`. | boolean | Optional. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the created channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `topic`, and `purpose`.
+Returns the created channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `topic`, and `purpose`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -49,7 +49,7 @@ Retrieves a list of channels in the workspace.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of channel objects, each including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `num_members`, `topic`, and `purpose`. The response also includes a `next_cursor` for pagination.
+Returns a list of channel objects, each including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `num_members`, `topic`, and `purpose`. The `next_cursor` for pagination is returned under `response_metadata`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -69,7 +69,7 @@ Retrieves details about a specific channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `num_members`, `topic`, and `purpose`.
+Returns the channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `num_members`, `topic`, and `purpose`. The response also includes `locale` when Include Locale is `true`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -123,7 +123,7 @@ The bot must be a member of the channel to invite users. Use the [Join Channel](
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Channel Ids | The ID of the channel to invite users to. To get the channel ID, use the [List Channels](/content/integrations/slack-operations#list-channels) operation or open the channel in Slack, click the channel name at the top, and scroll to the bottom to find the channel ID. | string | Required. | 
+| Channel Id | The ID of the channel to invite users to. To get the channel ID, use the [List Channels](/content/integrations/slack-operations#list-channels) operation or open the channel in Slack, click the channel name at the top, and scroll to the bottom to find the channel ID. | string | Required. | 
 | User Ids | A comma-separated list of user IDs to invite (e.g., U123,U456). To get a user ID, use the [List Users](/content/integrations/slack-operations#list-users) operation or copy it from the user's profile in Slack. | string | Required. | 
 
 </TabItem>
@@ -136,7 +136,7 @@ Returns `ok: true` on success.
 
 ## Kick from Channel
 
-Removes a user from a channel. Works only for public channels.
+Removes a user from a channel.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -144,7 +144,7 @@ Removes a user from a channel. Works only for public channels.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Channel Id | The ID of the channel to remove users from. To get the channel ID, use the [List Channels](/content/integrations/slack-operations#list-channels) operation or open the channel in Slack, click the channel name at the top, and scroll to the bottom to find the channel ID. | string | Required. | 
-| User Id | A comma-separated list of user IDs to remove. To get a user ID, use the [List Users](/content/integrations/slack-operations#list-users) operation or copy it from the user's profile in Slack.  | string | Required. | 
+| User Id | The ID of the user to remove. To get a user ID, use the [List Users](/content/integrations/slack-operations#list-users) operation or copy it from the user's profile in Slack.  | string | Required. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -169,7 +169,7 @@ Renames an existing channel. The bot must be a member of the channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the updated channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `num_members`, `topic`, and `purpose`.
+Returns the updated channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `num_members`, `topic`, and `purpose`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -203,13 +203,13 @@ Retrieves the list of members in a channel.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Channel Id | The ID of the channel to retrieve. To get the channel ID, use the [List Channels](/content/integrations/slack-operations#list-channels) operation or open the channel in Slack, click the channel name at the top, and scroll to the bottom to find the channel ID. | string | Required. | 
-| Limit | The maximum number of channels to return. | integer | Optional. | 
+| Limit | The maximum number of members to return. | integer | Optional. | 
 | Cursor | The cursor for pagination. To paginate through results, pass the `next_cursor` value from the previous response into this field. | string | Optional. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of member IDs in the channel. The response also includes a `next_cursor` for pagination.
+Returns a list of member IDs in the channel. The `next_cursor` for pagination is returned under `response_metadata`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -229,7 +229,7 @@ Sets or updates the topic of a channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the updated channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `topic`, and `purpose`.
+Returns the updated channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `topic`, and `purpose`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -249,26 +249,7 @@ Sets or updates the purpose (description) of a channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the updated channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `topic`, and `purpose`.
-
-</TabItem>
-</Tabs>
-
-## Send Message
-
-Send a message to an already configured channel via a Slack incoming webhook. Uses a webhook and only posts to the channel the webhook was configured for. Cannot target arbitrary channels.
-
-<Tabs>
-<TabItem value="input" label="Input Parameters">
-
-| Parameter | Description | Type | Required/Optional |
-| --------- | ----------- | ---- | ----------------- |
-| Text | The message text to send. The message is delivered to the channel configured in the webhook URL set up in [Slack Integration](/content/integrations/slack#get-the-webhook-url). | string | Required. | 
-
-</TabItem>
-<TabItem value="output" label="Output Parameters">
-
-Returns `ok` on success.
+Returns the updated channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `topic`, and `purpose`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -284,12 +265,12 @@ Sends a message to any channel using the Slack Web API bot token.
 | --------- | ----------- | ---- | ----------------- |
 | Channel Id | The ID of the channel to send the message to. To get the channel ID, use the [List Channels](/content/integrations/slack-operations#list-channels) operation or open the channel in Slack, click the channel name at the top, and scroll to the bottom to find the channel ID. | string | Required. | 
 | Text | The message text to send. | string | Required. | 
-| ThreadTs | Thread timestamp to reply in a thread. To get the thread timestamp, use the [Get Channel History](/content/integrations/slack-operations#get-channel-history) operation and copy the `thread_ts` value from the response on the thread to reply with.<br/><br/>To get the thread timestamp from Slack app, right-click a message in Slack, select Copy link, and extract the thread_ts query parameter from the URL: `https://yourworkspace.slack.com/archives/Cxxxxx/pxxxxxxxxxxxx?thread_ts=<YOUR-THREAD-TS>&cid=CXXXXXXX`. | string | Optional. | 
+| Thread Ts | Thread timestamp to reply in a thread. To get the thread timestamp, use the [Get Channel History](/content/integrations/slack-operations#get-channel-history) operation and copy the `thread_ts` value from the response on the thread to reply with.<br/><br/>To get the thread timestamp from Slack app, right-click a message in Slack, select Copy link, and extract the thread_ts query parameter from the URL: `https://yourworkspace.slack.com/archives/Cxxxxx/pxxxxxxxxxxxx?thread_ts=<YOUR-THREAD-TS>&cid=CXXXXXXX`. | string | Optional. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the sent message object, including the `channel`, message `ts` (timestamp), and message details such as `type`, `user`, `text`, and `thread_ts`.
+Returns the sent message object, including the `channel`, message `ts` (timestamp), and message details such as `type`, `user`, `text`, and `thread_ts`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -312,7 +293,7 @@ Sends a message and waits for a reply before the workflow continues. If no reply
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the sent message details under `sendResult`, the reply message under `replyMessage` (including `type`, `user`, `text`, and `ts`), and polling metadata including `polls`, `timeoutSeconds`, and `pollIntervalMs`.
+Returns the `status` (`success`, `timeout`, or `error`), the sent message details under `sendResult`, the reply message under `replyMessage` (including `type`, `user`, `text`, and `ts`), and polling metadata including `polls`, `timeoutSeconds`, and `pollIntervalMs`. This operation returns these fields at the top level.
 
 </TabItem>
 </Tabs>
@@ -333,7 +314,7 @@ Edits the text of an existing message sent by the bot.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the updated message object, including the `channel`, `ts`, `text`, and message details such as `type`, `user`, and `thread_ts`.
+Returns the updated message object, including the `channel`, `ts`, `text`, and message details such as `type`, `user`, and `thread_ts`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -376,7 +357,7 @@ Retrieves messages and events from a channel's history, with optional time range
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of message objects, each including `type`, `user`, `text`, `ts`, and `thread_ts`. The response also includes a `has_more` flag indicating whether there are more results.
+Returns a list of message objects, each including `type`, `user`, `text`, `ts`, and `thread_ts`. The response also includes a `has_more` flag indicating whether there are more results. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -398,7 +379,7 @@ Retrieves all replies in a message thread.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of message objects in the thread, each including `type`, `user`, `text`, `ts`, and `thread_ts`. The response also includes a `has_more` flag indicating whether there are more results.
+Returns a list of message objects in the thread, each including `type`, `user`, `text`, `ts`, and `thread_ts`. The response also includes a `has_more` flag indicating whether there are more results. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -418,30 +399,7 @@ Retrieves a permanent link to a specific message.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the permanent `permalink` URL to the message.
-
-</TabItem>
-</Tabs>
-
-## Search Messages 
-
-Searches for messages across the workspace matching a query. This operation utilizes the user token.
-
-<Tabs>
-<TabItem value="input" label="Input Parameters">
-
-| Parameter | Description | Type | Required/Optional |
-| --------- | ----------- | ---- | ----------------- |
-| Query | The search query | string | Required. |
-| Count | Results per page | integer | Optional. |
-| Page | Page number | integer | Optional. | 
-| Sort | The sort field (e.g., `timestamp`) | string | Optional. | 
-| Sort Dir | The sort direction: `asc` or `desc` | string | Optional. | 
-
-</TabItem>
-<TabItem value="output" label="Output Parameters">
-
-A list of matching messages, each containing the message text, timestamp, channel ID, and user ID, along with pagination details.
+Returns the permanent `permalink` URL to the message. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -504,14 +462,16 @@ Retrieves all reactions on a specific message.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the message object including its `type`, `text`, `ts`, and a `reactions` array. Each reaction includes the emoji `name`, `count`, and a list of `users` who reacted. When `Full` is set to `true`, the response also includes additional message details such as `bot_profile`, `blocks`, and `permalink`.
+Returns the message object including its `type`, `text`, `ts`, and a `reactions` array. Each reaction includes the emoji `name`, `count`, and a list of `users` who reacted. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
 
 ## Upload File
 
-Uploads a file and optionally shares it in a channel with an initial comment.
+Uploads a file and shares it in one or more channels, with an optional initial comment.
+
+When you list several channels, the file is shared in the first channel, and the other channels receive a message with the file link.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -528,7 +488,7 @@ Uploads a file and optionally shares it in a channel with an initial comment.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of uploaded file objects, each including `id`, `name`, `title`, `mimetype`, `filetype`, `size`, `url_private`, and `permalink`.
+Returns a list of uploaded file objects, each including `id`, `name`, `title`, `mimetype`, `filetype`, `size`, `url_private`, and `permalink`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -551,7 +511,7 @@ Retrieves a list of files the bot has access to, with optional filters by type, 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of file objects, each including `id`, `name`, `title`, `mimetype`, `filetype`, `size`, `url_private`, and `permalink`.
+Returns a list of file objects, each including `id`, `name`, `title`, `mimetype`, `filetype`, `size`, `url_private`, and `permalink`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -570,14 +530,14 @@ Retrieves details about a specific file.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the file object, including its `id`, `name`, `title`, `mimetype`, `filetype`, `size`, `url_private`, and `permalink`.
+Returns the file object, including its `id`, `name`, `title`, `mimetype`, `filetype`, `size`, `url_private`, and `permalink`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
 
 ## Open Conversation
 
-Open or resume a direct message (DM) or multi-person DM with one or more users. This simply opens the conversation and returns an ID. This ID must be utilized to Send Messages.
+Opens a direct message (DM) with one or more users, or resumes it if it already exists. The operation returns the ID of the conversation. To send a message in that DM, pass this ID to the **Channel Id** field of [Send Slack API Message](/content/integrations/slack-operations#send-slack-api-message).
 
 This operation opens a DM or group DM from the bot's perspective. To open or join a public or private channel, use the [Join Channel](/content/integrations/slack-operations#join-channel) or [Invite to Channel](/content/integrations/slack-operations#invite-to-channel) operation instead.
 
@@ -586,12 +546,12 @@ This operation opens a DM or group DM from the bot's perspective. To open or joi
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| User Ids | A comma-separated list of user IDs to open a DM or group DM with. Pass a single user ID for a 1:1 DM, or multiple IDs for a group DM. | string | Optional. | 
+| User Ids | A comma-separated list of user IDs to open a DM or group DM with. Pass a single user ID for a 1:1 DM, or multiple IDs for a group DM. | string | Required. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the conversation channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `topic`, and `purpose`.
+Returns the conversation channel object, including its `id`, `name`, `is_channel`, `is_private`, `is_archived`, `topic`, and `purpose`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -629,14 +589,14 @@ Retrieves the account and profile details of a specified Slack user, including t
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the user object, including `id`, `name`, `real_name`, `is_admin`, `is_owner`, and a `profile` object containing `display_name`, `real_name`, `title`, `email`, `status_text`, and `status_emoji`.
+Returns the user object, including `id`, `name`, `real_name`, `is_admin`, `is_owner`, `is_primary_owner`, and a `profile` object containing `display_name`, `real_name`, `title`, `email`, `status_text`, `status_emoji`, and `status_expiration`. The `email` value is returned only if the Slack app has the `users:read.email` scope. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
 
 ## List Users
 
-Retrieves the list of users in the workspace.
+Retrieves the list of users in the workspace, including deactivated users, bots, and Slackbot.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -649,7 +609,7 @@ Retrieves the list of users in the workspace.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of user objects under `members`, each including `id`, `name`, `real_name`, `is_admin`, `is_owner`, and a `profile` object containing `display_name`, `real_name`, `title`, `email`, `status_text`, and `status_emoji`.
+Returns a list of user objects under `members`, each including `id`, `name`, `real_name`, `is_admin`, `is_owner`, `is_primary_owner`, and a `profile` object containing `display_name`, `real_name`, `title`, `email`, `status_text`, `status_emoji`, and `status_expiration`. The `email` value is returned only if the Slack app has the `users:read.email` scope. The `next_cursor` for pagination is returned under `response_metadata`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -669,7 +629,7 @@ Retrieves the profile details of a specified Slack user, including their display
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the user's `profile` object, including `display_name`, `real_name`, `title`, `email`, `status_text`,` status_emoji`, and `status_expiration`.
+Returns the user's `profile` object, including `display_name`, `real_name`, `title`, `email`, `status_text`, `status_emoji`, `status_expiration`, and `fields`. The `fields` object contains the custom profile fields, each with its `value` and `alt`, and a `label` when Include Labels is `true`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -688,27 +648,7 @@ Retrieves the present status of a user.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the user's presence status, including `presence` (e.g., `active` or `away`).
-
-</TabItem>
-</Tabs>
-
-## Update User Profile
-
-Updates a user's profile fields such as status text and emoji. This operation needs a user token.
-
-<Tabs>
-<TabItem value="input" label="Input Parameters">
-
-| Parameter | Description | Type | Required/Optional |
-| --------- | ----------- | ---- | ----------------- |
-| Profile | The profile fields to update as a JSON string. For example, `{"status_text":"In a meeting","status_emoji":":calendar:","status_expiration":0}`. <br/><br/>Check out the [short code for status emoji](https://www.webfx.com/tools/emoji-cheat-sheet/). | string | Required. | 
-| User Id | The ID of the user whose profile to update. To get the user ID, use the [List Users](/content/integrations/slack-operations#list-users) operation and copy the `id` value from the response, use the [List Channel Members](/content/integrations/slack-operations#list-channel-members) operation to get the IDs of members in a specific channel, or copy the member ID directly from the user's profile in Slack. | string | Optional. | 
-
-</TabItem>
-<TabItem value="output" label="Output Parameters">
-
-Returns `ok: true` on success.
+Returns the user's presence status, including `presence` (e.g., `active` or `away`). The response also includes `online`, `auto_away`, `manual_away`, `connection_count`, and `last_activity`, which can be `null`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -716,6 +656,8 @@ Returns `ok: true` on success.
 ## Create User Group
 
 Creates a new user group that can be mentioned with a handle.
+
+Creating and managing user groups requires a paid Slack plan.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -730,7 +672,7 @@ Creates a new user group that can be mentioned with a handle.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the created user group object, including `id`, `name`, `handle`, `description`, `is_disabled`, and a `users` array of member user IDs.
+Returns the created user group object, including `id`, `name`, `handle`, `description`, `is_disabled`, and a `users` array of member user IDs. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -738,6 +680,8 @@ Returns the created user group object, including `id`, `name`, `handle`, `descri
 ## Update User Group
 
 Updates the name, handle, description, or associated channels of a user group.
+
+Creating and managing user groups requires a paid Slack plan.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -753,7 +697,7 @@ Updates the name, handle, description, or associated channels of a user group.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the updated user group object, including `id`, `name`, `handle`, `description`, `is_disabled`, and a `users` array of member user IDs.
+Returns the updated user group object, including `id`, `name`, `handle`, `description`, `is_disabled`, and a `users` array of member user IDs. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -761,6 +705,8 @@ Returns the updated user group object, including `id`, `name`, `handle`, `descri
 ## Disable User Group
 
 Disables a user group so it can no longer be mentioned.
+
+Creating and managing user groups requires a paid Slack plan.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -780,6 +726,8 @@ Returns `ok: true` on success.
 ## Enable User Group
 
 Re-enable a previously disabled user group.
+
+Creating and managing user groups requires a paid Slack plan.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -811,7 +759,7 @@ Retrieves the list of user groups in the workspace.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of user group objects, each including `id`, `name`, `handle`, `description`, `is_disabled`, and a `users` array of member user IDs.
+Returns a list of user group objects, each including `id`, `name`, `handle`, `description`, `is_disabled`, and a `users` array of member user IDs. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
