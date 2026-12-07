@@ -270,7 +270,7 @@ Sends a message to any channel using the Slack Web API bot token.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the sent message object, including the `channel`, message `ts` (timestamp), and message details such as `type`, `user`, `text`, and `thread_ts`. The values are returned under `data`.
+Returns the sent message object, including the `channel`, message `ts` (timestamp), and message details such as `type`, `user`, `text`, and `thread_ts`. The values are returned under `data`. Slack splits text longer than 4,000 characters into several messages. The output contains only the last message.
 
 </TabItem>
 </Tabs>
