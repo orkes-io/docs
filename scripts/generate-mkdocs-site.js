@@ -1785,17 +1785,24 @@ function enhancePositioningPage(body, route) {
     // parameters table, and extra parameter rows after the last OSS table row.
     // Throws if an anchor disappears so an upstream rewrite cannot silently
     // drop them.
+    const connectionTimeOutRow = /^\| connectionTimeOut .*$/m;
     const readTimeOutRow = /^\| readTimeOut .*$/m;
-    if (!readTimeOutRow.test(output) || !output.includes("\n## Task parameters") || !output.includes("\n## Examples")) {
+    if (!connectionTimeOutRow.test(output) || !readTimeOutRow.test(output) || !output.includes("\n## Task parameters") || !output.includes("\n## Examples")) {
       throw new Error("HTTP task page: anchors not found; update the Orkes-only content.");
     }
     output = output.replace(
       "\n## Task parameters",
       "\nYou can reuse an HTTP service registered in [Remote Services](/content/remote-services) to populate the HTTP task's endpoint details. Global service settings and circuit breaker settings apply to HTTP tasks.\n\n## Task parameters",
     );
-    output = output.replace(readTimeOutRow, (row) =>
+    // The OSS rows describe OSS defaults. On Orkes Conductor both timeouts have a
+    // 60000 ms minimum from v5.6.4 (HttpClientProperties.MIN_TIMEOUT_MILLIS).
+    output = output.replace(
+      connectionTimeOutRow,
+      "| connectionTimeOut | Integer | The connection timeout in milliseconds. From v5.6.4, the minimum is 60000; a lower value is raised to 60000. A higher value is used as set. | Optional. |",
+    );
+    output = output.replace(readTimeOutRow, () =>
       [
-        row,
+        "| readTimeOut | Integer | The read timeout in milliseconds. From v5.6.4, the minimum is 60000; a lower value is raised to 60000. A higher value is used as set. | Optional. |",
         "| hedgingConfig.maxAttempts | Integer | The maximum number of parallel requests to send. The first successful response is used, which helps reduce tail latency in remote services. Hedging makes parallel requests, so use it only for idempotent services. | Optional. |",
         "| encode | Boolean | Whether Conductor encodes the query parameters of the URI before sending the request. Set to `false` if the URI is already encoded. The default value is `true`. | Optional. |",
         '| acceptedStatusCodes <span class="table-note"><strong>Available since:</strong> v5.2.97 and later</span> | List[String] | A list of HTTP status codes or families to treat as successful. Supports exact codes such as `"404"` and family wildcards such as `"4xx"`. If not set, only 2xx responses are treated as successful. If set, only the listed codes are accepted, so add `"2xx"` explicitly to accept it as well. | Optional. |',
