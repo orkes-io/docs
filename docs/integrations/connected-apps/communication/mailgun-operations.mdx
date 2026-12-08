@@ -1,0 +1,317 @@
+---
+slug: "/integrations/mailgun-operations"
+description: "Look up the input and output parameters for each operation available in the Mailgun integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Mailgun Operations Reference
+
+Orkes Conductor integrates with Mailgun to let you send emails, manage mailing lists, and view domains and email statistics directly from your workflows. Once you configure the Mailgun integration, you can use the following operations to interact with Mailgun without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Mailgun integration](/content/integrations/mailgun).
+
+## Send Email
+
+Sends an email with a subject, a text and HTML body, and recipients.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| From | The sender email address, for example `sender@example.com`. | string | Required. | 
+| To | The recipient email address or addresses, separated by commas. | string | Required. | 
+| Subject | The subject line of the email. | string | Required. | 
+| Text | The plain text body of the email. | string | Required. | 
+| Html | The HTML body of the email. | string | Required. | 
+| Cc | The CC recipients, separated by commas. Leave empty if there are none. | string | Required. | 
+| Bcc | The BCC recipients, separated by commas. Leave empty if there are none. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, the message ID assigned by Mailgun, and `message` with the value `Queued. Thank you.`.
+
+</TabItem>
+</Tabs>
+
+## Send Template Email
+
+Sends an email using a stored template. The template can be a domain-level or an account-level template.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| From | The sender email address. | string | Required. | 
+| To | The recipient email address or addresses, separated by commas. | string | Required. | 
+| Subject | The subject line of the email. | string | Required. | 
+| Template | The name of the template to use. The name is not case-sensitive. | string | Required. | 
+| Template Variables | The template variables as a JSON string, for example `{"name":"John"}`. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, the message ID assigned by Mailgun, and `message` with the value `Queued. Thank you.`.
+
+</TabItem>
+</Tabs>
+
+## Get Message Status
+
+Retrieves the status and events for a message.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To get it, copy the `id` from the output of [Send Email](/content/integrations/mailgun-operations#send-email) or [Send Template Email](/content/integrations/mailgun-operations#send-template-email). | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the events of the message in `items`, and `paging` with the page links.
+
+</TabItem>
+</Tabs>
+
+## List Domains
+
+Lists the domains configured in your Mailgun account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items`, a list of domains, each with `name`, `type`, `state`, `created_at`, `id`, and the domain settings, and `total_count`.
+
+</TabItem>
+</Tabs>
+
+## Get Domain Info
+
+Retrieves detailed information about a domain.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Domain Name | The name of the domain, for example `mg.example.com`. To get it, run [List Domains](/content/integrations/mailgun-operations#list-domains) and copy the `name` of the domain from the output. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the domain under `domain`, including `name`, `type`, `state`, `created_at`, and the domain settings.
+
+</TabItem>
+</Tabs>
+
+## Verify Domain
+
+Verifies the DNS settings and configuration of a domain.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Domain Name | The name of the domain to verify. To get it, run [List Domains](/content/integrations/mailgun-operations#list-domains) and copy the `name` of the domain from the output. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the domain under `domain` and a `message` about the DNS records.
+
+</TabItem>
+</Tabs>
+
+## Create Mailing List
+
+Creates a mailing list.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Address | The email address of the list, on a domain in your Mailgun account, for example `newsletter@mg.example.com`. | string | Required. | 
+| Name | The display name of the mailing list. | string | Required. | 
+| Description | A description of the mailing list. | string | Required. | 
+| Access Level | Who can post to the list: `readonly`, `members`, or `everyone`. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the list under `list`, including `address`, `name`, `description`, `access_level`, `members_count`, `reply_preference`, and `created_at`, and a `message`.
+
+</TabItem>
+</Tabs>
+
+## Add List Member
+
+Adds a member to a mailing list.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| List Address | The address of the mailing list, which is the Address you used in [Create Mailing List](/content/integrations/mailgun-operations#create-mailing-list). | string | Required. | 
+| Member Address | The email address of the member to add. | string | Required. | 
+| Name | The name of the member. Leave empty if there is none. | string | Required. | 
+| Subscribed | The subscription status: `yes`, `no`, or `unsubscribed`. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the member under `member`, with `address`, `name`, `subscribed`, and `vars`, and a `message`.
+
+</TabItem>
+</Tabs>
+
+## List Members
+
+Lists the members of a mailing list.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| List Address | The address of the mailing list, which is the Address you used in [Create Mailing List](/content/integrations/mailgun-operations#create-mailing-list). | string | Required. | 
+| Limit | The maximum number of members to return. Defaults to 100. | integer | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items`, a list of members, each with `address`, `name`, `subscribed`, and `vars`, and `total_count`.
+
+</TabItem>
+</Tabs>
+
+## Remove List Member
+
+Removes a member from a mailing list.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| List Address | The address of the mailing list, which is the Address you used in [Create Mailing List](/content/integrations/mailgun-operations#create-mailing-list). | string | Required. | 
+| Member Address | The email address of the member to remove. To get it, run [List Members](/content/integrations/mailgun-operations#list-members) and copy the `address` of the member from the output. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the removed member under `member`, with `address`, and a `message`.
+
+</TabItem>
+</Tabs>
+
+## Get Delivery Stats
+
+Retrieves email statistics for a date range.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Event | The event type to get statistics for, for example `accepted`, `delivered`, `failed`, or `opened`. | string | Required. | 
+| Start | The start of the date range, as an RFC 2822 date, for example `Mon, 07 Dec 2026 00:00:00 GMT`, or as epoch time. | string | Required. | 
+| End | The end of the date range, as an RFC 2822 date or as epoch time. | string | Required. | 
+| Resolution | The interval of the statistics: `hour`, `day`, or `month`. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `start`, `end`, and `resolution`, and `stats`, a list with one entry for each interval, each with `time` and the counts for the event.
+
+</TabItem>
+</Tabs>
+
+## Get Bounce Stats
+
+Retrieves the list of bounced email addresses.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Limit | The maximum number of bounces to return. Defaults to 100. | integer | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items`, a list of bounces, and `paging` with the page links.
+
+</TabItem>
+</Tabs>
+
+## Get Complaint Stats
+
+Retrieves the list of spam complaints.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Limit | The maximum number of complaints to return. Defaults to 100. | integer | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items`, a list of complaints, and `paging` with the page links.
+
+</TabItem>
+</Tabs>
+
+## Validate Email
+
+Validates an email address for deliverability. Mailgun makes this operation available for paid accounts only.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Email | The email address to validate. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the validation result from Mailgun, including `address`, `result`, `risk`, `reason`, `did_you_mean`, `is_disposable_address`, and `is_role_address`.
+
+</TabItem>
+</Tabs>
+
+## List Templates
+
+Lists the domain-level templates of the domain. Account-level templates are not listed.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Limit | The maximum number of templates to return. Defaults to 10. | integer | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items`, a list of templates, and `paging` with the page links.
+
+</TabItem>
+</Tabs>

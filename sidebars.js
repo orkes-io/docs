@@ -1354,6 +1354,18 @@ const sidebars = {
                                 },
                                 {
                                     type: 'category',
+                                    label: 'Mailgun',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/communication/mailgun' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/communication/mailgun-operations',
+                                            label: 'Mailgun Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Telegram',
                                     link: { type: 'doc', id: 'integrations/connected-apps/communication/telegram' },
                                     items: [

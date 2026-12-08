@@ -1,0 +1,105 @@
+---
+slug: "/integrations/mailgun"
+description: "Learn how to integrate Mailgun with Orkes Conductor to send emails, manage mailing lists, and view delivery statistics directly from your workflows."
+---
+
+# Mailgun Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Mailgun with Orkes Conductor lets you build workflows that send emails and template emails, check the events of a message, view domains and verify their DNS settings, manage mailing lists and their members, view delivery, bounce, and complaint statistics, validate email addresses, and list templates.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the required credentials from Mailgun.
+2. Configure a new Mailgun integration in Orkes Conductor.
+3. Use Mailgun integration in workflows.
+
+## Step 1: Get the Mailgun credentials
+
+To integrate Mailgun with Orkes Conductor, you need an API key, the Mailgun domain to use, and the region the domain was created in.
+
+**To get the API key:**
+
+1. Log in to Mailgun, select your account name at the top right of the dashboard, and select **API Security** under **Account Settings**.
+2. In the **Mailgun API keys** section, select **Create key** and copy the key.
+
+Use an account-owned API key with the required scopes. A domain sending key supports send operations only.
+
+**To get the domain and region:**
+
+1. In Mailgun, go to **Send** > **Domains**.
+2. Copy the name of the domain, for example `mg.example.com`. A new account has a sandbox domain, which you can use for testing.
+3. Note the region in which the domain was created, which is either `us` or `eu`.
+
+## Step 2: Add an integration for Mailgun
+
+After obtaining the credentials, add a Mailgun integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Communication</strong> section, choose <strong>Mailgun</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| API Key | The Mailgun API key, obtained in [Step 1](/content/integrations/mailgun#step-1-get-the-mailgun-credentials). | Required. | 
+| Domain | Your Mailgun domain, for example `mg.example.com`, obtained in [Step 1](/content/integrations/mailgun#step-1-get-the-mailgun-credentials). You can use the sandbox domain for testing. | Required. | 
+| Region | The Mailgun region of the domain, either `us` or `eu`. Defaults to `us`. | Required. | 
+| Description | A description of the integration. | Required. | 
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don’t want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+:::note
+A Mailgun sandbox domain on a free account can send emails only to authorized recipients. To add one, open the sandbox domain in Mailgun and add the email address under **Authorized Recipients**.
+:::
+
+## Step 3: Use Mailgun integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use Mailgun integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Mailgun</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/mailgun#step-2-add-an-integration-for-mailgun">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Send Email](/content/integrations/mailgun-operations#send-email) | Sends an email with a subject, text and HTML body, and recipients. | 
+| [Send Template Email](/content/integrations/mailgun-operations#send-template-email) | Sends an email using a stored template. | 
+| [Get Message Status](/content/integrations/mailgun-operations#get-message-status) | Retrieves the events for a message. | 
+| [List Domains](/content/integrations/mailgun-operations#list-domains) | Lists the domains configured in your Mailgun account. | 
+| [Get Domain Info](/content/integrations/mailgun-operations#get-domain-info) | Retrieves detailed information about a domain. | 
+| [Verify Domain](/content/integrations/mailgun-operations#verify-domain) | Verifies the DNS settings of a domain. | 
+| [Create Mailing List](/content/integrations/mailgun-operations#create-mailing-list) | Creates a mailing list. | 
+| [Add List Member](/content/integrations/mailgun-operations#add-list-member) | Adds a member to a mailing list. | 
+| [List Members](/content/integrations/mailgun-operations#list-members) | Lists the members of a mailing list. | 
+| [Remove List Member](/content/integrations/mailgun-operations#remove-list-member) | Removes a member from a mailing list. | 
+| [Get Delivery Stats](/content/integrations/mailgun-operations#get-delivery-stats) | Retrieves email statistics for a date range. | 
+| [Get Bounce Stats](/content/integrations/mailgun-operations#get-bounce-stats) | Retrieves the list of bounced email addresses. | 
+| [Get Complaint Stats](/content/integrations/mailgun-operations#get-complaint-stats) | Retrieves the list of spam complaints. | 
+| [Validate Email](/content/integrations/mailgun-operations#validate-email) | Validates an email address for deliverability. | 
+| [List Templates](/content/integrations/mailgun-operations#list-templates) | Lists the domain-level templates of the domain. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Mailgun Operations Reference](/content/integrations/mailgun-operations).
