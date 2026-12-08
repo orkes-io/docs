@@ -1,0 +1,108 @@
+---
+slug: "/integrations/telegram"
+description: "Learn how to integrate Telegram with Orkes Conductor to automate your workflows and manage your Telegram bot directly from Conductor."
+---
+
+# Telegram Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Telegram with Orkes Conductor lets you build workflows that interact with Telegram through a bot. You can send text, photos, videos, audio, documents, animations, stickers, locations, and albums, edit, delete, and forward messages, show chat actions, read bot updates, get chat and member details, manage a chat’s title, description, and pinned messages, get file details, and answer callback and inline queries.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the required credentials from Telegram.
+2. Configure a new Telegram integration in Orkes Conductor.
+3. Use Telegram integration in workflows.
+
+## Step 1: Get the Telegram credentials
+
+To integrate Telegram with Orkes Conductor, you need a bot token from BotFather.
+
+### Get the bot token
+
+**To get the bot token:**
+
+1. Open Telegram and search for @BotFather.
+2. Start a conversation and send the `/newbot` command.
+3. Follow the instructions to choose a name and a username for your bot.
+4. BotFather provides a token. Copy and store the token.
+
+## Step 2: Add an integration for Telegram
+
+After obtaining the credentials, add a Telegram integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Communication</strong> section, choose <strong>Telegram</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| Bot Token | The bot token from BotFather, obtained in [Step 1](/content/integrations/telegram#get-the-bot-token). | Required. | 
+| Description | A description of the integration. | Required. | 
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don’t want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Telegram integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use Telegram integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Telegram</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/telegram#step-2-add-an-integration-for-telegram">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Get Bot Info](/content/integrations/telegram-operations#get-bot-info) | Retrieves basic information about the bot. | 
+| [Get Updates](/content/integrations/telegram-operations#get-updates) | Retrieves incoming updates using long polling. | 
+| [Send Message](/content/integrations/telegram-operations#send-message) | Sends a text message to a chat. | 
+| [Send Photo](/content/integrations/telegram-operations#send-photo) | Sends a photo to a chat. | 
+| [Send Video](/content/integrations/telegram-operations#send-video) | Sends a video to a chat. | 
+| [Send Audio](/content/integrations/telegram-operations#send-audio) | Sends an audio file to a chat. | 
+| [Send Document](/content/integrations/telegram-operations#send-document) | Sends a document to a chat. | 
+| [Send Animation](/content/integrations/telegram-operations#send-animation) | Sends an animation (GIF or H.264/MPEG-4 AVC video without sound) to a chat. | 
+| [Send Location](/content/integrations/telegram-operations#send-location) | Sends a location to a chat. | 
+| [Send Sticker](/content/integrations/telegram-operations#send-sticker) | Sends a static .WEBP, animated .TGS, or video .WEBM sticker. | 
+| [Send Media Group](/content/integrations/telegram-operations#send-media-group) | Sends a group of photos or videos as an album (2-10 items). | 
+| [Send Action](/content/integrations/telegram-operations#send-action) | Shows a status, such as typing, to the user. The status lasts 5 seconds or less. | 
+| [Edit Message Text](/content/integrations/telegram-operations#edit-message-text) | Edits the text of a message sent by the bot. | 
+| [Delete Message](/content/integrations/telegram-operations#delete-message) | Deletes a message sent by the bot. | 
+| [Forward Message](/content/integrations/telegram-operations#forward-message) | Forwards a message from one chat to another. | 
+| [Get Chat](/content/integrations/telegram-operations#get-chat) | Retrieves information about a chat. | 
+| [Get Chat Member](/content/integrations/telegram-operations#get-chat-member) | Retrieves information about a member of a chat. | 
+| [Get Chat Member Count](/content/integrations/telegram-operations#get-chat-member-count) | Retrieves the number of members in a chat. | 
+| [Get Administrators](/content/integrations/telegram-operations#get-administrators) | Retrieves the list of administrators in a chat. | 
+| [Set Title](/content/integrations/telegram-operations#set-title) | Changes the title of a group, supergroup, or channel. | 
+| [Set Description](/content/integrations/telegram-operations#set-description) | Changes the description of a group, supergroup, or channel. | 
+| [Leave Chat](/content/integrations/telegram-operations#leave-chat) | Makes the bot leave a group, supergroup, or channel. | 
+| [Pin Message](/content/integrations/telegram-operations#pin-message) | Pins a message in a group, supergroup, or channel. | 
+| [Unpin Message](/content/integrations/telegram-operations#unpin-message) | Removes a message from the list of pinned messages in a chat. | 
+| [Unpin All Messages](/content/integrations/telegram-operations#unpin-all-messages) | Clears the list of pinned messages in a chat. | 
+| [Get File](/content/integrations/telegram-operations#get-file) | Retrieves basic information about a file and prepares it for download. | 
+| [Answer Callback Query](/content/integrations/telegram-operations#answer-callback-query) | Sends an answer to a callback query from an inline keyboard. | 
+| [Answer Inline Query](/content/integrations/telegram-operations#answer-inline-query) | Sends an answer to an inline query. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Telegram Operations Reference](/content/integrations/telegram-operations).

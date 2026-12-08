@@ -1332,6 +1332,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Communication',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Communication',
+                                slug: '/category/integrations/communication',
+                                description: 'Learn how to connect communication platforms to send messages and notifications from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'Telegram',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/communication/telegram' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/communication/telegram-operations',
+                                            label: 'Telegram Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Community',
                             link: {
                                 type: 'generated-index',
