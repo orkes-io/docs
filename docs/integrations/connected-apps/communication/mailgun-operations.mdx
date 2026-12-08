@@ -49,7 +49,7 @@ Sends an email using a stored template. The template can be a domain-level or an
 | From | The sender email address. | string | Required. | 
 | To | The recipient email address or addresses, separated by commas. | string | Required. | 
 | Subject | The subject line of the email. | string | Required. | 
-| Template | The name of the template to use. The name is not case-sensitive. | string | Required. | 
+| Template | The name of the template to use, not case-sensitive. To get it, open **Send** > **Templates** in Mailgun and copy the name of the template from the **Account-level** or **Domain-level** tab. | string | Required. | 
 | Template Variables | The template variables as a JSON string, for example `{"name":"John"}`. | string | Required. | 
 
 </TabItem>
@@ -165,7 +165,7 @@ Adds a member to a mailing list.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| List Address | The address of the mailing list, which is the Address you used in [Create Mailing List](/content/integrations/mailgun-operations#create-mailing-list). | string | Required. | 
+| List Address | The address of the mailing list. To get it, copy the `address` under `list` from the output of [Create Mailing List](/content/integrations/mailgun-operations#create-mailing-list). | string | Required. | 
 | Member Address | The email address of the member to add. | string | Required. | 
 | Name | The name of the member. Leave empty if there is none. | string | Required. | 
 | Subscribed | The subscription status: `yes`, `no`, or `unsubscribed`. | string | Required. | 
@@ -187,7 +187,7 @@ Lists the members of a mailing list.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| List Address | The address of the mailing list, which is the Address you used in [Create Mailing List](/content/integrations/mailgun-operations#create-mailing-list). | string | Required. | 
+| List Address | The address of the mailing list. To get it, copy the `address` under `list` from the output of [Create Mailing List](/content/integrations/mailgun-operations#create-mailing-list). | string | Required. | 
 | Limit | The maximum number of members to return. Defaults to 100. | integer | Required. | 
 
 </TabItem>
@@ -207,7 +207,7 @@ Removes a member from a mailing list.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| List Address | The address of the mailing list, which is the Address you used in [Create Mailing List](/content/integrations/mailgun-operations#create-mailing-list). | string | Required. | 
+| List Address | The address of the mailing list. To get it, copy the `address` under `list` from the output of [Create Mailing List](/content/integrations/mailgun-operations#create-mailing-list). | string | Required. | 
 | Member Address | The email address of the member to remove. To get it, run [List Members](/content/integrations/mailgun-operations#list-members) and copy the `address` of the member from the output. | string | Required. | 
 
 </TabItem>
