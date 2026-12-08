@@ -1,0 +1,111 @@
+---
+slug: "/integrations/discord"
+description: "Learn how to integrate Discord with Orkes Conductor to automate your workflows and manage your Discord server directly from Conductor."
+---
+
+# Discord Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Discord with Orkes Conductor lets you build workflows that interact with Discord through a bot or a webhook. You can send, read, edit, and delete messages, add reactions, post messages through a webhook, create, update, list, and delete channels, list roles and assign or remove them, and get member and webhook details.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the required credentials from Discord.
+2. Configure a new Discord integration in Orkes Conductor.
+3. Use Discord integration in workflows.
+
+## Step 1: Get the Discord credentials
+
+To integrate Discord with Orkes Conductor, you need a bot token, a webhook URL, or both. The bot token is used by all operations except [Execute Webhook](/content/integrations/discord-operations#execute-webhook). The webhook URL is used only by [Execute Webhook](/content/integrations/discord-operations#execute-webhook).
+
+### Get the bot token
+
+**To get the bot token:**
+
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) and select **New Application**.
+2. Enter a name for the application and select **Create**.
+3. Go to the **Bot** tab, select **Reset Token**, and copy the token.
+4. Under **Privileged Gateway Intents**, turn on **Server Members Intent**. The List Members operation requires this intent to be turned on for the bot.
+5. Go to **OAuth2** > **URL Generator** and select the `bot` scope.
+6. Under **Bot Permissions**, select **Administrator**. For the permissions that each operation requires, see the [Discord API reference](https://docs.discord.com/developers/reference).
+7. Open the generated URL and add the bot to your server.
+
+### Get the webhook URL
+
+**To get the webhook URL:**
+
+1. In Discord, open the settings of the channel that the webhook should post to and go to **Integrations** > **Webhooks**.
+2. Select **New Webhook**, then select **Copy Webhook URL**.
+
+## Step 2: Add an integration for Discord
+
+After obtaining the credentials, add a Discord integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Communication</strong> section, choose <strong>Discord</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| Bot Token (API Key) | The bot token from the Discord Developer Portal, obtained in [Step 1](/content/integrations/discord#get-the-bot-token). | Optional. | 
+| Webhook URL | The Discord webhook URL, obtained in [Step 1](/content/integrations/discord#get-the-webhook-url), in the format `https://discord.com/api/webhooks/<id>/<token>`. Used by [Execute Webhook](/content/integrations/discord-operations#execute-webhook). | Optional. | 
+| Description | A description of the integration. | Required. | 
+
+Provide at least one of Bot Token (API Key) or Webhook URL.
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don’t want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Discord integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use Discord integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Discord</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/discord#step-2-add-an-integration-for-discord">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Send Message](/content/integrations/discord-operations#send-message) | Sends a message to a channel. | 
+| [Get Message](/content/integrations/discord-operations#get-message) | Retrieves a message from a channel. | 
+| [Edit Message](/content/integrations/discord-operations#edit-message) | Edits a message in a channel. | 
+| [Delete Message](/content/integrations/discord-operations#delete-message) | Deletes a message from a channel. | 
+| [List Messages](/content/integrations/discord-operations#list-messages) | Retrieves recent messages from a channel. | 
+| [React with Emoji](/content/integrations/discord-operations#react-with-emoji) | Adds an emoji reaction to a message. | 
+| [Execute Webhook](/content/integrations/discord-operations#execute-webhook) | Posts a message through the webhook saved in the integration. | 
+| [Get Webhook](/content/integrations/discord-operations#get-webhook) | Retrieves information about a webhook. | 
+| [Get Channel](/content/integrations/discord-operations#get-channel) | Retrieves information about a channel. | 
+| [List Channels](/content/integrations/discord-operations#list-channels) | Lists the channels in a server. | 
+| [Create Channel](/content/integrations/discord-operations#create-channel) | Creates a channel in a server. | 
+| [Update Channel](/content/integrations/discord-operations#update-channel) | Updates the settings of a channel. | 
+| [Delete Channel](/content/integrations/discord-operations#delete-channel) | Deletes a channel. | 
+| [List Roles](/content/integrations/discord-operations#list-roles) | Lists the roles in a server. | 
+| [Assign Role](/content/integrations/discord-operations#assign-role) | Assigns a role to a member. | 
+| [Remove Role](/content/integrations/discord-operations#remove-role) | Removes a role from a member. | 
+| [Get Member](/content/integrations/discord-operations#get-member) | Retrieves information about a server member. | 
+| [List Members](/content/integrations/discord-operations#list-members) | Lists the members of a server. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Discord Operations Reference](/content/integrations/discord-operations).

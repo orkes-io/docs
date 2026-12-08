@@ -1,0 +1,379 @@
+---
+slug: "/integrations/discord-operations"
+description: "Look up the input and output parameters for each operation available in the Discord integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Discord Operations Reference
+
+Orkes Conductor integrates with Discord to let you send and manage messages, post through webhooks, manage channels and roles, and read server members directly from your workflows. Once you configure the Discord integration, you can use the following operations to interact with Discord through your bot or webhook without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Discord integration](/content/integrations/discord).
+
+## Send Message
+
+Sends a message to a channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel to send the message to. To get it, run [List Channels](/content/integrations/discord-operations#list-channels) and copy the `id` from the output. | string | Required. | 
+| Content | The message content. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the message, including `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, and `attachments`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## Get Message
+
+Retrieves a message from a channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel. To get it, run [List Channels](/content/integrations/discord-operations#list-channels) and copy the `id` from the output. | string | Required. | 
+| Message Id | The ID of the message. To get it, copy the `id` from the output of [Send Message](/content/integrations/discord-operations#send-message) or [List Messages](/content/integrations/discord-operations#list-messages). | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the message, including `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, and `attachments`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## Edit Message
+
+Edits a message in a channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel. To get it, run [List Channels](/content/integrations/discord-operations#list-channels) and copy the `id` from the output. | string | Required. | 
+| Message Id | The ID of the message to edit. To get it, copy the `id` from the output of [Send Message](/content/integrations/discord-operations#send-message) or [List Messages](/content/integrations/discord-operations#list-messages). | string | Required. | 
+| Content | The new message content. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the message, including `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, and `attachments`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## Delete Message
+
+Deletes a message from a channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel. To get it, run [List Channels](/content/integrations/discord-operations#list-channels) and copy the `id` from the output. | string | Required. | 
+| Message Id | The ID of the message to delete. To get it, copy the `id` from the output of [Send Message](/content/integrations/discord-operations#send-message) or [List Messages](/content/integrations/discord-operations#list-messages). | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## List Messages
+
+Retrieves recent messages from a channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel. To get it, run [List Channels](/content/integrations/discord-operations#list-channels) and copy the `id` from the output. | string | Required. | 
+| Limit | The maximum number of messages to retrieve (1-100). Defaults to 50. | integer | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of messages, each with `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, and `attachments`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## React with Emoji
+
+Adds an emoji reaction to a message.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel. To get it, run [List Channels](/content/integrations/discord-operations#list-channels) and copy the `id` from the output. | string | Required. | 
+| Message Id | The ID of the message to react to. To get it, copy the `id` from the output of [Send Message](/content/integrations/discord-operations#send-message) or [List Messages](/content/integrations/discord-operations#list-messages). | string | Required. | 
+| Emoji | A Unicode emoji character, or a custom emoji in the format `name:id`. To get the emoji name and ID, see [List Guild Emojis](https://docs.discord.com/developers/resources/emoji#list-guild-emojis) in the Discord API reference. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Execute Webhook
+
+Posts a message through the webhook saved in the integration.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Content | The message content. | string | Required. | 
+| Username | A username to display instead of the webhook's default name. | string | Optional. | 
+| Wait For Message | Whether to wait for Discord to return the created message. Defaults to `true`. If `false`, Discord may return no message. | boolean | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created message under `data`, with the same values as Send Message. If Wait For Message is `false`, `data` is null.
+
+</TabItem>
+</Tabs>
+
+## Get Webhook
+
+Retrieves information about a webhook.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Webhook Id | The ID of the webhook. The webhook ID is the number after `/webhooks/` in the webhook URL. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the webhook's `id`, `type`, `guildId`, `channelId`, `name`, and `avatar`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## Get Channel
+
+Retrieves information about a channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel. To get it, run [List Channels](/content/integrations/discord-operations#list-channels) and copy the `id` from the output. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, and `position`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## List Channels
+
+Lists the channels in a server.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Guild Id | The ID of the server. To get it, copy it from the Discord channel URL, which has the form `https://discord.com/channels/<guild ID>/<channel ID>`. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of channels, each with `id`, `type`, `guildId`, `name`, `topic`, `parentId`, and `position`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## Create Channel
+
+Creates a channel in a server.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Guild Id | The ID of the server. To get it, copy it from the Discord channel URL, which has the form `https://discord.com/channels/<guild ID>/<channel ID>`. | string | Required. | 
+| Name | The channel name. | string | Required. | 
+| Type | The channel type: `0` for text, `2` for voice, or `4` for category. Defaults to `0`. | integer | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, and `position`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## Update Channel
+
+Updates the settings of a channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel to update. To get it, run [List Channels](/content/integrations/discord-operations#list-channels) and copy the `id` from the output. | string | Required. | 
+| Name | The new channel name (1-100 characters). | string | Optional. | 
+| Topic | The channel topic (0-1024 characters). | string | Optional. | 
+| Nsfw | Whether the channel is age-restricted. | boolean | Optional. | 
+| Rate Limit Per User | The number of seconds a user must wait before sending another message in the channel (slowmode), from 0 to 21600. Set to 0 to turn slowmode off. | integer | Optional. | 
+
+Provide at least one of Name, Topic, Nsfw, or Rate Limit Per User.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, and `position`. The values are returned under `data`. The output does not include Nsfw or Rate Limit Per User.
+
+</TabItem>
+</Tabs>
+
+## Delete Channel
+
+Deletes a channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel to delete. To get it, run [List Channels](/content/integrations/discord-operations#list-channels) and copy the `id` from the output. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the deleted channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, and `position`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## List Roles
+
+Lists the roles in a server.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Guild Id | The ID of the server. To get it, copy it from the Discord channel URL, which has the form `https://discord.com/channels/<guild ID>/<channel ID>`. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of roles, each with `id`, `name`, `color`, `hoist`, `position`, `permissions`, `managed`, and `mentionable`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## Assign Role
+
+Assigns a role to a member.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Guild Id | The ID of the server. To get it, copy it from the Discord channel URL, which has the form `https://discord.com/channels/<guild ID>/<channel ID>`. | string | Required. | 
+| User Id | The ID of the member. To get it, run [List Members](/content/integrations/discord-operations#list-members) and copy the `id` under `user` in the output. | string | Required. | 
+| Role Id | The ID of the role to assign. To get it, run [List Roles](/content/integrations/discord-operations#list-roles) and copy the `id` of the role from the output. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Remove Role
+
+Removes a role from a member.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Guild Id | The ID of the server. To get it, copy it from the Discord channel URL, which has the form `https://discord.com/channels/<guild ID>/<channel ID>`. | string | Required. | 
+| User Id | The ID of the member. To get it, run [List Members](/content/integrations/discord-operations#list-members) and copy the `id` under `user` in the output. | string | Required. | 
+| Role Id | The ID of the role to remove. To get it, run [List Roles](/content/integrations/discord-operations#list-roles) and copy the `id` of the role from the output. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Get Member
+
+Retrieves information about a server member.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Guild Id | The ID of the server. To get it, copy it from the Discord channel URL, which has the form `https://discord.com/channels/<guild ID>/<channel ID>`. | string | Required. | 
+| User Id | The ID of the member. To get it, run [List Members](/content/integrations/discord-operations#list-members) and copy the `id` under `user` in the output. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the member's `user`, `nick`, `roles`, `joinedAt`, `deaf`, and `mute`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>
+
+## List Members
+
+Lists the members of a server.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Guild Id | The ID of the server. To get it, copy it from the Discord channel URL, which has the form `https://discord.com/channels/<guild ID>/<channel ID>`. | string | Required. | 
+| Limit | The maximum number of members to retrieve (1-1000). Defaults to 100. | integer | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of members, each with `user`, `nick`, `roles`, `joinedAt`, `deaf`, and `mute`. The values are returned under `data`.
+
+</TabItem>
+</Tabs>

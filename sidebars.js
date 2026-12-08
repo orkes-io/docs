@@ -1342,6 +1342,18 @@ const sidebars = {
                             items: [
                                 {
                                     type: 'category',
+                                    label: 'Discord',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/communication/discord' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/communication/discord-operations',
+                                            label: 'Discord Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Telegram',
                                     link: { type: 'doc', id: 'integrations/connected-apps/communication/telegram' },
                                     items: [
