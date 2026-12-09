@@ -1780,22 +1780,82 @@ function enhancePositioningPage(body, route) {
     );
   }
 
+  if (route === "developer-guides/metrics-and-observability") {
+    // Server Metrics (OSS page) on Orkes Conductor: drop the Feature Update box,
+    // correct the tags the server emits (Monitors.java), and add the
+    // *_by_category meters from v5.6.4. Throws if an anchor disappears so an
+    // upstream rewrite cannot silently drop the changes.
+    const featureUpdateBox = /^!!! info "Feature Update"\n(?:    .*\n)+\n*/im;
+    const rowFor = (name) => new RegExp(`^\\| ${name} \\|.*$`, "m");
+    const rowEdits = [
+      ["workflow_failure", "| workflow_failure | The number of failed workflows. | workflowName, status, ownerApp |"],
+      ["workflow_start_error", "| workflow_start_error | The number of workflows that fail to start. | workflowName, ownerApp, namespace |"],
+      ["workflow_running", "| workflow_running | The number of running workflows. | workflowName, version, namespace |"],
+      ["task_queue_depth", "| task_queue_depth | The queue depth for pending tasks. | taskType, ownerApp, namespace |"],
+    ];
+    const afterRow = rowFor("task_response_timeout");
+    const enableParagraph = /^To enable metrics collection to a particular monitoring system.*$/m;
+    if (
+      !featureUpdateBox.test(output) ||
+      !enableParagraph.test(output) ||
+      !afterRow.test(output) ||
+      rowEdits.some(([name]) => !rowFor(name).test(output)) ||
+      !output.includes("\n## Supported monitoring systems")
+    ) {
+      throw new Error("Server Metrics page: anchors not found; update the Orkes-only content.");
+    }
+    output = output.replace(featureUpdateBox, "");
+    output = output.replace(
+      enableParagraph,
+      "To enable metrics for your cluster, [get in touch with the Orkes team](https://orkes.io/talk-to-an-expert).",
+    );
+    for (const [name, row] of rowEdits) {
+      output = output.replace(rowFor(name), () => row);
+    }
+    output = output.replace(afterRow, (row) =>
+      [
+        row,
+        "| task_created_count_by_category <span class=\"table-note\"><strong>Available since:</strong> v5.6.4 and later</span> | The number of tasks created, by task category. | taskCategory, status |",
+        "| task_start_count_by_category <span class=\"table-note\"><strong>Available since:</strong> v5.6.4 and later</span> | The number of tasks started, by task category. | taskCategory, status |",
+        "| task_completed_count_by_category <span class=\"table-note\"><strong>Available since:</strong> v5.6.4 and later</span> | The number of tasks that finished, by task category. | taskCategory, status |",
+        "| task_completed_by_category <span class=\"table-note\"><strong>Available since:</strong> v5.6.4 and later</span> | The time taken to complete a task, by task category. | taskCategory, status |",
+      ].join("\n"),
+    );
+    output = output.replace(
+      "\n## Supported monitoring systems",
+      [
+        "",
+        "`taskCategory` is the system task type, such as `HTTP`. Tasks that run on your own workers are reported as `SIMPLE`.",
+        "",
+        "",
+        "## Supported monitoring systems",
+      ].join("\n"),
+    );
+  }
+
   if (route === "reference-docs/system-tasks/http") {
     // Orkes-only HTTP task content: a Remote Services paragraph before the
     // parameters table, and extra parameter rows after the last OSS table row.
     // Throws if an anchor disappears so an upstream rewrite cannot silently
     // drop them.
+    const connectionTimeOutRow = /^\| connectionTimeOut .*$/m;
     const readTimeOutRow = /^\| readTimeOut .*$/m;
-    if (!readTimeOutRow.test(output) || !output.includes("\n## Task parameters") || !output.includes("\n## Examples")) {
+    if (!connectionTimeOutRow.test(output) || !readTimeOutRow.test(output) || !output.includes("\n## Task parameters") || !output.includes("\n## Examples")) {
       throw new Error("HTTP task page: anchors not found; update the Orkes-only content.");
     }
     output = output.replace(
       "\n## Task parameters",
       "\nYou can reuse an HTTP service registered in [Remote Services](/content/remote-services) to populate the HTTP task's endpoint details. Global service settings and circuit breaker settings apply to HTTP tasks.\n\n## Task parameters",
     );
-    output = output.replace(readTimeOutRow, (row) =>
+    // The OSS rows describe OSS defaults. On Orkes Conductor both timeouts have a
+    // 60000 ms minimum from v5.6.4 (HttpClientProperties.MIN_TIMEOUT_MILLIS).
+    output = output.replace(
+      connectionTimeOutRow,
+      "| connectionTimeOut | Integer | The connection timeout in milliseconds. From v5.6.4, the minimum is 60000; a lower value is raised to 60000. A higher value is used as set. | Optional. |",
+    );
+    output = output.replace(readTimeOutRow, () =>
       [
-        row,
+        "| readTimeOut | Integer | The read timeout in milliseconds. From v5.6.4, the minimum is 60000; a lower value is raised to 60000. A higher value is used as set. | Optional. |",
         "| hedgingConfig.maxAttempts | Integer | The maximum number of parallel requests to send. The first successful response is used, which helps reduce tail latency in remote services. Hedging makes parallel requests, so use it only for idempotent services. | Optional. |",
         "| encode | Boolean | Whether Conductor encodes the query parameters of the URI before sending the request. Set to `false` if the URI is already encoded. The default value is `true`. | Optional. |",
         '| acceptedStatusCodes <span class="table-note"><strong>Available since:</strong> v5.2.97 and later</span> | List[String] | A list of HTTP status codes or families to treat as successful. Supports exact codes such as `"404"` and family wildcards such as `"4xx"`. If not set, only 2xx responses are treated as successful. If set, only the listed codes are accepted, so add `"2xx"` explicitly to accept it as well. | Optional. |',
@@ -3901,7 +3961,6 @@ const PLATFORM_OPS_IDS = [
   "devguide/how-tos/cicd-integration",
   "devguide/bestpractices",
   "documentation/configuration/appconf",
-  "documentation/metrics/server",
   "documentation/metrics/client",
   "documentation/advanced/extend",
   "documentation/advanced/isolationgroups",
