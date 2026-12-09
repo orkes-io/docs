@@ -1,0 +1,113 @@
+---
+slug: "/integrations/google-analytics"
+description: "Learn how to integrate Google Analytics with Orkes Conductor to automate analytics reporting. Covers setup, configuration, and workflow usage."
+---
+
+# Google Analytics Integration with Orkes Conductor
+
+:::info Available since:
+- v5.7.0 and later
+:::
+
+Integrating Google Analytics with Orkes Conductor lets you build workflows that retrieve analytics data from your Google Analytics 4 (GA4) property using the following operations:
+
+- Get Analytics Report
+- Get Realtime Report
+- Get Top Pages
+- Get Traffic Sources
+- Get User Demographics
+- Get Device Breakdown
+- Get Conversion Events
+- Get User Activity Search
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Google Cloud Console.
+2. Configure a new Google Analytics integration in Orkes Conductor.
+3. Use Google Analytics integration in workflows.
+
+## Step 1: Get the Google Cloud credentials
+
+To integrate Google Analytics with Orkes Conductor, you need a Google Cloud service account and its JSON key file, with the Google Analytics Data API enabled. You also need to grant the service account access to your GA4 property.
+
+**To create a service account and generate a key:**
+
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/) and select your project.
+2. Navigate to **IAM & Admin** > **Service Accounts**.
+3. Select **+ Create service account**, enter a name and description, and select **Create and close**. No IAM roles are needed, because access comes from the GA4 property grant.
+4. Select the new service account, go to the **Keys** tab, and select **Add Key** > **Create new key**.
+5. Choose **JSON** as the key type and select **Create**. The key file downloads automatically.
+
+Keep the JSON file ready. You need its full contents in Step 2.
+
+**To enable the Google Analytics Data API:**
+
+1. Go to **APIs & Services** > **Enabled APIs & services**.
+2. Select **+ Enable APIs and services**.
+3. Search for **Google Analytics Data API** and enable it.
+
+**To grant the service account access to your GA4 property:**
+
+1. In Google Analytics, go to **Admin** > **Property** > **Property access management**.
+2. Select **+** and choose **Add users**.
+3. Enter the service account's email address (the `client_email` value in the JSON key file downloaded from the previous step) and set the role to **Viewer**.
+4. Select **Add**.
+
+Note the numeric **Property ID** from **Admin** > **Property settings**. You enter it in each operation.
+
+## Step 2: Add an integration for Google Analytics
+
+After obtaining the credentials, add a Google Analytics integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Analytics</strong> section, choose <strong>Google Analytics</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Service Account JSON | Upload the service account key JSON file downloaded in [Step 1](/content/integrations/google-analytics#step-1-get-the-google-cloud-credentials). | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Google Analytics integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use Google Analytics integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Google Analytics</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/google-analytics#step-2-add-an-integration-for-google-analytics">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Get Analytics Report](/content/integrations/google-analytics-operations#get-analytics-report) | Retrieve a custom analytics report for a GA4 property over a specified date range, with configurable metrics and dimensions. |
+| [Get Realtime Report](/content/integrations/google-analytics-operations#get-realtime-report) | Retrieve active user data and real-time metrics for a GA4 property. |
+| [Get Top Pages](/content/integrations/google-analytics-operations#get-top-pages) | Retrieve the most-visited pages for a GA4 property over a specified date range. |
+| [Get Traffic Sources](/content/integrations/google-analytics-operations#get-traffic-sources) | Retrieve traffic source data showing where users are coming from. |
+| [Get User Demographics](/content/integrations/google-analytics-operations#get-user-demographics) | Retrieve demographic data including country, city, and language for users. |
+| [Get Device Breakdown](/content/integrations/google-analytics-operations#get-device-breakdown) | Retrieve a breakdown of sessions and users by device category, browser, and operating system. |
+| [Get Conversion Events](/content/integrations/google-analytics-operations#get-conversion-events) | Retrieve conversion event data including event counts and revenue. |
+| [Get User Activity Search](/content/integrations/google-analytics-operations#get-user-activity-search) | Retrieve search term data showing what users searched for on the site. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Google Analytics Operations Reference](/content/integrations/google-analytics-operations).

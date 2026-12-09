@@ -1193,6 +1193,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Analytics',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Analytics',
+                                slug: '/category/integrations/analytics',
+                                description: 'Learn how to connect analytics platforms to retrieve data through workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'Google Analytics',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/analytics/google-analytics' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/analytics/google-analytics-operations',
+                                            label: 'Google Analytics Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Cloud',
                             link: {
                                 type: 'generated-index',
