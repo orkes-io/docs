@@ -1,0 +1,183 @@
+---
+slug: "/integrations/aws-ses"
+description: "Learn how to integrate AWS Simple Email Service (SES) with Orkes Conductor to send emails and manage email templates directly from your workflows."
+---
+
+# AWS SES Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating AWS Simple Email Service (SES) with Orkes Conductor lets you build workflows that send plain-text and HTML emails, send templated emails, and manage email templates and custom verification email templates.
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from AWS.
+2. Configure a new AWS SES integration in Orkes Conductor.
+3. Use AWS SES integration in workflows.
+
+## Step 1: Get the AWS credentials
+
+Orkes Conductor supports three authentication types for AWS SES: access keys, assume role, and the Conductor role. Get the credentials for the type you want to use.
+
+### Using access keys
+
+For authenticating using access keys, get the Access Key ID and Secret Access Key of an IAM user. Optionally, also get a Session Token for temporary credentials.
+
+**To create an IAM user and generate access keys:**
+
+1. Log in to the [AWS Console](https://console.aws.amazon.com) and search for **IAM** in the top search bar.
+2. In the left navigation, go to **Access Management** > **IAM Users**.
+3. Select an existing user or select **Create user** to create a new one.
+4. Select the user, go to the **Security credentials** tab, scroll to **Access keys**, and select **Create access key**.
+5. For **Use case**, select **Application running outside AWS** and complete the creation flow.
+6. On the final screen, copy the **Access key** and **Secret access key**. Store these securely as the secret access key is shown only once.
+
+**To attach an IAM policy to the user:**
+
+1. Go to **Access Management** > **IAM Users** and select your user.
+2. Go to the **Permissions** tab, and select **Add permissions** > **Create inline policy**.
+3. Switch to the **JSON** tab, and paste a policy granting `ses:*`. For example:
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": "ses:*",
+          "Resource": "*"
+        }
+      ]
+    }
+    ```
+
+4. Give the policy a name and select **Create policy**.
+
+### Using assume role
+
+For authenticating using the assumed role, get the ARN of an IAM role that Conductor can assume, and the external ID set in that role's trust policy.
+
+**To create the role and get its ARN and external ID:**
+
+1. In the AWS Console, go to **IAM** > **Roles** and select **Create role**.
+2. For **Trusted entity type**, select **Custom trust policy**.
+3. In the **Custom trust policy** editor, paste a trust policy that allows the Conductor worker role to assume this role, with an `sts:ExternalId` condition. For example:
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {
+            "AWS": "arn:aws:iam::<AWS account ID>:role/<Cloud Environment Tag>-worker-role"
+          },
+          "Action": "sts:AssumeRole",
+          "Condition": {
+            "StringEquals": {
+              "sts:ExternalId": "<external ID>"
+            }
+          }
+        }
+      ]
+    }
+    ```
+
+    The external ID is a value you choose. Use the same value in [Step 2](/content/integrations/aws-ses#step-2-add-an-integration-for-aws-ses). Select **Next**.
+
+4. On **Add permissions**, select **Create inline policy**, switch to the **JSON** tab, and paste:
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": "ses:*",
+          "Resource": "*"
+        }
+      ]
+    }
+    ```
+
+5. Give the policy a name, select **Next**, give the role a name, and select **Create role**.
+6. Open the role and copy its **ARN** from the summary page.
+
+### Using the Conductor role
+
+TBD
+
+## Step 2: Add an integration for AWS SES
+
+After obtaining the credentials, add an AWS SES integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Communication</strong> section, choose <strong>AWS SES</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Authentication | The authentication mode. Supported types:<ul><li>**Access Key** to authenticate with an AWS access key.</li><li>**Conductor Role (worker identity)** to authenticate with the identity of the Orkes Conductor worker.</li><li>**Assume Role (from worker identity)** to assume an IAM role, using the worker identity as the source.</li></ul> | Required. |
+| Access Key ID | The AWS Access Key ID generated from [Step 1](/content/integrations/aws-ses#using-access-keys). | Required if Authentication is *Access Key*. |
+| Secret Access Key | The Secret Access Key generated from [Step 1](/content/integrations/aws-ses#using-access-keys). | Required if Authentication is *Access Key*. |
+| Session Token | The AWS session token for temporary credentials.<br/><br/>If you use temporary credentials, enter the Access Key ID, Secret Access Key, and Session Token from the same output. To get them, run `aws sts get-session-token --duration-seconds 43200` in the AWS CLI and copy `AccessKeyId`, `SecretAccessKey`, and `SessionToken`.<br/><br/>If you use long-lived access keys, leave this field empty. | Optional. |
+| Role ARN | The ARN of the IAM role you created in [Step 1](/content/integrations/aws-ses#using-assume-role) for Conductor to assume. | Required if Authentication is *Assume Role*. |
+| External ID | The external ID required to assume the role, from [Step 1](/content/integrations/aws-ses#using-assume-role). | Required if Authentication is *Assume Role*. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+The integration is created successfully.
+
+:::note
+AWS SES accounts start in sandbox mode by default. In sandbox mode, both the sender and recipient email addresses must be verified in SES. To verify an address, go to **SES** > **Verified identities** in the AWS Console and add it. To send to unverified recipients, request production access from AWS.
+:::
+
+## Step 3: Use AWS SES integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use AWS SES integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>AWS SES</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/aws-ses#step-2-add-an-integration-for-aws-ses">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Send Email](/content/integrations/aws-ses-operations#send-email) | Sends a plain-text or HTML email to one or more recipients. |
+| [Send Templated Email](/content/integrations/aws-ses-operations#send-templated-email) | Sends an email using a stored SES template, with JSON data substitutions. |
+| [Create Email Template](/content/integrations/aws-ses-operations#create-email-template) | Creates a reusable email template with a subject, text body, and optional HTML body. |
+| [List Email Templates](/content/integrations/aws-ses-operations#list-email-templates) | Lists the email templates in your SES account. |
+| [Get Email Template](/content/integrations/aws-ses-operations#get-email-template) | Retrieves the content of a specific email template. |
+| [Update Email Template](/content/integrations/aws-ses-operations#update-email-template) | Updates an existing email template. |
+| [Delete Email Template](/content/integrations/aws-ses-operations#delete-email-template) | Deletes an email template from your SES account. |
+| [Create Custom Verification Email Template](/content/integrations/aws-ses-operations#create-custom-verification-email-template) | Creates a custom verification email template for email address verification flows. |
+| [List Custom Verification Email Templates](/content/integrations/aws-ses-operations#list-custom-verification-email-templates) | Lists the custom verification email templates in your SES account. |
+| [Get Custom Verification Email Template](/content/integrations/aws-ses-operations#get-custom-verification-email-template) | Retrieves the content of a specific custom verification email template. |
+| [Update Custom Verification Email Template](/content/integrations/aws-ses-operations#update-custom-verification-email-template) | Updates an existing custom verification email template. |
+| [Delete Custom Verification Email Template](/content/integrations/aws-ses-operations#delete-custom-verification-email-template) | Deletes a custom verification email template from your SES account. |
+| [Send Custom Verification Email](/content/integrations/aws-ses-operations#send-custom-verification-email) | Sends a custom verification email to verify an email address. Requires production SES access. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [AWS SES Operations Reference](/content/integrations/aws-ses-operations).

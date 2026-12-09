@@ -1359,6 +1359,18 @@ const sidebars = {
                                 },
                                 {
                                     type: 'category',
+                                    label: 'AWS SES',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/communication/aws-ses' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/communication/aws-ses-operations',
+                                            label: 'AWS SES Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Mailgun',
                                     link: { type: 'doc', id: 'integrations/connected-apps/communication/mailgun' },
                                     items: [
