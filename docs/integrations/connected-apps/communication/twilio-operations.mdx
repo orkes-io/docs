@@ -1,0 +1,272 @@
+---
+slug: "/integrations/twilio-operations"
+description: "Look up the input and output parameters for each operation available in the Twilio integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Twilio Operations Reference
+
+Orkes Conductor integrates with Twilio to let you send SMS messages, make and manage phone calls, and monitor phone numbers and account usage directly from your workflows. Once you configure the Twilio integration, you can use the following operations to interact with Twilio without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Twilio integration](/content/integrations/twilio).
+
+## Send SMS
+
+Sends an SMS message to a phone number.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| From | The Twilio phone number to send the message from. | string | Required. |
+| To | The recipient phone number. | string | Required. |
+| Body | The text content of the SMS message. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the message object with `sid` (the message SID), `status`, `from`, `to`, `body`, `direction`, `date_created`, and `date_updated`.
+
+</TabItem>
+</Tabs>
+
+## Get SMS Message
+
+Retrieves details of a specific SMS message.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message SID | The SID of the SMS message. To get it, run [List SMS Messages](/content/integrations/twilio-operations#list-sms-messages) and copy the `sid` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the message object with `sid`, `status`, `from`, `to`, `body`, `direction`, `error_code`, `error_message`, `date_created`, and `date_updated`.
+
+</TabItem>
+</Tabs>
+
+## List SMS Messages
+
+Lists SMS messages in your Twilio account, filtered by sender and recipient.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| To | The recipient phone number to filter messages by. | string | Required. |
+| From | The sender phone number to filter messages by. | string | Required. |
+| Page Size | The maximum number of messages to return. Accepted values: 1–1000. Defaults to 50. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messages`, a list of message objects, and pagination fields: `page`, `page_size`, `uri`, `first_page_uri`, `next_page_uri`, and `previous_page_uri`.
+
+</TabItem>
+</Tabs>
+
+## Make Call
+
+Makes an outbound phone call.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| From | The Twilio phone number to call from. | string | Required. |
+| To | The phone number to call. | string | Required. |
+| URL | A publicly accessible URL that returns [TwiML](https://www.twilio.com/docs/voice/twiml) instructions for the call. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the call object with `sid` (the call SID), `status`, `from`, `to`, `direction`, `duration`, `date_created`, and `date_updated`.
+
+</TabItem>
+</Tabs>
+
+## Get Call
+
+Retrieves details of a specific call.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Call SID | The SID of the call. To get it, run [List Calls](/content/integrations/twilio-operations#list-calls) and copy the `sid` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the call object with `sid`, `status`, `from`, `to`, `direction`, `duration`, `date_created`, and `date_updated`.
+
+</TabItem>
+</Tabs>
+
+## List Calls
+
+Lists calls in your Twilio account, filtered by phone numbers and status.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| To | The called phone number to filter by. | string | Required. |
+| From | The caller phone number to filter by. | string | Required. |
+| Status | The call status to filter by. Accepted values: `queued`, `ringing`, `in-progress`, `completed`, `busy`, `failed`, `no-answer`, `canceled`. | string | Required. |
+| Page Size | The maximum number of calls to return. Accepted values: 1–1000. Defaults to 50. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `calls`, a list of call objects, and pagination fields: `page`, `page_size`, `uri`, `first_page_uri`, `next_page_uri`, and `previous_page_uri`.
+
+</TabItem>
+</Tabs>
+
+## Update Call
+
+Updates an in-progress call, such as ending it or redirecting it to new TwiML instructions.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Call SID | The SID of the call to update. To get it, run [List Calls](/content/integrations/twilio-operations#list-calls) and copy the `sid` from the output. | string | Required. |
+| Status | The new status to set. Use `completed` to end the call. | string | Required. |
+| URL | A publicly accessible URL that returns new [TwiML](https://www.twilio.com/docs/voice/twiml) instructions to redirect the call. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated call object with `sid`, `status`, `from`, `to`, `direction`, `duration`, `date_created`, and `date_updated`.
+
+</TabItem>
+</Tabs>
+
+## List Phone Numbers
+
+Lists the incoming phone numbers in your Twilio account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Page Size | The maximum number of phone numbers to return. Accepted values: 1–1000. Defaults to 50. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `incoming_phone_numbers`, a list of phone number objects, and pagination fields: `page`, `page_size`, `uri`, `first_page_uri`, `next_page_uri`, and `previous_page_uri`.
+
+</TabItem>
+</Tabs>
+
+## Get Phone Number
+
+Retrieves details of a specific phone number in your account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Phone Number SID | The SID of the phone number. To get it, run [List Phone Numbers](/content/integrations/twilio-operations#list-phone-numbers) and copy the `sid` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the phone number object with `sid`, `phone_number`, `friendly_name`, `sms_url`, `voice_url`, `capabilities` (sms, mms, voice, fax), `date_created`, and `date_updated`.
+
+</TabItem>
+</Tabs>
+
+## Update Phone Number
+
+Updates the settings of a phone number in your account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Phone Number SID | The SID of the phone number to update. To get it, run [List Phone Numbers](/content/integrations/twilio-operations#list-phone-numbers) and copy the `sid` from the output. | string | Required. |
+| Friendly Name | A display name for the phone number. | string | Required. |
+| SMS URL | A webhook URL that Twilio calls when the phone number receives an SMS message. | string | Required. |
+| Voice URL | A webhook URL that Twilio calls when the phone number receives a voice call. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated phone number object with `sid`, `phone_number`, `friendly_name`, `sms_url`, `voice_url`, `capabilities`, `date_created`, and `date_updated`.
+
+</TabItem>
+</Tabs>
+
+## Get Account Info
+
+Retrieves Twilio account information and status.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+No input parameters required.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the account object with `sid`, `friendly_name`, `status`, `type`, `owner_account_sid`, `date_created`, and `date_updated`.
+
+</TabItem>
+</Tabs>
+
+## List Usage Records
+
+Lists usage records for account monitoring, grouped by aggregation period.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Category | The aggregation period for the records. Accepted values: `Daily`, `Monthly`, `Yearly`, `AllTime`, `Today`, `Yesterday`, `ThisMonth`, `LastMonth`. | string | Required. |
+| Start Date | The start of the date range, in YYYY-MM-DD format. | string | Required. |
+| End Date | The end of the date range, in YYYY-MM-DD format. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `usage_records`, a list of usage record objects each with `category`, `description`, `start_date`, `end_date`, `price_unit`, and `usage_unit`.
+
+</TabItem>
+</Tabs>
+
+## Get Balance
+
+Retrieves the current account balance.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+No input parameters required.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `account_sid`, `balance` (the current balance as a string), and `currency` (the currency code, for example `USD`).
+
+</TabItem>
+</Tabs>

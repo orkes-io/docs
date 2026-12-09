@@ -1417,6 +1417,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Twilio',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/communication/twilio' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/communication/twilio-operations',
+                                            label: 'Twilio Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {
