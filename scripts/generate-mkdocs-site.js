@@ -35,9 +35,35 @@ const ANALYTICS_ENABLED = /^(1|true|yes)$/i.test(process.env.DOCS_ENABLE_ANALYTI
 const AGENT_RUNTIME_RELATIONSHIP_COPY =
   "Conductor OSS is the durable workflow engine with a built-in agent runtime. Orkes Conductor is the enterprise platform built on it, available as a fully managed cloud or deployed in your own environment.";
 
-// Home page only — Sora + JetBrains Mono, scoped to .home-wrapper via CSS (rest of the site keeps the OSS base font)
-const HOME_PAGE_FONT_IMPORT =
-  "@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');\n";
+// Home page only — Sora + JetBrains Mono, scoped to .home-wrapper via CSS (rest of the site keeps the OSS base font).
+// Loaded with a <link> on the home page only (see fontLinksBlock), not an @import in the shared custom.css.
+const HOME_PAGE_FONT_URL =
+  "https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+// Google Fonts @imports in the OSS custom.css. An @import inside a stylesheet is only
+// discovered after that stylesheet downloads, chaining a render-blocking request; we
+// strip them and emit the same URLs as <link> tags in <head> so they load in parallel.
+const GOOGLE_FONT_IMPORT_RE = /@import\s+url\(\s*['"]?(https:\/\/fonts\.googleapis\.com\/[^'")\s]+)['"]?\s*\)\s*;?[ \t]*\n?/g;
+
+function extractGoogleFontImports(css) {
+  const urls = [];
+  const stripped = css.replace(GOOGLE_FONT_IMPORT_RE, (_all, url) => {
+    urls.push(url);
+    return "";
+  });
+  return { css: stripped, urls };
+}
+
+function fontLinksBlock(ossFontUrls) {
+  const link = (url) => `<link rel="stylesheet" href="${url.replace(/&/g, "&amp;")}">`;
+  return [
+    ...ossFontUrls.map((url) => `  ${link(url)}`),
+    // Root index.md only. page.is_homepage is false here: the nav nests it under a section.
+    `  {% if page and page.url in ["", ".", "./", "index.html"] %}`,
+    `    ${link(HOME_PAGE_FONT_URL)}`,
+    `  {% endif %}`,
+  ].join("\n");
+}
 
 const ORKES_COLOR_REPLACEMENTS = [
   [/Zinc \+ Orange Theme/g, "Zinc + Orkes Purple Theme"],
@@ -1132,13 +1158,45 @@ function transformUrl(rawUrl, sourceRel) {
   return rawUrl;
 }
 
+// Links that point at a URL listed in docs-redirects.json are rewritten to the
+// final URL, so pages do not link through a redirect hop.
+let redirectTargets = null;
+function loadRedirectTargets() {
+  if (redirectTargets) return redirectTargets;
+  redirectTargets = new Map();
+  const file = path.join(ROOT, "docs-redirects.json");
+  if (fs.existsSync(file)) {
+    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const [from, to] of Object.entries(raw)) {
+      redirectTargets.set(from.replace(/^\/+|\/+$/g, ""), to.replace(/^\/+|\/+$/g, ""));
+    }
+  }
+  return redirectTargets;
+}
+
+function resolveRedirectedUrl(url) {
+  const prefix = `${BASE_URL}/`;
+  if (!url.startsWith(prefix)) return url;
+  const match = url.slice(prefix.length).match(/^([^?#]*?)\/?([?#].*)?$/);
+  if (!match) return url;
+  let route = match[1];
+  const rest = match[2] || "";
+  const targets = loadRedirectTargets();
+  for (let hops = 0; hops < 5 && targets.has(route); hops++) {
+    const target = targets.get(route);
+    if (target.includes("#") && rest.startsWith("#")) return url;
+    route = target;
+  }
+  return `${prefix}${route}${rest}`;
+}
+
 function rewriteLinks(body, sourceRel) {
   let output = body.replace(/(!?\[[^\]]*\]\()([^)]+)(\))/g, (all, prefix, url, suffix) => {
-    return `${prefix}${transformUrl(url.trim(), sourceRel)}${suffix}`;
+    return `${prefix}${resolveRedirectedUrl(transformUrl(url.trim(), sourceRel))}${suffix}`;
   });
   output = output.replace(
     /\b(href|src)=["']([^"']+)["']/g,
-    (all, attr, url) => `${attr}="${transformUrl(url, sourceRel)}"`,
+    (all, attr, url) => `${attr}="${resolveRedirectedUrl(transformUrl(url, sourceRel))}"`,
   );
   return output;
 }
@@ -1707,22 +1765,82 @@ function enhancePositioningPage(body, route) {
     );
   }
 
+  if (route === "developer-guides/metrics-and-observability") {
+    // Server Metrics (OSS page) on Orkes Conductor: drop the Feature Update box,
+    // correct the tags the server emits (Monitors.java), and add the
+    // *_by_category meters from v5.6.4. Throws if an anchor disappears so an
+    // upstream rewrite cannot silently drop the changes.
+    const featureUpdateBox = /^!!! info "Feature Update"\n(?:    .*\n)+\n*/im;
+    const rowFor = (name) => new RegExp(`^\\| ${name} \\|.*$`, "m");
+    const rowEdits = [
+      ["workflow_failure", "| workflow_failure | The number of failed workflows. | workflowName, status, ownerApp |"],
+      ["workflow_start_error", "| workflow_start_error | The number of workflows that fail to start. | workflowName, ownerApp, namespace |"],
+      ["workflow_running", "| workflow_running | The number of running workflows. | workflowName, version, namespace |"],
+      ["task_queue_depth", "| task_queue_depth | The queue depth for pending tasks. | taskType, ownerApp, namespace |"],
+    ];
+    const afterRow = rowFor("task_response_timeout");
+    const enableParagraph = /^To enable metrics collection to a particular monitoring system.*$/m;
+    if (
+      !featureUpdateBox.test(output) ||
+      !enableParagraph.test(output) ||
+      !afterRow.test(output) ||
+      rowEdits.some(([name]) => !rowFor(name).test(output)) ||
+      !output.includes("\n## Supported monitoring systems")
+    ) {
+      throw new Error("Server Metrics page: anchors not found; update the Orkes-only content.");
+    }
+    output = output.replace(featureUpdateBox, "");
+    output = output.replace(
+      enableParagraph,
+      "To enable metrics for your cluster, [get in touch with the Orkes team](https://orkes.io/talk-to-an-expert).",
+    );
+    for (const [name, row] of rowEdits) {
+      output = output.replace(rowFor(name), () => row);
+    }
+    output = output.replace(afterRow, (row) =>
+      [
+        row,
+        "| task_created_count_by_category <span class=\"table-note\"><strong>Available since:</strong> v5.6.4 and later</span> | The number of tasks created, by task category. | taskCategory, status |",
+        "| task_start_count_by_category <span class=\"table-note\"><strong>Available since:</strong> v5.6.4 and later</span> | The number of tasks started, by task category. | taskCategory, status |",
+        "| task_completed_count_by_category <span class=\"table-note\"><strong>Available since:</strong> v5.6.4 and later</span> | The number of tasks that finished, by task category. | taskCategory, status |",
+        "| task_completed_by_category <span class=\"table-note\"><strong>Available since:</strong> v5.6.4 and later</span> | The time taken to complete a task, by task category. | taskCategory, status |",
+      ].join("\n"),
+    );
+    output = output.replace(
+      "\n## Supported monitoring systems",
+      [
+        "",
+        "`taskCategory` is the system task type, such as `HTTP`. Tasks that run on your own workers are reported as `SIMPLE`.",
+        "",
+        "",
+        "## Supported monitoring systems",
+      ].join("\n"),
+    );
+  }
+
   if (route === "reference-docs/system-tasks/http") {
     // Orkes-only HTTP task content: a Remote Services paragraph before the
     // parameters table, and extra parameter rows after the last OSS table row.
     // Throws if an anchor disappears so an upstream rewrite cannot silently
     // drop them.
+    const connectionTimeOutRow = /^\| connectionTimeOut .*$/m;
     const readTimeOutRow = /^\| readTimeOut .*$/m;
-    if (!readTimeOutRow.test(output) || !output.includes("\n## Task parameters") || !output.includes("\n## Examples")) {
+    if (!connectionTimeOutRow.test(output) || !readTimeOutRow.test(output) || !output.includes("\n## Task parameters") || !output.includes("\n## Examples")) {
       throw new Error("HTTP task page: anchors not found; update the Orkes-only content.");
     }
     output = output.replace(
       "\n## Task parameters",
       "\nYou can reuse an HTTP service registered in [Remote Services](/content/remote-services) to populate the HTTP task's endpoint details. Global service settings and circuit breaker settings apply to HTTP tasks.\n\n## Task parameters",
     );
-    output = output.replace(readTimeOutRow, (row) =>
+    // The OSS rows describe OSS defaults. On Orkes Conductor both timeouts have a
+    // 60000 ms minimum from v5.6.4 (HttpClientProperties.MIN_TIMEOUT_MILLIS).
+    output = output.replace(
+      connectionTimeOutRow,
+      "| connectionTimeOut | Integer | The connection timeout in milliseconds. From v5.6.4, the minimum is 60000; a lower value is raised to 60000. A higher value is used as set. | Optional. |",
+    );
+    output = output.replace(readTimeOutRow, () =>
       [
-        row,
+        "| readTimeOut | Integer | The read timeout in milliseconds. From v5.6.4, the minimum is 60000; a lower value is raised to 60000. A higher value is used as set. | Optional. |",
         "| hedgingConfig.maxAttempts | Integer | The maximum number of parallel requests to send. The first successful response is used, which helps reduce tail latency in remote services. Hedging makes parallel requests, so use it only for idempotent services. | Optional. |",
         "| encode | Boolean | Whether Conductor encodes the query parameters of the URI before sending the request. Set to `false` if the URI is already encoded. The default value is `true`. | Optional. |",
         '| acceptedStatusCodes <span class="table-note"><strong>Available since:</strong> v5.2.97 and later</span> | List[String] | A list of HTTP status codes or families to treat as successful. Supports exact codes such as `"404"` and family wildcards such as `"4xx"`. If not set, only 2xx responses are treated as successful. If set, only the listed codes are accepted, so add `"2xx"` explicitly to accept it as well. | Optional. |',
@@ -3070,6 +3188,16 @@ function transformSharedBody(body, entry) {
       "/content/sdks/authentication#retrieving-access-keys",
     )
     .replace(/\[https?:\/\/localhost:8080\]\(https?:\/\/localhost:8080\)/g, "<YOUR-CLUSTER-URL>")
+    // OSS links into a local Conductor UI ("[Executions](http://localhost:8080/executions)")
+    // can't stay links here: once the host becomes <YOUR-CLUSTER-URL> they are
+    // relative hrefs that 404. Show the address as code instead.
+    .replace(
+      /(?<!!)\[([^\]]+)\]\(https?:\/\/localhost:8080(\/[^)\s]*)?\)/g,
+      (_all, text, urlPath = "") => {
+        const address = `\`<YOUR-CLUSTER-URL>${urlPath}\``;
+        return /^https?:\/\/localhost:8080/.test(text) ? address : `${text} (${address})`;
+      },
+    )
     .replace(/https?:\/\/localhost:8080/g, "<YOUR-CLUSTER-URL>")
     .replace(/`localhost:8080`/g, "`<YOUR-CLUSTER-URL>`");
 
@@ -3139,8 +3267,11 @@ function makeHomePage() {
 hide:
   - navigation
   - toc
-description: "Orkes Conductor documentation for building durable workflows, API orchestration, microservice orchestration, and AI agent orchestration."
+title: "Orkes Conductor Documentation: Durable Workflows & AI Agents"
+description: "Orkes Conductor documentation: guides, tutorials, SDK and API reference, and task and integration docs for developers."
 ---
+
+<h1 id="orkes-conductor-documentation">Orkes Conductor Documentation</h1>
 
 ${body}`;
 }
@@ -3793,7 +3924,6 @@ const PLATFORM_OPS_IDS = [
   "devguide/how-tos/cicd-integration",
   "devguide/bestpractices",
   "documentation/configuration/appconf",
-  "documentation/metrics/server",
   "documentation/metrics/client",
   "documentation/advanced/extend",
   "documentation/advanced/isolationgroups",
@@ -4172,7 +4302,11 @@ copyright: Orkes, Inc.
   if (fs.existsSync(redirectsFile)) {
     const redirects = JSON.parse(read(redirectsFile));
     const entries = Object.entries(redirects)
-      .map(([from, to]) => `        ${from}.md: ${to}.md`)
+      .map(([from, to]) => {
+        // A target may carry an anchor (page#section); the .md goes before it.
+        const [toPage, toAnchor] = to.split("#");
+        return `        ${from}.md: ${toPage}.md${toAnchor ? `#${toAnchor}` : ""}`;
+      })
       .join("\n");
     if (entries) {
       mkdocsOut = mkdocsOut.replace(
@@ -4458,7 +4592,8 @@ function writeOverrides() {
 
   // Footer override: keep Material's prev/next page navigation, drop the default
   // meta bar (copyright/social), and append the marketing-site footer so the docs
-  // match orkes.io. Links are absolute so they resolve from the docs domain.
+  // match orkes.io (a copy of marketing-site src/components/SiteFooter.astro;
+  // keep the two in step). Links are root-absolute: docs is served at orkes.io/content.
   write(
     path.join(OVERRIDES_DIR, "partials", "footer.html"),
     `<footer class="md-footer">
@@ -4499,84 +4634,75 @@ function writeOverrides() {
   {% endif %}
 </footer>
 
-<footer class="orkes-footer">
-  <div class="orkes-footer__inner">
-    <div class="orkes-footer__top">
-      <div class="orkes-footer__cols">
-        <div class="orkes-footer__col">
-          <h3>Company</h3>
-          <ul>
-            <li><a href="/platform">Platform</a></li>
-            <li><a href="/careers">Opportunities</a></li>
-            <li><a href="https://orkesio.partnerportal.io/sign-in" target="_blank" rel="noopener noreferrer">Partners</a></li>
-            <li><a href="/about-us">About us</a></li>
-            <li><a href="/legal">Legal Hub</a></li>
-            <li><a href="/security">Security</a></li>
-          </ul>
-        </div>
-        <div class="orkes-footer__col">
-          <h3>Product</h3>
-          <ul>
-            <li><a href="https://cloud.orkes.io/" target="_blank" rel="noopener noreferrer">Cloud</a></li>
-            <li><a href="/platform">Platform</a></li>
-            <li><a href="https://support.orkes.io" target="_blank" rel="noopener noreferrer">Support</a></li>
-          </ul>
-        </div>
-        <div class="orkes-footer__col">
-          <h3>Community</h3>
-          <ul>
-            <li><a href="/content">Docs</a></li>
-            <li><a href="/blog">Blogs</a></li>
-            <li><a href="/events">Events</a></li>
-          </ul>
-        </div>
-        <div class="orkes-footer__col">
-          <h3>Use cases</h3>
-          <ul>
-            <li><a href="/use-cases/microservices-orchestration">Microservices Workflow Orchestration</a></li>
-            <li><a href="/use-cases/api-orchestration">Realtime API Orchestration</a></li>
-            <li><a href="/use-cases/event-driven-architecture">Event Driven Architecture</a></li>
-            <li><a href="/use-cases/agentic-workflows">Agentic Workflows</a></li>
-            <li><a href="/use-cases/human-workflow-orchestration">Human Workflow Orchestration</a></li>
-            <li><a href="/use-cases/process-orchestration">Process Orchestration</a></li>
-          </ul>
-        </div>
-        <div class="orkes-footer__col">
-          <h3>Compare</h3>
-          <ul>
-            <li><a href="/compare/orkes-conductor-vs-camunda-bpmn">Orkes vs Camunda</a></li>
-            <li><a href="/bpmn-switch">Orkes vs BPMN</a></li>
-            <li><a href="/compare/orkes-conductor-vs-langchain">Orkes vs LangChain</a></li>
-            <li><a href="/compare/orkes-conductor-vs-temporal">Orkes vs Temporal</a></li>
-          </ul>
-        </div>
+<footer class="sf">
+  <div class="sf-inner">
+    <div class="sf-top">
+      <div class="sf-brand">
+        <a class="sf-logo" href="/" aria-label="Orkes home"><img class="sf-mark" src="{{ 'img/footer/orkes-mark.svg' | url }}" alt="" width="29" height="28" loading="lazy" decoding="async"><img class="sf-wordmark" src="{{ 'img/footer/orkes-wordmark.svg' | url }}" alt="Orkes" width="69" height="22" loading="lazy" decoding="async"></a>
+        <p>Orkes Conductor: the durable workflow and agent runtime.</p>
+        <a class="sf-talk" href="/talk-to-an-expert">Talk to an engineer <span aria-hidden="true">↗</span></a>
+        <a class="sf-soc" href="/security"><img src="{{ 'img/footer/aicpa-soc-badge-128.webp' | url }}" alt="AICPA SOC" width="64" height="64" loading="lazy" decoding="async"><span><strong>SOC 2 Type 2 compliant</strong>Report available on request</span></a>
       </div>
-      <div class="orkes-footer__social">
-        <a href="https://twitter.com/orkesio" target="_blank" rel="noopener noreferrer" aria-label="X">
-          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 28C21.732 28 28 21.732 28 14C28 6.26801 21.732 0 14 0C6.26801 0 0 6.26801 0 14C0 21.732 6.26801 28 14 28Z" fill="#CCD1DC"/><path d="M22.9309 9.69501C22.3915 9.94433 21.7968 10.0828 21.216 10.1798C21.4926 10.1382 21.8936 9.62575 22.0596 9.43184C22.3085 9.12712 22.516 8.767 22.6266 8.39302C22.6404 8.36532 22.6543 8.32377 22.6266 8.30992C22.5851 8.29606 22.5713 8.30992 22.5298 8.30992C21.8798 8.65619 21.2021 8.90551 20.4968 9.08557C20.4415 9.09942 20.4 9.08557 20.3585 9.04401C20.3032 8.97476 20.2479 8.91936 20.1788 8.86395C19.8745 8.61464 19.5564 8.40687 19.1968 8.25451C18.7128 8.0606 18.2011 7.97749 17.6894 8.00519C17.1915 8.0329 16.6937 8.18526 16.2511 8.40687C15.8086 8.64234 15.4075 8.96091 15.0894 9.34874C14.7575 9.75041 14.5224 10.2352 14.398 10.7338C14.2735 11.2186 14.2873 11.7034 14.3565 12.202C14.3565 12.2851 14.3565 12.299 14.2873 12.2851C11.4937 11.8696 9.17035 10.8723 7.28951 8.71159C7.20654 8.61464 7.16505 8.61464 7.0959 8.71159C6.26612 9.94433 6.66718 11.9389 7.7044 12.9084C7.8427 13.0331 7.981 13.1716 8.13312 13.2824C8.0778 13.2824 7.38632 13.2131 6.77782 12.9084C6.69484 12.853 6.65335 12.8807 6.65335 12.9777C6.65335 13.1162 6.65335 13.2409 6.68101 13.3794C6.83313 14.6398 7.7044 15.7894 8.89375 16.2465C9.03205 16.3019 9.18418 16.3573 9.3363 16.385C9.05971 16.4404 8.78312 16.482 8.00866 16.4266C7.91185 16.4127 7.87036 16.4543 7.91185 16.5512C8.49269 18.1441 9.75119 18.615 10.6916 18.892C10.8161 18.9197 10.9405 18.9197 11.065 18.9474C11.065 18.9474 11.0512 18.9474 11.0374 18.9751C10.7193 19.4461 9.64055 19.8062 9.14269 19.9863C8.22993 20.3048 7.22037 20.4572 6.25229 20.3602C6.10016 20.3325 6.05867 20.3325 6.01719 20.3602C5.9757 20.3879 6.01719 20.4295 6.05867 20.4572C6.25229 20.5819 6.45973 20.7065 6.65335 20.8173C7.27568 21.1497 7.91185 21.3991 8.5895 21.593C12.0607 22.5487 15.9607 21.8423 18.5745 19.2522C20.6213 17.2161 21.3404 14.4043 21.3404 11.6064C21.3404 11.4956 21.4649 11.4402 21.5479 11.371C22.0734 10.9693 22.516 10.4984 22.9032 9.95818C22.9862 9.83352 23 9.73656 23 9.68116C23 9.68116 23 9.63961 22.9309 9.66731V9.69501Z" fill="#1E2941"/></svg>
-        </a>
-        <a href="https://www.youtube.com/channel/UCI7sk4DD6F6r9CWg9gHRlVg" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 28C21.732 28 28 21.732 28 14C28 6.26801 21.732 0 14 0C6.26801 0 0 6.26801 0 14C0 21.732 6.26801 28 14 28Z" fill="#CCD1DC"/><path d="M22 11.7625C22 9.68171 20.3311 8 18.2662 8H8.73378C6.66889 8 5 9.68171 5 11.7625V16.2375C5 18.3183 6.66889 20 8.73378 20H18.2662C20.3311 20 22 18.3183 22 16.2375V11.7625ZM16.3852 14.3278L12.114 16.4656C11.9443 16.5511 11.3785 16.4371 11.3785 16.2375V11.8622C11.3785 11.6627 11.9584 11.5487 12.114 11.6485L16.2013 13.9002C16.371 14 16.5549 14.2423 16.3852 14.342V14.3278Z" fill="#1E2941"/></svg>
-        </a>
-        <a href="https://www.linkedin.com/company/orkes-inc" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 28C21.732 28 28 21.732 28 14C28 6.26801 21.732 0 14 0C6.26801 0 0 6.26801 0 14C0 21.732 6.26801 28 14 28Z" fill="#CCD1DC"/><path d="M7.88697 11.1804H10.6351V19.9908H7.88697V11.1804ZM9.25411 6.80273C10.1379 6.80273 10.8422 7.52083 10.8422 8.39083C10.8422 9.26083 10.1379 9.97892 9.25411 9.97892C8.3703 9.97892 7.66602 9.26083 7.66602 8.39083C7.66602 7.52083 8.3703 6.80273 9.25411 6.80273Z" fill="#1E2941"/><path d="M12.3477 11.1799H14.9715V12.3814H15.0129C15.3858 11.6909 16.2696 10.959 17.6091 10.959C20.3848 10.959 20.8958 12.7818 20.8958 15.1571V19.9904H18.1615V15.7095C18.1615 14.6876 18.1477 13.3757 16.7391 13.3757C15.3305 13.3757 15.0958 14.4942 15.0958 15.6404V20.0042H12.3615V11.1937L12.3477 11.1799Z" fill="#1E2941"/></svg>
-        </a>
-        <a href="https://join.slack.com/t/orkes-conductor/shared_invite/zt-4gilmdmpj-Fu_PxACC60BG4ctur8OeDg" target="_blank" rel="noopener noreferrer" aria-label="Slack">
-          <svg width="27" height="28" viewBox="0 0 27 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M13.5 28C20.9558 28 27 21.732 27 14C27 6.26801 20.9558 0 13.5 0C6.04416 0 0 6.26801 0 14C0 21.732 6.04416 28 13.5 28Z" fill="#CCD1DC"/><path d="M8.40518 16.2124C8.40518 17.2757 7.54899 18.1181 6.49946 18.1181C5.44994 18.1181 4.59375 17.2619 4.59375 16.2124C4.59375 15.1628 5.44994 14.3066 6.49946 14.3066H8.40518V16.2124ZM9.35804 16.2124C9.35804 15.149 10.2142 14.3066 11.2637 14.3066C12.3133 14.3066 13.1695 15.1628 13.1695 16.2124V20.9905C13.1695 22.0538 12.3133 22.8962 11.2637 22.8962C10.2142 22.8962 9.35804 22.04 9.35804 20.9905V16.2124Z" fill="#1E2941"/><path d="M11.2777 8.53408C10.2144 8.53408 9.37198 7.67789 9.37198 6.62837C9.37198 5.57885 10.2282 4.72266 11.2777 4.72266C12.3272 4.72266 13.1834 5.57885 13.1834 6.62837V8.53408H11.2777ZM11.2777 9.50075C12.341 9.50075 13.1834 10.3569 13.1834 11.4065C13.1834 12.456 12.3272 13.3122 11.2777 13.3122H6.48579C5.42246 13.3122 4.58008 12.456 4.58008 11.4065C4.58008 10.3569 5.43627 9.50075 6.48579 9.50075H11.2777Z" fill="#1E2941"/><path d="M18.9283 11.4203C18.9283 10.3569 19.7845 9.51456 20.8341 9.51456C21.8836 9.51456 22.7398 10.3708 22.7398 11.4203C22.7398 12.4698 21.8836 13.326 20.8341 13.326H18.9283V11.4203ZM17.9755 11.4203C17.9755 12.4836 17.1193 13.326 16.0698 13.326C15.0203 13.326 14.1641 12.4698 14.1641 11.4203V6.62837C14.1641 5.56504 15.0203 4.72266 16.0698 4.72266C17.1193 4.72266 17.9755 5.57885 17.9755 6.62837V11.4203Z" fill="#1E2941"/><path d="M16.0561 19.0846C17.1194 19.0846 17.9618 19.9408 17.9618 20.9903C17.9618 22.0398 17.1056 22.896 16.0561 22.896C15.0066 22.896 14.1504 22.0398 14.1504 20.9903V19.0846H16.0561ZM16.0561 18.1317C14.9928 18.1317 14.1504 17.2756 14.1504 16.226C14.1504 15.1765 15.0066 14.3203 16.0561 14.3203H20.848C21.9113 14.3203 22.7537 15.1765 22.7537 16.226C22.7537 17.2756 21.8975 18.1317 20.848 18.1317H16.0561Z" fill="#1E2941"/></svg>
-        </a>
-        <a href="https://github.com/conductor-oss/conductor" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-          <svg width="27" height="27" viewBox="0 0 27 27" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M13.4933 0C6.03148 0 0 6.18645 0 13.8399C0 19.9572 3.85907 25.1333 9.22939 26.974C9.90405 27.0986 10.1604 26.6834 10.1604 26.3097C10.1604 25.9776 10.1469 24.898 10.1469 23.7355C6.76012 24.3721 5.88306 22.8913 5.61319 22.1024C5.46477 21.701 4.8036 20.4831 4.23688 20.1509C3.76462 19.888 3.08996 19.2513 4.22339 19.2375C5.28936 19.2237 6.04498 20.234 6.30135 20.6492C7.51574 22.739 9.45877 22.1577 10.2279 21.7979C10.3493 20.8983 10.7001 20.2893 11.0915 19.9433C8.09595 19.5973 4.95202 18.4071 4.95202 13.1064C4.95202 11.5979 5.47826 10.3523 6.32834 9.38348C6.1934 9.03748 5.72114 7.6258 6.46327 5.71589C6.46327 5.71589 7.5967 5.35605 10.1739 7.14141C11.2534 6.82309 12.4003 6.67085 13.5472 6.67085C14.6942 6.67085 15.8411 6.82309 16.9205 7.14141C19.4978 5.34221 20.6312 5.71589 20.6312 5.71589C21.3733 7.61196 20.901 9.03748 20.7661 9.38348C21.6297 10.3523 22.1424 11.584 22.1424 13.1064C22.1424 18.421 18.985 19.5973 15.9895 19.9433C16.4753 20.3724 16.8936 21.2028 16.8936 22.5037C16.8936 24.3583 16.8801 25.8392 16.8801 26.3097C16.8801 26.6696 17.1364 27.1124 17.8111 26.974C23.1409 25.1333 27 19.9433 27 13.8399C26.9865 6.18645 20.955 0 13.4933 0Z" fill="#CCD1DC"/></svg>
-        </a>
+      <div>
+        <h3>Orkes Conductor</h3>
+        <a href="/#what">See it in action</a>
+        <a href="/platform">Workflow orchestration</a>
+        <a href="/use-cases/agentic-workflows">Agent orchestration</a>
+        <a href="/durable-execution-platform-orkes-build-resilient-fault-tolerant-workflows">Durable execution</a>
+        <a href="/#get-started">Get started</a>
+        <a href="/#deployment">Deployment</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <a href="/case-studies">Customers</a>
+      </div>
+      <div>
+        <h3>Compare</h3>
+        <a href="/compare/orkes-conductor-vs-temporal">vs Temporal</a>
+        <a href="/compare/langgraph">vs LangGraph</a>
+        <a href="/compare/restate">vs Restate</a>
+        <a href="/compare/bpmn">vs BPMN</a>
+        <a href="/compare/inngest">vs Inngest</a>
+        <a href="/compare">All comparisons</a>
+      </div>
+      <div>
+        <h3>Developers</h3>
+        <a href="https://orkes.io/content/">Documentation</a>
+        <a href="https://github.com/conductor-oss/python-sdk/tree/main/docs/agents">Agent SDK docs</a>
+        <a href="https://github.com/conductor-oss/conductor">Conductor OSS ↗</a>
+        <a href="https://github.com/conductor-oss/conductor-cli">Conductor OSS CLI ↗</a>
+        <a href="https://join.slack.com/t/orkes-conductor/shared_invite/zt-4gilmdmpj-Fu_PxACC60BG4ctur8OeDg">Slack community ↗</a>
+        <h3>Guides</h3>
+        <a href="/blog/what-is-workflow-orchestration">What is workflow orchestration?</a>
+        <a href="/blog/what-is-ai-agent-orchestration">What is AI agent orchestration?</a>
+        <a href="/blog/what-is-durable-execution">What is durable execution?</a>
+      </div>
+      <div>
+        <h3>Company</h3>
+        <a href="/about-us">About us</a>
+        <a href="/careers">Careers</a>
+        <a href="/blog">Blog</a>
+        <a href="/legal">Legal Hub</a>
+        <a href="/privacy-policy">Privacy policy</a>
+      </div>
+    </div>
+    <div class="sf-bottom">
+      <span>© {{ build_date_utc.year }} Orkes. All rights reserved.</span>
+      <div class="sf-social">
+        <a href="https://twitter.com/orkesio" aria-label="X" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 28 28" fill="none" ><path d="M14 28C21.732 28 28 21.732 28 14C28 6.26801 21.732 0 14 0C6.26801 0 0 6.26801 0 14C0 21.732 6.26801 28 14 28Z" class="sf-ring"></path><path transform="translate(7.5 7.5) scale(0.54)" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" class="sf-glyph"></path></svg></a>
+        <a href="https://www.youtube.com/channel/UCI7sk4DD6F6r9CWg9gHRlVg" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 28 28" fill="none" ><path d="M14 28C21.732 28 28 21.732 28 14C28 6.26801 21.732 0 14 0C6.26801 0 0 6.26801 0 14C0 21.732 6.26801 28 14 28Z" class="sf-ring"></path><path d="M22 11.7625C22 9.68171 20.3311 8 18.2662 8H8.73378C6.66889 8 5 9.68171 5 11.7625V16.2375C5 18.3183 6.66889 20 8.73378 20H18.2662C20.3311 20 22 18.3183 22 16.2375V11.7625ZM16.3852 14.3278L12.114 16.4656C11.9443 16.5511 11.3785 16.4371 11.3785 16.2375V11.8622C11.3785 11.6627 11.9584 11.5487 12.114 11.6485L16.2013 13.9002C16.371 14 16.5549 14.2423 16.3852 14.342V14.3278Z" class="sf-glyph"></path></svg></a>
+        <a href="https://www.linkedin.com/company/orkes-inc" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 28 28" fill="none" ><path d="M14 28C21.732 28 28 21.732 28 14C28 6.26801 21.732 0 14 0C6.26801 0 0 6.26801 0 14C0 21.732 6.26801 28 14 28Z" class="sf-ring"></path><path d="M7.88697 11.1804H10.6351V19.9908H7.88697V11.1804ZM9.25411 6.80273C10.1379 6.80273 10.8422 7.52083 10.8422 8.39083C10.8422 9.26083 10.1379 9.97892 9.25411 9.97892C8.3703 9.97892 7.66602 9.26083 7.66602 8.39083C7.66602 7.52083 8.3703 6.80273 9.25411 6.80273Z" class="sf-glyph"></path><path d="M12.3477 11.1799H14.9715V12.3814H15.0129C15.3858 11.6909 16.2696 10.959 17.6091 10.959C20.3848 10.959 20.8958 12.7818 20.8958 15.1571V19.9904H18.1615V15.7095C18.1615 14.6876 18.1477 13.3757 16.7391 13.3757C15.3305 13.3757 15.0958 14.4942 15.0958 15.6404V20.0042H12.3615V11.1937L12.3477 11.1799Z" class="sf-glyph"></path></svg></a>
+        <a href="https://join.slack.com/t/orkes-conductor/shared_invite/zt-4gilmdmpj-Fu_PxACC60BG4ctur8OeDg" aria-label="Slack" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" focusable="false" width="27" height="28" viewBox="0 0 27 28" fill="none" ><path d="M13.5 28C20.9558 28 27 21.732 27 14C27 6.26801 20.9558 0 13.5 0C6.04416 0 0 6.26801 0 14C0 21.732 6.04416 28 13.5 28Z" class="sf-ring"></path><path d="M8.40518 16.2124C8.40518 17.2757 7.54899 18.1181 6.49946 18.1181C5.44994 18.1181 4.59375 17.2619 4.59375 16.2124C4.59375 15.1628 5.44994 14.3066 6.49946 14.3066H8.40518V16.2124ZM9.35804 16.2124C9.35804 15.149 10.2142 14.3066 11.2637 14.3066C12.3133 14.3066 13.1695 15.1628 13.1695 16.2124V20.9905C13.1695 22.0538 12.3133 22.8962 11.2637 22.8962C10.2142 22.8962 9.35804 22.04 9.35804 20.9905V16.2124Z" class="sf-glyph"></path><path d="M11.2777 8.53408C10.2144 8.53408 9.37198 7.67789 9.37198 6.62837C9.37198 5.57885 10.2282 4.72266 11.2777 4.72266C12.3272 4.72266 13.1834 5.57885 13.1834 6.62837V8.53408H11.2777ZM11.2777 9.50075C12.341 9.50075 13.1834 10.3569 13.1834 11.4065C13.1834 12.456 12.3272 13.3122 11.2777 13.3122H6.48579C5.42246 13.3122 4.58008 12.456 4.58008 11.4065C4.58008 10.3569 5.43627 9.50075 6.48579 9.50075H11.2777Z" class="sf-glyph"></path><path d="M18.9283 11.4203C18.9283 10.3569 19.7845 9.51456 20.8341 9.51456C21.8836 9.51456 22.7398 10.3708 22.7398 11.4203C22.7398 12.4698 21.8836 13.326 20.8341 13.326H18.9283V11.4203ZM17.9755 11.4203C17.9755 12.4836 17.1193 13.326 16.0698 13.326C15.0203 13.326 14.1641 12.4698 14.1641 11.4203V6.62837C14.1641 5.56504 15.0203 4.72266 16.0698 4.72266C17.1193 4.72266 17.9755 5.57885 17.9755 6.62837V11.4203Z" class="sf-glyph"></path><path d="M16.0561 19.0846C17.1194 19.0846 17.9618 19.9408 17.9618 20.9903C17.9618 22.0398 17.1056 22.896 16.0561 22.896C15.0066 22.896 14.1504 22.0398 14.1504 20.9903V19.0846H16.0561ZM16.0561 18.1317C14.9928 18.1317 14.1504 17.2756 14.1504 16.226C14.1504 15.1765 15.0066 14.3203 16.0561 14.3203H20.848C21.9113 14.3203 22.7537 15.1765 22.7537 16.226C22.7537 17.2756 21.8975 18.1317 20.848 18.1317H16.0561Z" class="sf-glyph"></path></svg></a>
+        <a href="https://github.com/conductor-oss/conductor" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" focusable="false" width="27" height="27" viewBox="0 0 27 27" fill="none" ><path fill-rule="evenodd" clip-rule="evenodd" d="M13.4933 0C6.03148 0 0 6.18645 0 13.8399C0 19.9572 3.85907 25.1333 9.22939 26.974C9.90405 27.0986 10.1604 26.6834 10.1604 26.3097C10.1604 25.9776 10.1469 24.898 10.1469 23.7355C6.76012 24.3721 5.88306 22.8913 5.61319 22.1024C5.46477 21.701 4.8036 20.4831 4.23688 20.1509C3.76462 19.888 3.08996 19.2513 4.22339 19.2375C5.28936 19.2237 6.04498 20.234 6.30135 20.6492C7.51574 22.739 9.45877 22.1577 10.2279 21.7979C10.3493 20.8983 10.7001 20.2893 11.0915 19.9433C8.09595 19.5973 4.95202 18.4071 4.95202 13.1064C4.95202 11.5979 5.47826 10.3523 6.32834 9.38348C6.1934 9.03748 5.72114 7.6258 6.46327 5.71589C6.46327 5.71589 7.5967 5.35605 10.1739 7.14141C11.2534 6.82309 12.4003 6.67085 13.5472 6.67085C14.6942 6.67085 15.8411 6.82309 16.9205 7.14141C19.4978 5.34221 20.6312 5.71589 20.6312 5.71589C21.3733 7.61196 20.901 9.03748 20.7661 9.38348C21.6297 10.3523 22.1424 11.584 22.1424 13.1064C22.1424 18.421 18.985 19.5973 15.9895 19.9433C16.4753 20.3724 16.8936 21.2028 16.8936 22.5037C16.8936 24.3583 16.8801 25.8392 16.8801 26.3097C16.8801 26.6696 17.1364 27.1124 17.8111 26.974C23.1409 25.1333 27 19.9433 27 13.8399C26.9865 6.18645 20.955 0 13.4933 0Z" class="sf-ring"></path></svg></a>
       </div>
     </div>
   </div>
-  <div class="orkes-footer__legal">© 2026 Orkes. All Rights Reserved</div>
 </footer>
 `,
   );
 
   const mainPath = path.join(OVERRIDES_DIR, "main.html");
   let main = read(mainPath);
+  const ossFontUrls = extractGoogleFontImports(read(path.join(OSS_DOCS, "css", "custom.css"))).urls;
   main = main.replace(
     /{% block extrahead %}/,
     `{% block site_meta %}
@@ -4609,7 +4735,9 @@ function writeOverrides() {
 {% endblock %}
 
 {% block htmltitle %}
-  {% if page and not page.is_homepage %}
+  {% if page and (page.is_homepage or page.url in ["", ".", "index.html"]) and page.meta and page.meta.title %}
+    <title>{{ page.meta.title | striptags }}</title>
+  {% elif page and not page.is_homepage %}
     {% set resolved_title = page.meta.title if page.meta and page.meta.title else page.title %}
     <title>{{ resolved_title | striptags }} | Orkes Docs</title>
   {% else %}
@@ -4618,6 +4746,7 @@ function writeOverrides() {
 {% endblock %}
 
 {% block extrahead %}
+${fontLinksBlock(ossFontUrls)}
   {% if page and page.url %}
     {% if page.url == "index.html" or page.url.endswith("/index.html") %}
       {% set page_path = page.url[:-10] %}
@@ -4636,7 +4765,7 @@ function writeOverrides() {
   main = main.replace(
     /{% set page_title = page\.title ~ " — " ~ config\.site_name if page and page\.title else config\.site_name ~ " — Durable Execution Engine" %}/,
     `{% set resolved_title = page.meta.title if page and page.meta and page.meta.title else page.title if page and page.title else "" %}
-  {% set page_title = resolved_title ~ " | Orkes Docs" if resolved_title else "Orkes Conductor Docs" %}`,
+  {% set page_title = resolved_title if page and (page.is_homepage or page.url in ["", ".", "index.html"]) and page.meta and page.meta.title else resolved_title ~ " | Orkes Docs" if resolved_title else "Orkes Conductor Docs" %}`,
   );
   // Define the schema/JSON-LD vars the TechArticle block needs. Anchored on the
   // page_url `{% set %}` line in whatever form the OSS main.html uses — the
@@ -4685,7 +4814,7 @@ function writeOverrides() {
       {
         "@type": "WebSite",
         "@id": "{{ config.site_url }}#website",
-        "name": "Agentic Workflow Engine",
+        "name": "Orkes Conductor Documentation",
         "url": "{{ config.site_url }}",
         "publisher": { "@id": "https://orkes.io/#organization" },
         "inLanguage": "en"
@@ -4879,7 +5008,7 @@ function writeOverrides() {
     let notFound = read(notFoundPath);
     notFound = notFound
       .replace(/{{ config\.site_url }}quickstart\//g, "{{ config.site_url }}quickstarts")
-      .replace(/{{ config\.site_url }}devguide\/ai\//g, "{{ config.site_url }}ai-orchestration");
+      .replace(/{{ config\.site_url }}devguide\/ai\//g, "{{ config.site_url }}developer-guides/ai-orchestration");
     write(notFoundPath, notFound);
   }
 }
@@ -4928,7 +5057,9 @@ function prepareOutput() {
   for (const [pattern, replacement] of ORKES_COLOR_REPLACEMENTS) {
     customCss = customCss.replace(pattern, replacement);
   }
-  write(path.join(OUT_DIR, "css", "custom.css"), HOME_PAGE_FONT_IMPORT + customCss);
+  // Font @imports move to <head> <link>s (see fontLinksBlock in the main.html patch).
+  customCss = extractGoogleFontImports(customCss).css;
+  write(path.join(OUT_DIR, "css", "custom.css"), customCss);
   copyRecursive(path.join(OSS_DOCS, "img", "og-conductor.png"), path.join(OUT_DIR, "img", "og-conductor.png"));
   // Mirror every OSS non-markdown asset (images, svgs, json snippets, …) into the
   // docs dir at its original OSS-relative path. copySharedAssets() only colocates
@@ -5328,6 +5459,13 @@ a.repo-link:hover {
   }
 }
 
+/* OSS .faq-section { padding: 32px 0 } comes after .home-section and drops its
+   side padding, so the FAQ text touches the edges of its tinted card. */
+.home-section.faq-section { padding: 48px 32px; }
+@media (max-width: 900px) {
+  .home-section.faq-section { padding: 36px 18px; }
+}
+
 /* ---------- Home page tokens (Sora + JetBrains Mono, scoped) ---------- */
 .home-wrapper {
   font-family: 'Sora', system-ui, sans-serif;
@@ -5577,85 +5715,282 @@ a.repo-link:hover {
   color: var(--c-accent) !important;
 }
 
-/* Marketing-site footer (ported from orkes.io). Always dark navy, both schemes. */
-.orkes-footer {
-  background: #1e2941;
-  color: #a2a8b5;
-  padding: 64px 32px 32px;
+/* Site footer: a copy of marketing-site src/components/SiteFooter.astro (markup
+   in partials/footer.html above). Keep the two in step. Colors are the marketing
+   tokens; always dark, in both docs color schemes. The font is the marketing
+   site's Anek Latin, self-hosted in static/fonts, used only here. */
+@font-face {
+  font-family: "Anek Latin Variable";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../fonts/anek-latin-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
 }
-.orkes-footer * {
+.sf {
+  --sf-tn-900: #0d1224;
+  --sf-line-dark: #2c3552;
+  --sf-on-dark: #ffffff;
+  --sf-tn-300: #b9beca;
+  --sf-outline-on-dark: #8792ad;
+  --sf-faint: #a2a8b5;
+  --sf-tn-700: #3b4a6f;
+  --sf-tn-400: #a2a8b5;
+  --sf-font: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
+}
+.sf {
+  background: var(--sf-tn-900);
+  border-top: 1px solid var(--sf-line-dark);
+  color: var(--sf-on-dark);
+  padding: 64px 32px 0;
+  font-family: var(--sf-font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.sf *,
+.sf *::before,
+.sf *::after {
   box-sizing: border-box;
 }
-.orkes-footer__inner {
-  max-width: 1312px;
-  margin: 0 auto;
-}
-.orkes-footer__top {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-.orkes-footer__cols {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 40px 56px;
-}
-.orkes-footer__col h3 {
-  font-size: 15px;
-  line-height: 24px;
-  font-weight: 700;
-  color: #ccd1dc;
-  margin: 0 0 20px;
-}
-.orkes-footer__col ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.orkes-footer__col a {
-  font-size: 14px;
-  line-height: 22px;
-  color: #a2a8b5;
+.sf a {
+  color: inherit;
   text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.15s ease;
 }
-.orkes-footer__col a:hover {
-  color: #fff;
+.sf img {
+  display: block;
+  max-width: 100%;
 }
-.orkes-footer__social {
+.sf h3,
+.sf p {
+  margin: 0;
+}
+.sf-inner {
+  width: 100%;
+  max-width: 1312px;
+  margin-inline: auto;
+}
+.sf-top {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
+  gap: 35px;
+  padding-bottom: 48px;
+}
+
+/* Brand column: logo, tagline, CTA, SOC 2 badge */
+.sf-logo {
   display: flex;
-  gap: 20px;
-  padding-top: 4px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  width: 100px;
 }
-.orkes-footer__social a {
-  color: #a2a8b5;
+.sf-logo img {
+  object-fit: contain;
+}
+.sf-mark {
+  width: 29px;
+  height: 28px;
+}
+.sf-wordmark {
+  width: 69px;
+  height: 22px;
+  filter: brightness(0) invert(1);
+}
+.sf-brand p {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--sf-tn-300);
+  text-wrap: pretty;
+}
+.sf .sf-talk {
   display: inline-flex;
-  transition: color 0.15s ease;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 40px;
+  margin-top: 20px;
+  padding: 8px 20px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--sf-on-dark);
+  background: transparent;
+  border: 1px solid var(--sf-outline-on-dark);
+  border-radius: 6px;
+  transition: background 0.2s;
 }
-.orkes-footer__social a:hover {
-  color: #fff;
+.sf .sf-talk:hover {
+  background: color-mix(in srgb, var(--sf-on-dark) 8%, transparent);
 }
-.orkes-footer__social svg {
+.sf .sf-soc {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  margin-top: 32px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--sf-faint);
+}
+.sf-soc img {
+  flex-shrink: 0;
+}
+.sf-soc strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sf-on-dark);
+}
+.sf-soc:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Link columns */
+.sf-top h3 {
+  margin-bottom: 19px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--sf-on-dark);
+  text-wrap: balance;
+}
+.sf-top > div > h3:not(:first-child) {
+  margin-top: 30px;
+}
+.sf-top > div:not(.sf-brand) > a {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 15px;
+  color: var(--sf-tn-300);
+}
+.sf-top > div:not(.sf-brand) > a:hover {
+  color: var(--sf-on-dark);
+}
+
+.sf-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 22px 28px;
+  border-top: 1px solid var(--sf-tn-700);
+  font-size: 13px;
+  color: var(--sf-tn-400);
+}
+
+/* Social icons, right of the copyright (were in the old footer). */
+.sf-social {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sf-social a {
+  display: flex;
+  color: var(--sf-tn-300);
+  transition: color 0.2s;
+}
+.sf-social a:hover {
+  color: var(--sf-on-dark);
+}
+.sf-social svg {
   width: 28px;
   height: 28px;
 }
-.orkes-footer__legal {
-  max-width: 1312px;
-  margin: 48px auto 0;
-  border-top: 1px solid #3b4a6f;
-  padding-top: 24px;
-  text-align: center;
-  font-size: 12.5px;
-  color: #7a8296;
+.sf-ring {
+  fill: currentColor;
 }
-@media (min-width: 960px) {
-  .orkes-footer__top {
-    flex-direction: row;
+.sf-glyph {
+  fill: var(--sf-tn-900);
+}
+
+@media (max-width: 900px) {
+  .sf-top {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px;
+  }
+  .sf-top > .sf-brand {
+    grid-column: 1 / -1;
+  }
+  .sf-bottom {
+    font-size: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .sf {
+    padding: 48px 24px 0;
+  }
+  .sf-top {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px 15px;
+    padding-bottom: 30px;
+  }
+  .sf-brand {
+    grid-column: 1 / -1;
+    display: flex;
     justify-content: space-between;
+    align-items: flex-start;
+  }
+  .sf-brand p {
+    margin-top: 0;
+    font-size: 14px;
+    text-align: right;
+  }
+  .sf-top h3 {
+    margin-bottom: 15px;
+    font-size: 16px;
+  }
+  .sf-top > div:not(.sf-brand) > a {
+    font-size: 14px;
+  }
+  .sf-bottom {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-block: 18px 22px;
+    font-size: 12px;
+  }
+}
+/* Mid widths lay the brand out in a row; the badge takes its own line. */
+@media (min-width: 521px) and (max-width: 700px) {
+  .sf-brand {
+    flex-wrap: wrap;
+  }
+  .sf .sf-soc {
+    width: 100%;
+    margin-top: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .sf-brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .sf-brand p {
+    text-align: left;
+  }
+  .sf-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sf-top > div:last-child {
+    grid-column: 1 / -1;
+  }
+  .sf-top > div:not(.sf-brand) > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+  }
+}
+@media (max-width: 380px) {
+  .sf {
+    padding-inline: 16px;
   }
 }
 .md-typeset table .table-note {

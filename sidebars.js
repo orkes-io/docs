@@ -107,6 +107,11 @@ const sidebars = {
                             id: 'developer-guides/idempotency',
                             label: 'Idempotency',
                         },
+                        {
+                            type: 'doc',
+                            id: 'developer-guides/workflow-priority',
+                            label: 'Workflow Priority',
+                        },
                         'error-handling',
                         {
                             type: 'doc',
