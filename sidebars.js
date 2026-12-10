@@ -1503,6 +1503,18 @@ const sidebars = {
                                 },
                                 {
                                     type: 'category',
+                                    label: 'ClickHouse V2',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/database/clickhouse' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/database/clickhouse-operations',
+                                            label: 'ClickHouse V2 Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Redis',
                                     link: { type: 'doc', id: 'integrations/connected-apps/database/redis' },
                                     items: [

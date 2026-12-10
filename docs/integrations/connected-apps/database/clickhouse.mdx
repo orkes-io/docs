@@ -1,0 +1,97 @@
+---
+slug: "/integrations/clickhouse"
+description: "Learn how to integrate ClickHouse V2 with Orkes Conductor to run SQL queries and insert rows into your ClickHouse database directly from your workflows."
+---
+
+# ClickHouse V2 Integration with Orkes Conductor
+
+:::info Available since
+v5.7.0 and later
+:::
+
+Integrating ClickHouse V2 with Orkes Conductor lets you build workflows that run SQL queries on a ClickHouse database and insert rows into its tables, using the following operations:
+
+- Execute Query
+- Insert Values
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the connection details from ClickHouse.
+2. Configure a new ClickHouse V2 integration in Orkes Conductor.
+3. Use the ClickHouse V2 integration in workflows.
+
+## Step 1: Get the ClickHouse connection details
+
+To integrate ClickHouse V2 with Orkes Conductor, get the following details for your ClickHouse server:
+
+- **Endpoint**: The ClickHouse server hostname.
+- **Port**: The ClickHouse server port.
+- **Database**: The name of the database to connect to.
+- **User**: The ClickHouse username.
+- **Password**: The password for the user.
+- **TLS**: Whether the connection uses TLS/SSL.
+
+Your Conductor cluster must be able to reach the ClickHouse host and port.
+
+**To get the details from ClickHouse Cloud:**
+
+1. Log in to [ClickHouse Cloud](https://console.clickhouse.cloud) and select your service.
+2. In the left menu, scroll down and select **Connect**.
+3. In the **Connect with** dropdown, make sure **HTTPS** is selected. In the address at the bottom of the dialog, `https://<hostname>:8443`, the hostname is the part between `https://` and `:8443`, and 8443 is the port.
+4. At the top of the dialog, **Username** is `default`. Use it for **User**, and copy the password. If the dialog says the password cannot be displayed, select **Settings** > **Service actions** > **Reset password** to get a new one.
+
+## Step 2: Add an integration for ClickHouse V2
+
+After obtaining the connection details, add a ClickHouse V2 integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Database</strong> section, choose <strong>ClickHouse V2</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Endpoint | The ClickHouse server hostname, obtained in [Step 1](/content/integrations/clickhouse#step-1-get-the-clickhouse-connection-details). | Required. |
+| Port | The ClickHouse server port, obtained in [Step 1](/content/integrations/clickhouse#step-1-get-the-clickhouse-connection-details). Default is 8123. Use 8443 for HTTPS on ClickHouse Cloud. | Required. |
+| Database | The name of the ClickHouse database to connect to. | Required. |
+| User | The ClickHouse username, obtained in [Step 1](/content/integrations/clickhouse#step-1-get-the-clickhouse-connection-details). Default is `default`. | Required. |
+| Password | The password for the user, obtained in [Step 1](/content/integrations/clickhouse#step-1-get-the-clickhouse-connection-details). | Required. |
+| TLS | Whether to connect over TLS/SSL. Enter `true` or `false`. Default is `false`. | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use ClickHouse V2 integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use ClickHouse V2 integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>ClickHouse V2</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/clickhouse#step-2-add-an-integration-for-clickhouse-v2">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Execute Query](/content/integrations/clickhouse-operations#execute-query) | Runs a SQL statement on the ClickHouse database and returns the result rows. |
+| [Insert Values](/content/integrations/clickhouse-operations#insert-values) | Inserts one or more rows into a table. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [ClickHouse V2 Operations Reference](/content/integrations/clickhouse-operations).
