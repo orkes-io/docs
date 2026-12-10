@@ -1,0 +1,289 @@
+---
+slug: "/integrations/google-bigquery-operations"
+description: "Look up the input and output parameters for each operation available in the Google BigQuery integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Google BigQuery Operations Reference
+
+Orkes Conductor integrates with Google BigQuery to let you browse datasets and tables, run SQL queries, manage query jobs, and stream rows into tables directly from your workflows. Once you configure the Google BigQuery integration, you can use the following operations in your workflows.
+
+This page covers the parameters and expected output for each operation available in the [Google BigQuery integration](/content/integrations/google-bigquery).
+
+## List Projects
+
+Lists the Google Cloud projects that the connected service account can access in BigQuery.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Max Results | The maximum number of projects to return. Defaults to `100`. | integer | Optional. |
+| Page Token | The `nextPageToken` from the output of a previous call, used to fetch the next page. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `projects` (array of objects each with `projectId`, `friendlyName`, and `numericId`), `totalItems`, and `nextPageToken`.
+
+</TabItem>
+</Tabs>
+
+## List Datasets
+
+Lists the datasets in a BigQuery project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The Google Cloud project ID. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+| Filter | A label filter, for example `labels.env:prod`. | string | Optional. |
+| All | Whether to include hidden datasets (datasets whose names start with an underscore). Defaults to `false`. | boolean | Optional. |
+| Max Results | The maximum number of datasets to return. Defaults to `100`. | integer | Optional. |
+| Page Token | The `nextPageToken` from the output of a previous call, used to fetch the next page. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `datasets` (array of objects each with `datasetId`, `projectId`, `location`, `friendlyName`, and `labels`) and `nextPageToken`.
+
+</TabItem>
+</Tabs>
+
+## Get Dataset
+
+Retrieves the metadata of a BigQuery dataset, including its location, description, labels, and default table expiration.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Dataset Id | The dataset ID, as `dataset` or `project.dataset`. To get it, run [List Datasets](/content/integrations/google-bigquery-operations#list-datasets) and copy the `datasetId` from the output. | string | Required. |
+| Project Id | The Google Cloud project ID. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `datasetId`, `projectId`, `location`, `friendlyName`, `description`, `creationTime`, `lastModifiedTime`, `defaultTableExpirationMs`, and `labels`.
+
+</TabItem>
+</Tabs>
+
+## Create Dataset
+
+Creates a new BigQuery dataset.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Dataset Id | The ID of the dataset to create, as `dataset` or `project.dataset`. Use letters, numbers, and underscores. | string | Required. |
+| Project Id | The Google Cloud project ID. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+| Location | The location of the dataset, for example `US`, `EU`, or `us-central1`. Defaults to the Default Location configured in the integration. | string | Optional. |
+| Description | A description of the dataset. | string | Optional. |
+| Friendly Name | A display name for the dataset. | string | Optional. |
+| Default Table Expiration Ms | The default expiration time for tables in the dataset, in milliseconds. The minimum is `3600000`. | integer | Optional. |
+| Labels (JSON) | A JSON object of label names and string values, for example `{"environment":"test"}`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `datasetId`, `projectId`, `location`, `friendlyName`, `description`, `creationTime`, `lastModifiedTime`, `defaultTableExpirationMs`, and `labels`.
+
+</TabItem>
+</Tabs>
+
+## List Tables
+
+Lists the tables, views, and materialized views in a BigQuery dataset.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Dataset Id | The dataset ID, as `dataset` or `project.dataset`. To get it, run [List Datasets](/content/integrations/google-bigquery-operations#list-datasets) and copy the `datasetId` from the output. | string | Required. |
+| Project Id | The Google Cloud project ID. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+| Max Results | The maximum number of tables to return. Defaults to `100`. | integer | Optional. |
+| Page Token | The `nextPageToken` from the output of a previous call, used to fetch the next page. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `tables` (array of objects each with `tableId`, `datasetId`, `projectId`, `type`, `friendlyName`, `creationTime`, `partitioning`, and `clusteringFields`), `totalItems`, and `nextPageToken`.
+
+</TabItem>
+</Tabs>
+
+## Get Table Schema
+
+Retrieves the columns of a BigQuery table, including nested fields, along with its row count, size, partitioning, and clustering.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Table Id | The table ID, as `table`, `dataset.table`, or `project.dataset.table`. To get it, run [List Tables](/content/integrations/google-bigquery-operations#list-tables) and copy the `tableId` from the output. | string | Required. |
+| Dataset Id | The dataset ID. Required unless Table Id is qualified with the dataset. To get it, run [List Datasets](/content/integrations/google-bigquery-operations#list-datasets) and copy the `datasetId` from the output. | string | Optional. |
+| Project Id | The Google Cloud project ID. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `tableId`, `datasetId`, `projectId`, `type`, `location`, `description`, `numRows`, `numBytes`, `creationTime`, `lastModifiedTime`, `partitioning`, `requirePartitionFilter`, `clusteringFields`, `viewQuery`, and `columns` (array of objects each with `name`, `type`, `mode`, `description`, and `fields` for nested columns).
+
+</TabItem>
+</Tabs>
+
+## Preview Table Rows
+
+Reads rows directly from a BigQuery table without running a query. It does not work on views. To read from a view or to filter rows, use [Run Query](#run-query).
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Table Id | The table ID, as `table`, `dataset.table`, or `project.dataset.table`. To get it, run [List Tables](/content/integrations/google-bigquery-operations#list-tables) and copy the `tableId` from the output. | string | Required. |
+| Dataset Id | The dataset ID. Required unless Table Id is qualified with the dataset. To get it, run [List Datasets](/content/integrations/google-bigquery-operations#list-datasets) and copy the `datasetId` from the output. | string | Optional. |
+| Project Id | The Google Cloud project ID. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+| Selected Fields | A comma-separated list of top-level column names to return. Defaults to all columns. | string | Optional. |
+| Max Results | The maximum number of rows to return. Defaults to `100`. The maximum is `10000`. | integer | Optional. |
+| Start Index | The zero-based row index to start from. | integer | Optional. |
+| Page Token | The `pageToken` from the output of a previous call, used to fetch the next page. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `tableId`, `totalRows`, `returnedRows`, `pageToken`, `columns` (array of objects each with `name`, `type`, `mode`, `description`, and `fields`), and `rows` (array of objects keyed by column name).
+
+</TabItem>
+</Tabs>
+
+## Run Query
+
+Runs a GoogleSQL query in BigQuery, such as a `SELECT`, a data manipulation language (DML) statement like `INSERT`, or a data definition language (DDL) statement like `CREATE TABLE`, and returns the result rows as JSON objects keyed by column name. If `jobComplete` is `false` or a `pageToken` is returned, use [Get Query Results](#get-query-results) with the `jobId` to fetch the rest.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Sql | The SQL to run, for example ``SELECT name FROM `project.dataset.table` WHERE id = @id``. GoogleSQL is used by default. | string | Required. |
+| Query Parameters | The named parameters referenced as `@name` in the SQL. Each item has a **Name**, a **Type** (`STRING`, `INT64`, `FLOAT64`, `NUMERIC`, `BOOL`, `DATE`, `DATETIME`, `TIMESTAMP`, `JSON`, or `BYTES`, defaulting to `STRING`), and either a **Value** (as a string) or **Array Values** for an array of that type. | array | Optional. |
+| Project Id | The project ID in which the query job runs and is billed. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+| Default Dataset | The dataset used to resolve unqualified table names, as `dataset` or `project.dataset`. | string | Optional. |
+| Location | The location of the job, for example `US`, `EU`, or `us-central1`. Defaults to the Default Location configured in the integration. | string | Optional. |
+| Max Results | The maximum number of rows to return in this response. Defaults to `100`. The maximum is `10000`. | integer | Optional. |
+| Timeout Ms | How long to wait for the query to finish, in milliseconds. Defaults to `30000`. The maximum is `120000`. | integer | Optional. |
+| Dry Run | Whether to validate the query and return `totalBytesProcessed` without running it. Defaults to `false`. | boolean | Optional. |
+| Maximum Bytes Billed | The query fails instead of running if it would bill more than this many bytes. | integer | Optional. |
+| Use Legacy Sql | Whether to use legacy SQL instead of GoogleSQL. Defaults to `false`. | boolean | Optional. |
+| Use Query Cache | Whether to use cached results when available. Defaults to `true`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `jobId`, `projectId`, `location`, `jobComplete`, `dryRun`, `totalRows`, `returnedRows`, `pageToken`, `columns` (array of objects each with `name`, `type`, `mode`, `description`, and `fields`), `rows` (array of objects keyed by column name), `totalBytesProcessed`, `totalBytesBilled`, `cacheHit`, `numDmlAffectedRows`, `statementType`, and `errors`.
+
+</TabItem>
+</Tabs>
+
+## Get Query Results
+
+Retrieves the results, or the next page of results, of a BigQuery query job. Use it after [Run Query](#run-query) returns `jobComplete` as `false` or a `pageToken`.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Job Id | The ID of the job. To get it, run [Run Query](/content/integrations/google-bigquery-operations#run-query) and copy the `jobId` from the output. | string | Required. |
+| Page Token | The `pageToken` from the output of a previous call, used to fetch the next page. | string | Optional. |
+| Project Id | The project ID in which the job ran. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+| Location | The location of the job, for example `US` or `EU`. Required for jobs outside the US and EU multi-regions. | string | Optional. |
+| Max Results | The maximum number of rows to return. Defaults to `100`. The maximum is `10000`. | integer | Optional. |
+| Timeout Ms | How long to wait for the job to finish, in milliseconds. Defaults to `30000`. The maximum is `120000`. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `jobId`, `projectId`, `location`, `jobComplete`, `dryRun`, `totalRows`, `returnedRows`, `pageToken`, `columns` (array of objects each with `name`, `type`, `mode`, `description`, and `fields`), `rows` (array of objects keyed by column name), `totalBytesProcessed`, `totalBytesBilled`, `cacheHit`, `numDmlAffectedRows`, `statementType`, and `errors`.
+
+</TabItem>
+</Tabs>
+
+## Get Job
+
+Retrieves the status, statistics, and errors of a BigQuery job by its ID. Use it to monitor a long-running query or data manipulation language (DML) job, or to see the bytes processed and billed.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Job Id | The ID of the job. To get it, run [Run Query](/content/integrations/google-bigquery-operations#run-query) and copy the `jobId` from the output. | string | Required. |
+| Project Id | The project ID in which the job ran. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+| Location | The location of the job, for example `US` or `EU`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `jobId`, `projectId`, `location`, `jobType`, `state`, `query`, `userEmail`, `creationTime`, `startTime`, `endTime`, `totalBytesProcessed`, `totalBytesBilled`, `cacheHit`, `statementType`, `numDmlAffectedRows`, `errorResult`, and `errors`.
+
+</TabItem>
+</Tabs>
+
+## Cancel Job
+
+Requests the cancellation of a running BigQuery job. Cancellation is asynchronous, so use [Get Job](#get-job) to confirm the result.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Job Id | The ID of the job to cancel. To get it, run [Run Query](/content/integrations/google-bigquery-operations#run-query) and copy the `jobId` from the output. | string | Required. |
+| Project Id | The project ID in which the job runs. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+| Location | The location of the job, for example `US` or `EU`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the job's current details, with `jobId`, `projectId`, `location`, `jobType`, `state`, `query`, `userEmail`, `creationTime`, `startTime`, `endTime`, `totalBytesProcessed`, `totalBytesBilled`, `cacheHit`, `statementType`, `numDmlAffectedRows`, `errorResult`, and `errors`.
+
+</TabItem>
+</Tabs>
+
+## Insert Rows
+
+Streams new rows into an existing BigQuery table. Each row is a JSON object keyed by column name, and the response lists the errors for each row that was rejected. Streamed rows can be queried within seconds, but cannot be updated or deleted immediately.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Table Id | The table ID, as `table`, `dataset.table`, or `project.dataset.table`. To get it, run [List Tables](/content/integrations/google-bigquery-operations#list-tables) and copy the `tableId` from the output. | string | Required. |
+| Rows (JSON) | A JSON array of row objects keyed by column name, for example `[{"id":1,"tags":["test"]}]`. Nested objects and arrays are supported. | string | Required. |
+| Dataset Id | The dataset ID. Required unless Table Id is qualified with the dataset. To get it, run [List Datasets](/content/integrations/google-bigquery-operations#list-datasets) and copy the `datasetId` from the output. | string | Optional. |
+| Project Id | The Google Cloud project ID. Defaults to the Default Project ID configured in the integration. To get it, run [List Projects](/content/integrations/google-bigquery-operations#list-projects) and copy the `projectId` from the output. | string | Optional. |
+| Insert Id Field | The name of a column whose value is used as the insert ID for best-effort de-duplication. | string | Optional. |
+| Skip Invalid Rows | Whether to insert the valid rows even when some rows are invalid. Defaults to `false`, which rejects the whole request if any row is invalid. | boolean | Optional. |
+| Ignore Unknown Values | Whether to ignore values for columns that are not in the table schema. Defaults to `false`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `tableId`, `requestedRows`, `insertedRows`, `failedRows`, and `errors` (array of objects each with the `index` of the rejected row and its `messages`).
+
+</TabItem>
+</Tabs>

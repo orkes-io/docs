@@ -1517,6 +1517,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Data Warehouse',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Data Warehouse',
+                                slug: '/category/integrations/data-warehouse',
+                                description: 'Learn how to connect data warehouse platforms to query and manage your data through workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'Google BigQuery',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/data-warehouse/google-bigquery' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/data-warehouse/google-bigquery-operations',
+                                            label: 'Google BigQuery Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Incident Management',
                             link: {
                                 type: 'generated-index',

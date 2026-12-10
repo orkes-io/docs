@@ -1,0 +1,112 @@
+---
+slug: "/integrations/google-bigquery"
+description: "Learn how to integrate Google BigQuery with Orkes Conductor to query and manage your data warehouse from workflows. Covers setup, configuration, and workflow usage."
+---
+
+# Google BigQuery Integration with Orkes Conductor
+
+:::info Available since:
+- v5.7.0 and later
+:::
+
+Integrating Google BigQuery with Orkes Conductor lets you build workflows that browse datasets and tables, run SQL queries, manage query jobs, and stream rows into tables using the following operations:
+
+- List Projects
+- List Datasets
+- Get Dataset
+- Create Dataset
+- List Tables
+- Get Table Schema
+- Preview Table Rows
+- Run Query
+- Get Query Results
+- Get Job
+- Cancel Job
+- Insert Rows
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Google Cloud Console.
+2. Configure a new Google BigQuery integration in Orkes Conductor.
+3. Use Google BigQuery integration in workflows.
+
+## Step 1: Get the Google Cloud credentials
+
+To integrate Google BigQuery with Orkes Conductor, you need a Google Cloud service account and its JSON key file. The service account needs the **BigQuery Job User** role, to run query jobs, and the **BigQuery Data Editor** role, to read and write the datasets it accesses.
+
+**To create a service account and generate a key:**
+
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/), select your project, and navigate to **IAM & Admin** > **Service Accounts**.
+2. Select **+ Create service account**, enter a name and description, and select **Create and continue**.
+3. In the **Permissions** step, add the **BigQuery Job User** and **BigQuery Data Editor** roles, and select **Done**. For read-only access, add the **BigQuery Job User** and **BigQuery Data Viewer** roles instead.
+4. Go back to **IAM & Admin** > **Service Accounts**, select the service account, go to the **Keys** tab, and select **Add Key** > **Create new key**.
+5. Choose **JSON** as the key type and select **Create**. The key file downloads automatically.
+
+Keep the JSON file ready. You need it in Step 2.
+
+:::note
+Streaming rows with [Insert Rows](/content/integrations/google-bigquery-operations#insert-rows) requires billing to be enabled on the project that owns the table. Running data manipulation language (DML) statements (`INSERT`, `UPDATE`, `DELETE`) with [Run Query](/content/integrations/google-bigquery-operations#run-query) requires billing to be enabled on the project in which the query runs. Without billing, BigQuery returns a 403 error.
+:::
+
+## Step 2: Add an integration for Google BigQuery
+
+After obtaining the credentials, add a Google BigQuery integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Data Warehouse</strong> section, choose <strong>Google BigQuery</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Service Account JSON | Upload the service account key JSON file downloaded in [Step 1](/content/integrations/google-bigquery#step-1-get-the-google-cloud-credentials). | Required. |
+| Default Project ID | The Google Cloud project in which query jobs run and are billed, and which is used to resolve dataset names that do not include a project. Defaults to the `project_id` in the service account key. | Optional. |
+| Default Location | The default BigQuery location for jobs and new datasets, for example `US`, `EU`, or `us-central1`. | Optional. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Google BigQuery integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use Google BigQuery integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Google BigQuery</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/google-bigquery#step-2-add-an-integration-for-google-bigquery">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [List Projects](/content/integrations/google-bigquery-operations#list-projects) | Lists the Google Cloud projects that the connected service account can access in BigQuery. |
+| [List Datasets](/content/integrations/google-bigquery-operations#list-datasets) | Lists the datasets in a BigQuery project. |
+| [Get Dataset](/content/integrations/google-bigquery-operations#get-dataset) | Retrieves the metadata of a BigQuery dataset, including its location, description, labels, and default table expiration. |
+| [Create Dataset](/content/integrations/google-bigquery-operations#create-dataset) | Creates a new BigQuery dataset. |
+| [List Tables](/content/integrations/google-bigquery-operations#list-tables) | Lists the tables, views, and materialized views in a BigQuery dataset. |
+| [Get Table Schema](/content/integrations/google-bigquery-operations#get-table-schema) | Retrieves the columns of a BigQuery table, including nested fields, along with its row count, size, partitioning, and clustering. |
+| [Preview Table Rows](/content/integrations/google-bigquery-operations#preview-table-rows) | Reads rows directly from a BigQuery table without running a query. It does not work on views. To read from a view or to filter rows, use [Run Query](/content/integrations/google-bigquery-operations#run-query). |
+| [Run Query](/content/integrations/google-bigquery-operations#run-query) | Runs a GoogleSQL query in BigQuery, such as a `SELECT`, a data manipulation language (DML) statement like `INSERT`, or a data definition language (DDL) statement like `CREATE TABLE`, and returns the result rows as JSON objects keyed by column name. If `jobComplete` is `false` or a `pageToken` is returned, use [Get Query Results](/content/integrations/google-bigquery-operations#get-query-results) with the `jobId` to fetch the rest. |
+| [Get Query Results](/content/integrations/google-bigquery-operations#get-query-results) | Retrieves the results, or the next page of results, of a BigQuery query job. Use it after [Run Query](/content/integrations/google-bigquery-operations#run-query) returns `jobComplete` as `false` or a `pageToken`. |
+| [Get Job](/content/integrations/google-bigquery-operations#get-job) | Retrieves the status, statistics, and errors of a BigQuery job by its ID. Use it to monitor a long-running query or data manipulation language (DML) job, or to see the bytes processed and billed. |
+| [Cancel Job](/content/integrations/google-bigquery-operations#cancel-job) | Requests the cancellation of a running BigQuery job. Cancellation is asynchronous, so use [Get Job](/content/integrations/google-bigquery-operations#get-job) to confirm the result. |
+| [Insert Rows](/content/integrations/google-bigquery-operations#insert-rows) | Streams new rows into an existing BigQuery table. Each row is a JSON object keyed by column name, and the response lists the errors for each row that was rejected. Streamed rows can be queried within seconds, but cannot be updated or deleted immediately. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Google BigQuery Operations Reference](/content/integrations/google-bigquery-operations).
