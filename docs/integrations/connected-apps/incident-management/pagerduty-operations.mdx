@@ -68,10 +68,10 @@ Creates a new incident on a PagerDuty service.
 | --------- | ----------- | ---- | ----------------- |
 | Title | A short description of the incident. | string | Required. |
 | Service ID | The ID of the service to create the incident on. To get it, run [List Services](/content/integrations/pagerduty-operations#list-services) and copy the `id` from the output. | string | Required. |
-| From Email | The email address of a valid PagerDuty user on behalf of whom the incident is created. Required by the PagerDuty API. | string | Required. |
-| Escalation Policy ID | The ID of the escalation policy to assign the incident to. If the service's default escalation policy targets a schedule with no on-call coverage, specify a policy that routes directly to a user. To get it, run [List Escalation Policies](/content/integrations/pagerduty-operations#list-escalation-policies) and copy the `id` from the output. | string | Optional. |
 | Urgency | The urgency of the incident. Accepted values: `high`, `low`. | string | Optional. |
+| From Email | The email address of a valid PagerDuty user on behalf of whom the incident is created. Required by the PagerDuty API. | string | Required. |
 | Body | Additional details about the incident. | string | Optional. |
+| Escalation Policy ID | The ID of the escalation policy to assign the incident to. If the service's default escalation policy targets a schedule with no on-call coverage, specify a policy that routes directly to a user. To get it, run [List Escalation Policies](/content/integrations/pagerduty-operations#list-escalation-policies) and copy the `id` from the output. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -99,7 +99,7 @@ Updates an existing incident's status, escalation policy, or priority.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns an `incident` object with the updated fields.
+Returns an `incident` object containing: `id`, `incident_number`, `title`, `status`, `urgency`, `created_at`, `service`, `assignments`, `escalation_policy`, and other incident details.
 
 </TabItem>
 </Tabs>
@@ -119,7 +119,7 @@ Acknowledges an open incident.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns an `incident` object with `status` set to `acknowledged`.
+Returns an `incident` object containing: `id`, `incident_number`, `title`, `status` (set to `acknowledged`), `urgency`, `created_at`, `service`, `assignments`, `escalation_policy`, and other incident details.
 
 </TabItem>
 </Tabs>
@@ -139,7 +139,7 @@ Resolves an incident.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns an `incident` object with `status` set to `resolved`.
+Returns an `incident` object containing: `id`, `incident_number`, `title`, `status` (set to `resolved`), `urgency`, `created_at`, `service`, `assignments`, `escalation_policy`, and other incident details.
 
 </TabItem>
 </Tabs>
@@ -399,7 +399,7 @@ Lists log entries for incidents in your PagerDuty account, with optional filteri
 | Time Zone | The time zone to use for the response. For example, `America/New_York`. | string | Optional. |
 | Incident ID | The ID of the incident to filter log entries by. To get it, run [List Incidents](/content/integrations/pagerduty-operations#list-incidents) and copy the `id` from the output. | string | Optional. |
 | Service ID | The ID of the service to filter log entries by. To get it, run [List Services](/content/integrations/pagerduty-operations#list-services) and copy the `id` from the output. | string | Optional. |
-| Team ID | The ID of the team to filter log entries by. | string | Optional. |
+| Team ID | The ID of the team to filter log entries by. To get it, copy the `id` of a team from the `teams` field in the output of [List Services](/content/integrations/pagerduty-operations#list-services), [List Users](/content/integrations/pagerduty-operations#list-users), or [List Escalation Policies](/content/integrations/pagerduty-operations#list-escalation-policies). | string | Optional. |
 | Is Overview | When set to `true`, returns only a subset of log entry types. | boolean | Optional. |
 | Include | Comma-separated list of additional data to include in the response. Accepted values: `incidents`, `services`, `channels`, `teams`. | string | Optional. |
 | Limit | The maximum number of log entries to return. Defaults to 25. | integer | Optional. |
