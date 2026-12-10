@@ -1,0 +1,102 @@
+---
+slug: "/integrations/pagerduty"
+description: "Learn how to integrate PagerDuty with Orkes Conductor to manage incidents, services, escalation policies, schedules, and on-call data directly from your workflows."
+---
+
+# PagerDuty Integration with Orkes Conductor
+
+:::info Available since
+v5.7.0 and later
+:::
+
+Integrating PagerDuty with Orkes Conductor lets you build workflows that create and manage incidents, retrieve service and escalation policy details, look up on-call schedules, and query log entries directly from your automation.
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from PagerDuty.
+2. Configure a new PagerDuty integration in Orkes Conductor.
+3. Use the PagerDuty integration in workflows.
+
+## Step 1: Get the PagerDuty API key
+
+To integrate PagerDuty with Orkes Conductor, you need a General Access REST API key from your PagerDuty account.
+
+**To get the API key:**
+
+1. Log in to your PagerDuty account.
+2. Go to **Integrations** > **API Access Keys** from the top navigation menu.
+3. Select **Create New API Key**.
+4. Enter a description and select **Create Key**.
+5. Copy the API key displayed. This key is shown only once.
+
+:::note
+Use a **General Access REST API key**, not a User Token. User Tokens are scoped to a single user and may not have the permissions required for all operations.
+:::
+
+## Step 2: Add an integration for PagerDuty
+
+After obtaining the API key, add a PagerDuty integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Incident Management</strong> section, choose <strong>PagerDuty</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| API Key | Your PagerDuty General Access REST API key, obtained in [Step 1](/content/integrations/pagerduty#step-1-get-the-pagerduty-api-key). | Required. |
+| Description | A description of the integration. | Optional. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use PagerDuty integration in workflows
+
+Once the integration is ready, it can be used directly within workflows.
+
+**To use the PagerDuty integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>PagerDuty</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/pagerduty#step-2-add-an-integration-for-pagerduty">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [List Incidents](/content/integrations/pagerduty-operations#list-incidents) | Lists incidents with optional filtering by status, urgency, or date range. |
+| [Get Incident](/content/integrations/pagerduty-operations#get-incident) | Retrieves details of a specific incident. |
+| [Create Incident](/content/integrations/pagerduty-operations#create-incident) | Creates a new incident on a service. |
+| [Update Incident](/content/integrations/pagerduty-operations#update-incident) | Updates an existing incident's status, escalation policy, or priority. |
+| [Acknowledge Incident](/content/integrations/pagerduty-operations#acknowledge-incident) | Acknowledges an open incident. |
+| [Resolve Incident](/content/integrations/pagerduty-operations#resolve-incident) | Resolves an incident. |
+| [List Incident Notes](/content/integrations/pagerduty-operations#list-incident-notes) | Lists all notes on an incident. |
+| [Create Incident Note](/content/integrations/pagerduty-operations#create-incident-note) | Adds a note to an incident. |
+| [List Services](/content/integrations/pagerduty-operations#list-services) | Lists all services in your PagerDuty account. |
+| [Get Service](/content/integrations/pagerduty-operations#get-service) | Retrieves details of a specific service. |
+| [List Escalation Policies](/content/integrations/pagerduty-operations#list-escalation-policies) | Lists all escalation policies. |
+| [Get Escalation Policy](/content/integrations/pagerduty-operations#get-escalation-policy) | Retrieves details of a specific escalation policy. |
+| [List Users](/content/integrations/pagerduty-operations#list-users) | Lists all users in your PagerDuty account. |
+| [Get User](/content/integrations/pagerduty-operations#get-user) | Retrieves details of a specific user. |
+| [List OnCalls](/content/integrations/pagerduty-operations#list-oncalls) | Lists who is currently on-call, with optional filtering by escalation policy, schedule, or user. |
+| [List Schedules](/content/integrations/pagerduty-operations#list-schedules) | Lists all on-call schedules. |
+| [Get Schedule](/content/integrations/pagerduty-operations#get-schedule) | Retrieves details of a specific on-call schedule. |
+| [List Log Entries](/content/integrations/pagerduty-operations#list-log-entries) | Lists log entries for incidents, optionally filtered by time range, incident, or service. |
+| [Get Log Entry](/content/integrations/pagerduty-operations#get-log-entry) | Retrieves details of a specific log entry. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [PagerDuty Operations Reference](/content/integrations/pagerduty-operations).

@@ -1,0 +1,437 @@
+---
+slug: "/integrations/pagerduty-operations"
+description: "Look up the input and output parameters for each operation available in the PagerDuty integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# PagerDuty Operations Reference
+
+Orkes Conductor integrates with PagerDuty to let you manage incidents, services, escalation policies, schedules, and on-call data directly from your workflows. Once you configure the PagerDuty integration, you can use the following operations to interact with PagerDuty without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [PagerDuty integration](/content/integrations/pagerduty).
+
+## List Incidents
+
+Lists incidents in your PagerDuty account, with optional filtering by status, urgency, or date range.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Statuses | Comma-separated list of statuses to filter by. Accepted values: `triggered`, `acknowledged`, `resolved`. | string | Optional. |
+| Urgencies | Comma-separated list of urgencies to filter by. Accepted values: `high`, `low`. | string | Optional. |
+| Since | The start of the date range to filter incidents by. ISO 8601 format (e.g., `2026-01-01T00:00:00Z`). | string | Optional. |
+| Until | The end of the date range to filter incidents by. ISO 8601 format (e.g., `2026-12-31T23:59:59Z`). | string | Optional. |
+| Limit | The maximum number of incidents to return. Defaults to 25. | integer | Optional. |
+| Offset | The number of incidents to skip before returning results. Use for pagination. Defaults to 0. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `incidents`, a list of incident objects, and pagination fields: `limit`, `offset`, `total`, and `more`.
+
+Each incident object contains: `id`, `incident_number`, `title`, `status`, `urgency`, `created_at`, `updated_at`, `service`, `assignments`, `escalation_policy`, and other incident details.
+
+</TabItem>
+</Tabs>
+
+## Get Incident
+
+Retrieves details of a specific incident by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Incident ID | The ID of the incident to retrieve. To get it, run [List Incidents](/content/integrations/pagerduty-operations#list-incidents) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an `incident` object containing: `id`, `incident_number`, `title`, `description`, `status`, `urgency`, `created_at`, `updated_at`, `service`, `assignments`, `acknowledgements`, `escalation_policy`, `priority`, and other incident details.
+
+</TabItem>
+</Tabs>
+
+## Create Incident
+
+Creates a new incident on a PagerDuty service.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Title | A short description of the incident. | string | Required. |
+| Service ID | The ID of the service to create the incident on. To get it, run [List Services](/content/integrations/pagerduty-operations#list-services) and copy the `id` from the output. | string | Required. |
+| From Email | The email address of a valid PagerDuty user on behalf of whom the incident is created. Required by the PagerDuty API. | string | Required. |
+| Escalation Policy ID | The ID of the escalation policy to assign the incident to. If the service's default escalation policy targets a schedule with no on-call coverage, specify a policy that routes directly to a user. To get it, run [List Escalation Policies](/content/integrations/pagerduty-operations#list-escalation-policies) and copy the `id` from the output. | string | Optional. |
+| Urgency | The urgency of the incident. Accepted values: `high`, `low`. | string | Optional. |
+| Body | Additional details about the incident. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an `incident` object containing: `id`, `incident_number`, `title`, `status`, `urgency`, `created_at`, `service`, `assignments`, `escalation_policy`, and other incident details.
+
+</TabItem>
+</Tabs>
+
+## Update Incident
+
+Updates an existing incident's status, escalation policy, or priority.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Incident ID | The ID of the incident to update. To get it, run [List Incidents](/content/integrations/pagerduty-operations#list-incidents) and copy the `id` from the output. | string | Required. |
+| From Email | The email address of a valid PagerDuty user on behalf of whom the update is made. Required by the PagerDuty API. | string | Required. |
+| Status | The new status for the incident. Accepted values: `acknowledged`, `resolved`. | string | Optional. |
+| Escalation Policy ID | The ID of the escalation policy to reassign the incident to. To get it, run [List Escalation Policies](/content/integrations/pagerduty-operations#list-escalation-policies) and copy the `id` from the output. | string | Optional. |
+| Priority ID | The ID of the priority to assign to the incident. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an `incident` object with the updated fields.
+
+</TabItem>
+</Tabs>
+
+## Acknowledge Incident
+
+Acknowledges an open incident.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Incident ID | The ID of the incident to acknowledge. To get it, run [List Incidents](/content/integrations/pagerduty-operations#list-incidents) and copy the `id` from the output. | string | Required. |
+| From Email | The email address of a valid PagerDuty user on behalf of whom the acknowledgement is made. Required by the PagerDuty API. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an `incident` object with `status` set to `acknowledged`.
+
+</TabItem>
+</Tabs>
+
+## Resolve Incident
+
+Resolves an incident.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Incident ID | The ID of the incident to resolve. To get it, run [List Incidents](/content/integrations/pagerduty-operations#list-incidents) and copy the `id` from the output. | string | Required. |
+| From Email | The email address of a valid PagerDuty user on behalf of whom the incident is resolved. Required by the PagerDuty API. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an `incident` object with `status` set to `resolved`.
+
+</TabItem>
+</Tabs>
+
+## List Incident Notes
+
+Lists all notes on a specific incident.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Incident ID | The ID of the incident whose notes to list. To get it, run [List Incidents](/content/integrations/pagerduty-operations#list-incidents) and copy the `id` from the output. | string | Required. |
+| Limit | The maximum number of notes to return. Defaults to 25. | integer | Optional. |
+| Offset | The number of notes to skip before returning results. Use for pagination. Defaults to 0. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `notes`, a list of note objects, and pagination fields: `limit`, `offset`, `total`, and `more`.
+
+Each note object contains: `id`, `content`, `created_at`, `user`, and `channel`.
+
+</TabItem>
+</Tabs>
+
+## Create Incident Note
+
+Adds a note to an incident.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Incident ID | The ID of the incident to add a note to. To get it, run [List Incidents](/content/integrations/pagerduty-operations#list-incidents) and copy the `id` from the output. | string | Required. |
+| From Email | The email address of a valid PagerDuty user on behalf of whom the note is created. Required by the PagerDuty API. | string | Required. |
+| Content | The text content of the note. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a `note` object containing: `id`, `content`, `created_at`, `user`, and `channel`.
+
+</TabItem>
+</Tabs>
+
+## List Services
+
+Lists all services in your PagerDuty account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Limit | The maximum number of services to return. Defaults to 25. | integer | Optional. |
+| Offset | The number of services to skip before returning results. Use for pagination. Defaults to 0. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `services`, a list of service objects, and pagination fields: `limit`, `offset`, `total`, and `more`.
+
+Each service object contains: `id`, `name`, `description`, `status`, `created_at`, `updated_at`, `escalation_policy`, `teams`, and other service configuration details.
+
+</TabItem>
+</Tabs>
+
+## Get Service
+
+Retrieves details of a specific service by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Service ID | The ID of the service to retrieve. To get it, run [List Services](/content/integrations/pagerduty-operations#list-services) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a `service` object containing: `id`, `name`, `description`, `status`, `created_at`, `updated_at`, `escalation_policy`, `teams`, `integrations`, `incident_urgency_rule`, `support_hours`, and other service configuration details.
+
+</TabItem>
+</Tabs>
+
+## List Escalation Policies
+
+Lists all escalation policies in your PagerDuty account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Limit | The maximum number of escalation policies to return. Defaults to 25. | integer | Optional. |
+| Offset | The number of escalation policies to skip before returning results. Use for pagination. Defaults to 0. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `escalation_policies`, a list of escalation policy objects, and pagination fields: `limit`, `offset`, `total`, and `more`.
+
+Each escalation policy object contains: `id`, `name`, `description`, `num_loops`, `escalation_rules`, `services`, and `teams`.
+
+</TabItem>
+</Tabs>
+
+## Get Escalation Policy
+
+Retrieves details of a specific escalation policy by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Escalation Policy ID | The ID of the escalation policy to retrieve. To get it, run [List Escalation Policies](/content/integrations/pagerduty-operations#list-escalation-policies) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an `escalation_policy` object containing: `id`, `name`, `description`, `num_loops`, `escalation_rules` (each with `escalation_delay_in_minutes` and `targets`), `services`, and `teams`.
+
+</TabItem>
+</Tabs>
+
+## List Users
+
+Lists all users in your PagerDuty account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | A search query to filter users by name or email. | string | Optional. |
+| Limit | The maximum number of users to return. Defaults to 25. | integer | Optional. |
+| Offset | The number of users to skip before returning results. Use for pagination. Defaults to 0. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `users`, a list of user objects, and pagination fields: `limit`, `offset`, `total`, and `more`.
+
+Each user object contains: `id`, `name`, `email`, `role`, `time_zone`, `job_title`, `teams`, and other profile details.
+
+</TabItem>
+</Tabs>
+
+## Get User
+
+Retrieves details of a specific user by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| User ID | The ID of the user to retrieve. To get it, run [List Users](/content/integrations/pagerduty-operations#list-users) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a `user` object containing: `id`, `name`, `email`, `role`, `time_zone`, `color`, `avatar_url`, `job_title`, `contact_methods`, `notification_rules`, and `teams`.
+
+</TabItem>
+</Tabs>
+
+## List OnCalls
+
+Lists who is currently on-call, with optional filtering by escalation policy, schedule, or user.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Escalation Policy IDs | Comma-separated list of escalation policy IDs to filter on-call entries by. To get them, run [List Escalation Policies](/content/integrations/pagerduty-operations#list-escalation-policies) and copy the `id` values from the output. | string | Optional. |
+| Schedule IDs | Comma-separated list of schedule IDs to filter on-call entries by. To get them, run [List Schedules](/content/integrations/pagerduty-operations#list-schedules) and copy the `id` values from the output. | string | Optional. |
+| User IDs | Comma-separated list of user IDs to filter on-call entries by. To get them, run [List Users](/content/integrations/pagerduty-operations#list-users) and copy the `id` values from the output. | string | Optional. |
+| Limit | The maximum number of on-call entries to return. Defaults to 25. | integer | Optional. |
+| Offset | The number of entries to skip before returning results. Use for pagination. Defaults to 0. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `oncalls`, a list of on-call objects, and pagination fields: `limit`, `offset`, `total`, and `more`.
+
+Each on-call object contains: `user`, `schedule`, `escalation_policy`, `escalation_level`, `start`, and `end`.
+
+</TabItem>
+</Tabs>
+
+## List Schedules
+
+Lists all on-call schedules in your PagerDuty account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | A search query to filter schedules by name. | string | Optional. |
+| Limit | The maximum number of schedules to return. Defaults to 25. | integer | Optional. |
+| Offset | The number of schedules to skip before returning results. Use for pagination. Defaults to 0. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `schedules`, a list of schedule objects, and pagination fields: `limit`, `offset`, `total`, and `more`.
+
+Each schedule object contains: `id`, `name`, `description`, `time_zone`, `users`, `escalation_policies`, and `teams`.
+
+</TabItem>
+</Tabs>
+
+## Get Schedule
+
+Retrieves details of a specific on-call schedule by ID, including rendered on-call entries for a time window.
+
+:::note
+This operation supports only classic (v2) PagerDuty schedules. Shift-based schedules created from the current PagerDuty UI are not supported and will return an error.
+:::
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Schedule ID | The ID of the schedule to retrieve. To get it, run [List Schedules](/content/integrations/pagerduty-operations#list-schedules) and copy the `id` from the output. | string | Required. |
+| Since | The start of the time window for rendering on-call entries. ISO 8601 format. | string | Optional. |
+| Until | The end of the time window for rendering on-call entries. ISO 8601 format. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a `schedule` object containing: `id`, `name`, `description`, `time_zone`, `schedule_layers`, `users`, `escalation_policies`, `final_schedule`, `overrides_subschedule`, `rendered_schedule_entries`, `rendered_coverage_percentage`, and `teams`.
+
+</TabItem>
+</Tabs>
+
+## List Log Entries
+
+Lists log entries for incidents in your PagerDuty account, with optional filtering by time range, incident, service, or team.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Since | The start of the date range to filter log entries by. ISO 8601 format. | string | Optional. |
+| Until | The end of the date range to filter log entries by. ISO 8601 format. | string | Optional. |
+| Time Zone | The time zone to use for the response. For example, `America/New_York`. | string | Optional. |
+| Incident ID | The ID of the incident to filter log entries by. To get it, run [List Incidents](/content/integrations/pagerduty-operations#list-incidents) and copy the `id` from the output. | string | Optional. |
+| Service ID | The ID of the service to filter log entries by. To get it, run [List Services](/content/integrations/pagerduty-operations#list-services) and copy the `id` from the output. | string | Optional. |
+| Team ID | The ID of the team to filter log entries by. | string | Optional. |
+| Is Overview | When set to `true`, returns only a subset of log entry types. | boolean | Optional. |
+| Include | Comma-separated list of additional data to include in the response. Accepted values: `incidents`, `services`, `channels`, `teams`. | string | Optional. |
+| Limit | The maximum number of log entries to return. Defaults to 25. | integer | Optional. |
+| Offset | The number of log entries to skip before returning results. Use for pagination. Defaults to 0. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `log_entries`, a list of log entry objects, and pagination fields: `limit`, `offset`, `total`, and `more`.
+
+Each log entry object contains: `id`, `type`, `summary`, `created_at`, `agent`, `user`, `channel`, `incident`, `service`, `teams`, `contexts`, `event_details`, and `assignees`.
+
+</TabItem>
+</Tabs>
+
+## Get Log Entry
+
+Retrieves details of a specific log entry by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Log Entry ID | The ID of the log entry to retrieve. To get it, run [List Log Entries](/content/integrations/pagerduty-operations#list-log-entries) and copy the `id` from the output. | string | Required. |
+| Time Zone | The time zone to use for the response. For example, `America/New_York`. | string | Optional. |
+| Include | Comma-separated list of additional data to include in the response. Accepted values: `incidents`, `services`, `channels`, `teams`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a `log_entry` object containing: `id`, `type`, `summary`, `created_at`, `agent`, `user`, `channel`, `incident`, `service`, `teams`, `contexts`, `event_details`, and `assignees`.
+
+</TabItem>
+</Tabs>

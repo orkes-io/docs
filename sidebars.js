@@ -1505,6 +1505,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Incident Management',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Incident Management',
+                                slug: '/category/integrations/incident-management',
+                                description: 'Learn how to connect incident management platforms to create and manage incidents from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'PagerDuty',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/incident-management/pagerduty' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/incident-management/pagerduty-operations',
+                                            label: 'PagerDuty Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Payment',
                             link: {
                                 type: 'generated-index',
