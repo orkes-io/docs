@@ -1,0 +1,319 @@
+---
+slug: "/integrations/airtable-operations"
+description: "Look up the input and output parameters for each operation available in the Airtable integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Airtable Operations Reference
+
+Orkes Conductor integrates with Airtable to let you read, create, update, and delete records and look up base and table details directly from your workflows. Once you configure the Airtable integration, you can use the following operations to work with your Airtable bases without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Airtable integration](/content/integrations/airtable).
+
+## List Bases
+
+Lists the bases the token can access.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `bases`, a list of base objects, and `offset`. Each base object contains: `id`, `name`, and `permissionLevel`.
+
+</TabItem>
+</Tabs>
+
+## Get Base Schema
+
+Retrieves the tables of a base, including their fields and views.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `tables`, a list of table objects. Each table object contains:
+
+- `id`, `name`, and `primaryFieldId`.
+- `fields`, a list of field objects, each with `id`, `name`, `type`, and `options`.
+- `views`, a list of view objects, each with `id`, `name`, and `type`.
+
+</TabItem>
+</Tabs>
+
+## Get Table Info
+
+Retrieves the details of a table by its ID or name.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Identifier | The ID or name of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `table`, an object containing:
+
+- `id`, `name`, and `primaryFieldId`.
+- `fields`, a list of field objects, each with `id`, `name`, `type`, and `options`.
+- `views`, a list of view objects, each with `id`, `name`, and `type`.
+
+Also returns `error`.
+
+</TabItem>
+</Tabs>
+
+## List Records
+
+Lists records from a table, with optional filtering by formula or view.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| Max Records | The maximum number of records to return. | integer | Optional. |
+| Filter By Formula | An Airtable formula that records must match to be returned. For example, `{Status}="Done"`. | string | Optional. |
+| View | The name of the view to use. | string | Optional. |
+| Fields | Comma-separated list of the fields to return. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `records`, a list of record objects, and `offset`. Each record object contains: `id`, `createdTime`, and `fields`, an object of the record's field values keyed by field name.
+
+</TabItem>
+</Tabs>
+
+## List Records Sorted
+
+Lists records from a table, sorted by a field.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| Sort Field | The name of the field to sort by, for example `Feature`. To get the field names, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` of a field from the output. | string | Required. |
+| Sort Direction | The direction to sort in. Accepted values: `asc`, `desc`. | string | Optional. |
+| Max Records | The maximum number of records to return. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `records`, a list of record objects, and `offset`. Each record object contains: `id`, `createdTime`, and `fields`, an object of the record's field values keyed by field name.
+
+</TabItem>
+</Tabs>
+
+## List Records By View
+
+Lists records from a table using a specific view.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| View Name | The name of the view. To get it, run [Get Table Info](/content/integrations/airtable-operations#get-table-info) and copy the `name` of a view from the `views` list in the output. | string | Required. |
+| Max Records | The maximum number of records to return. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `records`, a list of record objects, and `offset`. Each record object contains: `id`, `createdTime`, and `fields`, an object of the record's field values keyed by field name.
+
+</TabItem>
+</Tabs>
+
+## Search Records
+
+Searches a table for records that match a filter formula.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| Filter By Formula | An Airtable formula that records must match to be returned. For example, `AND({Name}="John", {Age}>25)`. | string | Required. |
+| Max Records | The maximum number of records to return. | integer | Optional. |
+| Sort | The field and direction to sort by. For example, `[{"field":"Name","direction":"asc"}]`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `records`, a list of record objects, and `offset`. Each record object contains: `id`, `createdTime`, and `fields`, an object of the record's field values keyed by field name.
+
+</TabItem>
+</Tabs>
+
+## Get Record
+
+Retrieves a specific record.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| Record ID | The ID of the record. To get it, run [List Records](/content/integrations/airtable-operations#list-records) and copy the `id` of the record from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the record, containing: `id`, `createdTime`, and `fields`, an object of the record's field values keyed by field name.
+
+</TabItem>
+</Tabs>
+
+## Create Record
+
+Creates a record in a table.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| Fields | The field values of the record, as a JSON object. For example, `{"Name": "John", "Email": "john@example.com"}`. | object | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the record, containing: `id`, `createdTime`, and `fields`, an object of the record's field values keyed by field name.
+
+</TabItem>
+</Tabs>
+
+## Create Records
+
+Creates multiple records in a table.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| Records | A list of record objects to create, each with a `fields` property. | array | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `records`, a list of the created record objects. Each record object contains: `id`, `createdTime`, and `fields`, an object of the record's field values keyed by field name.
+
+</TabItem>
+</Tabs>
+
+## Update Record
+
+Updates the fields of a record.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| Record ID | The ID of the record. To get it, run [List Records](/content/integrations/airtable-operations#list-records) and copy the `id` of the record from the output. | string | Required. |
+| Fields | The fields to update, as a JSON object. | object | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the record, containing: `id`, `createdTime`, and `fields`, an object of the record's field values keyed by field name.
+
+</TabItem>
+</Tabs>
+
+## Update Records
+
+Updates the fields of multiple records.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| Records | A list of record objects to update, each with an `id` and a `fields` property. To get the record IDs, run [List Records](/content/integrations/airtable-operations#list-records) and copy the `id` of each record from the output. | array | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `records`, a list of the updated record objects. Each record object contains: `id`, `createdTime`, and `fields`, an object of the record's field values keyed by field name.
+
+</TabItem>
+</Tabs>
+
+## Delete Record
+
+Deletes a record.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| Record ID | The ID of the record. To get it, run [List Records](/content/integrations/airtable-operations#list-records) and copy the `id` of the record from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, the ID of the record, and `deleted`, set to `true`.
+
+</TabItem>
+</Tabs>
+
+## Delete Records
+
+Deletes multiple records.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Base ID | The ID of the Airtable base. To get it, run [List Bases](/content/integrations/airtable-operations#list-bases) and copy the `id` of the base from the output. | string | Required. |
+| Table Name | The name or ID of the table. To get it, run [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) and copy the `name` or `id` of a table from the `tables` list in the output. | string | Required. |
+| Record IDs | A list of the IDs of the records to delete. To get them, run [List Records](/content/integrations/airtable-operations#list-records) and copy the `id` of each record from the output. | array | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `records`, a list of objects, each containing `id` and `deleted`, set to `true`.
+
+</TabItem>
+</Tabs>

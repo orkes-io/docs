@@ -1,0 +1,103 @@
+---
+slug: "/integrations/airtable"
+description: "Learn how to integrate Airtable with Orkes Conductor to read, create, update, and delete records and look up base and table details directly from your workflows."
+---
+
+# Airtable Integration with Orkes Conductor
+
+:::info Available since
+v5.7.0 and later
+:::
+
+Integrating Airtable with Orkes Conductor lets you build workflows that read, create, update, and delete records in your Airtable bases, and look up base and table details directly from your automation.
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Airtable.
+2. Configure a new Airtable integration in Orkes Conductor.
+3. Use the Airtable integration in workflows.
+
+## Step 1: Get the Airtable service account token
+
+To integrate Airtable with Orkes Conductor, you need a token from an Airtable service account. Service accounts are available on Airtable Enterprise Scale plans.
+
+**To get the service account token:**
+
+1. Log in to Airtable as an Enterprise Scale admin and open the **Admin Panel**.
+2. Go to **Users** and select the **Service accounts** tab.
+3. Select **Create service account**, and enter a name and an email address.
+4. Select the name of the service account, then select **Personal access tokens**.
+5. Select **Create personal access token** and enter a name for it.
+6. Add the following scopes:
+    - `data.records:read`
+    - `data.records:write`
+    - `schema.bases:read`
+7. Give the token access to the bases you want to use with Conductor.
+8. Create the token and copy it. This token is shown only once.
+
+:::note
+Use a token created on a service account, not one created by an individual user. Tokens created by individual users are not supported. Rotate the token before any expiry set by your Airtable policy.
+:::
+
+## Step 2: Add an integration for Airtable
+
+After obtaining the service account token, add an Airtable integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Database</strong> section, choose <strong>Airtable</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Service Account Token | Your Airtable service account token, obtained in [Step 1](/content/integrations/airtable#step-1-get-the-airtable-service-account-token). | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Airtable integration in workflows
+
+Once the integration is ready, it can be used directly within workflows.
+
+**To use the Airtable integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Airtable</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/airtable#step-2-add-an-integration-for-airtable">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [List Bases](/content/integrations/airtable-operations#list-bases) | Lists the bases the token can access. |
+| [Get Base Schema](/content/integrations/airtable-operations#get-base-schema) | Retrieves the tables, fields, and views of a base. |
+| [Get Table Info](/content/integrations/airtable-operations#get-table-info) | Retrieves the details of a table by its ID or name. |
+| [List Records](/content/integrations/airtable-operations#list-records) | Lists records from a table, with optional filtering by formula or view. |
+| [List Records Sorted](/content/integrations/airtable-operations#list-records-sorted) | Lists records from a table, sorted by a field. |
+| [List Records By View](/content/integrations/airtable-operations#list-records-by-view) | Lists records from a table using a specific view. |
+| [Search Records](/content/integrations/airtable-operations#search-records) | Searches a table for records that match a filter formula. |
+| [Get Record](/content/integrations/airtable-operations#get-record) | Retrieves a specific record. |
+| [Create Record](/content/integrations/airtable-operations#create-record) | Creates a record in a table. |
+| [Create Records](/content/integrations/airtable-operations#create-records) | Creates multiple records in a table. |
+| [Update Record](/content/integrations/airtable-operations#update-record) | Updates the fields of a record. |
+| [Update Records](/content/integrations/airtable-operations#update-records) | Updates the fields of multiple records. |
+| [Delete Record](/content/integrations/airtable-operations#delete-record) | Deletes a record. |
+| [Delete Records](/content/integrations/airtable-operations#delete-records) | Deletes multiple records. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Airtable Operations Reference](/content/integrations/airtable-operations).

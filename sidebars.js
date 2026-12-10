@@ -1491,6 +1491,18 @@ const sidebars = {
                             items: [
                                 {
                                     type: 'category',
+                                    label: 'Airtable',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/database/airtable' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/database/airtable-operations',
+                                            label: 'Airtable Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Redis',
                                     link: { type: 'doc', id: 'integrations/connected-apps/database/redis' },
                                     items: [
