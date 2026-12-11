@@ -1599,6 +1599,18 @@ const sidebars = {
                             items: [
                                 {
                                     type: 'category',
+                                    label: 'Grafana',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/monitoring/grafana' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/monitoring/grafana-operations',
+                                            label: 'Grafana Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Sentry',
                                     link: { type: 'doc', id: 'integrations/connected-apps/monitoring/sentry' },
                                     items: [

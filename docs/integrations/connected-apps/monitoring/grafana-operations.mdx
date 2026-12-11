@@ -1,0 +1,382 @@
+---
+slug: "/integrations/grafana-operations"
+description: "Look up the input and output parameters for each operation available in the Grafana integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Grafana Operations Reference
+
+Orkes Conductor integrates with Grafana to let you manage dashboards, teams, team members, users, and alert contact points directly from your workflows. Once you configure the Grafana integration, you can use the following operations to interact with Grafana without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Grafana integration](/content/integrations/grafana).
+
+## Get Many Dashboards
+
+Lists the dashboards and folders in Grafana.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | Text to search dashboard titles for. | string | Optional. |
+| Type | Filters by type. Valid values are `dash-db` and `dash-folder`. Defaults to `dash-db`. | string | Optional. |
+| Tags | Tags to filter by, comma-separated. | string | Optional. |
+| Limit | The maximum number of results to return. Defaults to 1000. | integer | Optional. |
+| Page | The page number. Defaults to 1. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `dashboards`, a list of dashboard objects, and `totalCount`. Each dashboard object contains `id`, `uid`, `title`, `type`, `tags`, `url`, and other dashboard details.
+
+</TabItem>
+</Tabs>
+
+## Get Dashboard
+
+Retrieves a dashboard by UID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| UID | The UID of the dashboard. To get it, run [Get Many Dashboards](/content/integrations/grafana-operations#get-many-dashboards) and copy the `uid` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `dashboard`, an object containing the dashboard definition such as `uid`, `title`, `panels`, and `tags`, and `meta`, an object containing the dashboard metadata.
+
+</TabItem>
+</Tabs>
+
+## Create Dashboard
+
+Creates a dashboard.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Dashboard | The dashboard definition as a JSON object. | object | Required. |
+| Folder UID | The UID of the folder to create the dashboard in. To get it, run [Get Many Dashboards](/content/integrations/grafana-operations#get-many-dashboards) with **Type** set to `dash-folder` and copy the `uid` from the output. | string | Optional. |
+| Message | A message describing the change. | string | Optional. |
+| Overwrite | Whether to overwrite an existing dashboard with the same UID. Defaults to `false`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `uid`, `id`, `url`, `version`, and other dashboard details.
+
+</TabItem>
+</Tabs>
+
+## Update Dashboard
+
+Updates a dashboard.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Dashboard | The dashboard definition as a JSON object, including the `uid` of the dashboard and the updated fields. | object | Required. |
+| Folder UID | The UID of the folder to move the dashboard to. To get it, run [Get Many Dashboards](/content/integrations/grafana-operations#get-many-dashboards) with **Type** set to `dash-folder` and copy the `uid` from the output. | string | Optional. |
+| Message | A message describing the change. | string | Optional. |
+| Overwrite | Whether to overwrite the existing dashboard. Defaults to `false`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `uid`, `id`, `url`, `version`, and other dashboard details.
+
+</TabItem>
+</Tabs>
+
+## Delete Dashboard
+
+Deletes a dashboard by UID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| UID | The UID of the dashboard. To get it, run [Get Many Dashboards](/content/integrations/grafana-operations#get-many-dashboards) and copy the `uid` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `title`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Query
+
+Renders a dashboard panel for a time range.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Dashboard UID | The UID of the dashboard. To get it, run [Get Many Dashboards](/content/integrations/grafana-operations#get-many-dashboards) and copy the `uid` from the output. | string | Required. |
+| Panel ID | The ID of the panel. To get it, run [Get Dashboard](/content/integrations/grafana-operations#get-dashboard) and copy the `id` of the panel from the `panels` list in the output. | integer | Required. |
+| From | The start of the time range. Accepts a Unix timestamp in milliseconds, or a relative time such as `now-1h`. | string | Required. |
+| To | The end of the time range. Accepts a Unix timestamp in milliseconds, or a relative time such as `now`. | string | Required. |
+| Vars | Dashboard variables as key-value pairs. | object | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `image`, a base64-encoded image of the panel, and `format`, which is `base64`. Returns `data`, an object, when the panel is returned as data instead of an image.
+
+</TabItem>
+</Tabs>
+
+## Create Alert Contact Point
+
+Creates an alert contact point.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the contact point. | string | Required. |
+| Type | The type of the contact point, for example `email`, `slack`, `webhook`, or `pagerduty`. | string | Required. |
+| Settings | The contact point settings as key-value pairs. | object | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `id`, `uid`, `name`, and `type`.
+
+</TabItem>
+</Tabs>
+
+## Create Team
+
+Creates a team.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the team. | string | Required. |
+| Email | The email of the team. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, `teamId`, `name`, and `email`.
+
+</TabItem>
+</Tabs>
+
+## Get Team
+
+Retrieves a team by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team ID | The ID of the team. To get it, run [Get Many Teams](/content/integrations/grafana-operations#get-many-teams) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `orgId`, `name`, `email`, `memberCount`, and `permission`.
+
+</TabItem>
+</Tabs>
+
+## Get Many Teams
+
+Lists the teams in Grafana.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | Text to search team names for. | string | Optional. |
+| Per Page | The number of results per page. Defaults to 50. | integer | Optional. |
+| Page | The page number. Defaults to 1. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `teams`, a list of team objects, plus `totalCount`, `page`, and `perPage`. Each team object contains `id`, `name`, `email`, `memberCount`, and other team details.
+
+</TabItem>
+</Tabs>
+
+## Update Team
+
+Updates a team.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team ID | The ID of the team. To get it, run [Get Many Teams](/content/integrations/grafana-operations#get-many-teams) and copy the `id` from the output. | integer | Required. |
+| Name | The name of the team. | string | Required. |
+| Email | The email of the team. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, `teamId`, `name`, and `email`.
+
+</TabItem>
+</Tabs>
+
+## Delete Team
+
+Deletes a team by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team ID | The ID of the team. To get it, run [Get Many Teams](/content/integrations/grafana-operations#get-many-teams) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` and `message`.
+
+</TabItem>
+</Tabs>
+
+## Add Team Member
+
+Adds a user to a team.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team ID | The ID of the team. To get it, run [Get Many Teams](/content/integrations/grafana-operations#get-many-teams) and copy the `id` from the output. | integer | Required. |
+| User ID | The ID of the user to add. To get it, open `<your-grafana-url>/api/org/users` in your browser while signed in to Grafana and copy the `userId` of the user. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, `teamId`, and `userId`.
+
+</TabItem>
+</Tabs>
+
+## Get Many Team Members
+
+Lists the members of a team.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team ID | The ID of the team. To get it, run [Get Many Teams](/content/integrations/grafana-operations#get-many-teams) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `members`, a list of member objects. Each member object contains `userId`, `login`, `name`, `email`, and other member details.
+
+</TabItem>
+</Tabs>
+
+## Remove Team Member
+
+Removes a user from a team.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Team ID | The ID of the team. To get it, run [Get Many Teams](/content/integrations/grafana-operations#get-many-teams) and copy the `id` from the output. | integer | Required. |
+| User ID | The ID of the user to remove. To get it, run [Get Many Team Members](/content/integrations/grafana-operations#get-many-team-members) and copy the `userId` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` and `message`.
+
+</TabItem>
+</Tabs>
+
+## Get Many Users
+
+Searches the global Grafana users. This operation is available only with the **Admin Username and Password** authentication.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Per Page | The number of results per page. Defaults to 50. | integer | Optional. |
+| Page | The page number. Defaults to 1. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `users`, a list of user objects, plus `totalCount`, `page`, and `perPage`. Each user object contains `id`, `login`, `name`, `email`, `isAdmin`, and other user details.
+
+</TabItem>
+</Tabs>
+
+## Update User
+
+Updates the login, name, or email of a global user. This operation is available only with the **Admin Username and Password** authentication.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| User ID | The ID of the user. To get it, run [Get Many Users](/content/integrations/grafana-operations#get-many-users) and copy the `id` from the output. | integer | Required. |
+| Email | The new email of the user. | string | Optional. |
+| Name | The new name of the user. | string | Optional. |
+| Login | The new login of the user. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `message`.
+
+</TabItem>
+</Tabs>
+
+## Delete User
+
+Deletes a global user by ID. This operation is available only with the **Admin Username and Password** authentication.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| User ID | The ID of the user. To get it, run [Get Many Users](/content/integrations/grafana-operations#get-many-users) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `message`.
+
+</TabItem>
+</Tabs>

@@ -1,0 +1,117 @@
+---
+slug: "/integrations/grafana"
+description: "Learn how to integrate Grafana with Orkes Conductor to manage dashboards, teams, users, and alert contact points directly from your workflows."
+---
+
+# Grafana Integration with Orkes Conductor
+
+:::info Available since
+v5.7.0 and later
+:::
+
+Integrating Grafana with Orkes Conductor lets you build workflows that create, read, update, and delete dashboards, manage teams and team members, query dashboard panels, create alert contact points, and manage users directly from your workflows.
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Grafana.
+2. Configure a new Grafana integration in Orkes Conductor.
+3. Use the Grafana integration in workflows.
+
+## Step 1: Get the Grafana credentials
+
+To integrate Grafana with Orkes Conductor, you need credentials from your Grafana instance. The credentials depend on the authentication method you choose:
+
+- **Service Account:** A service-account token. This is the default. It gives access to the dashboard, team, team member, query, and alert contact point operations.
+- **Admin Username and Password:** The username and password of a Grafana admin. It gives access to all operations, including Get Many Users, Update User, and Delete User, which manage global users.
+
+### Option 1: Service Account
+
+**To get the service-account token:**
+
+1. Log in to your Grafana instance.
+2. Go to **Administration** > **Users and access** > **Service accounts**.
+3. Select **Add service account**.
+4. Enter a name and select a role for the service account. Select **Admin** to run all operations. A **Viewer** can run only Get Many Dashboards, Get Dashboard, and Query.
+5. Select **Create**.
+6. On the service account page, select **Add service account token**.
+7. Select an expiration date and select **Generate token**.
+8. Copy the token displayed.
+
+:::note
+The role you select determines which operations the token can run.
+:::
+
+### Option 2: Admin Username and Password
+
+Use the username and password of a Grafana admin account on your Grafana instance. The Base URL must use HTTPS.
+
+## Step 2: Add an integration for Grafana
+
+After obtaining the credentials, add a Grafana integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Monitoring</strong> section, choose <strong>Grafana</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Authentication | The authentication method. Select **Service Account** or **Admin Username and Password**. Defaults to **Service Account**. | Required. |
+| Base URL | The base URL of your Grafana instance, for example `https://grafana.example.com`. | Required. |
+| Service-account Token | The service-account token obtained in [Option 1 in Step 1](/content/integrations/grafana#option-1-service-account). Replace the token before its expiration date, as it does not refresh automatically. | Required when *Authentication* is *Service Account*. |
+| Username | The Grafana admin username. | Required when *Authentication* is *Admin Username and Password*. |
+| Password | The Grafana admin password. This authentication requires an HTTPS Base URL. | Required when *Authentication* is *Admin Username and Password*. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Grafana integration in workflows
+
+Once the integration is ready, it can be used directly within workflows.
+
+**To use the Grafana integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Grafana</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/grafana#step-2-add-an-integration-for-grafana">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Get Many Dashboards](/content/integrations/grafana-operations#get-many-dashboards) | Lists the dashboards and folders in Grafana. |
+| [Get Dashboard](/content/integrations/grafana-operations#get-dashboard) | Retrieves a dashboard by UID. |
+| [Create Dashboard](/content/integrations/grafana-operations#create-dashboard) | Creates a dashboard. |
+| [Update Dashboard](/content/integrations/grafana-operations#update-dashboard) | Updates a dashboard. |
+| [Delete Dashboard](/content/integrations/grafana-operations#delete-dashboard) | Deletes a dashboard by UID. |
+| [Query](/content/integrations/grafana-operations#query) | Renders a dashboard panel for a time range. |
+| [Create Alert Contact Point](/content/integrations/grafana-operations#create-alert-contact-point) | Creates an alert contact point. |
+| [Create Team](/content/integrations/grafana-operations#create-team) | Creates a team. |
+| [Get Team](/content/integrations/grafana-operations#get-team) | Retrieves a team by ID. |
+| [Get Many Teams](/content/integrations/grafana-operations#get-many-teams) | Lists the teams in Grafana. |
+| [Update Team](/content/integrations/grafana-operations#update-team) | Updates a team. |
+| [Delete Team](/content/integrations/grafana-operations#delete-team) | Deletes a team by ID. |
+| [Add Team Member](/content/integrations/grafana-operations#add-team-member) | Adds a user to a team. |
+| [Get Many Team Members](/content/integrations/grafana-operations#get-many-team-members) | Lists the members of a team. |
+| [Remove Team Member](/content/integrations/grafana-operations#remove-team-member) | Removes a user from a team. |
+| [Get Many Users](/content/integrations/grafana-operations#get-many-users) | Searches the global Grafana users. This operation is available only with the **Admin Username and Password** authentication. |
+| [Update User](/content/integrations/grafana-operations#update-user) | Updates the login, name, or email of a global user. This operation is available only with the **Admin Username and Password** authentication. |
+| [Delete User](/content/integrations/grafana-operations#delete-user) | Deletes a global user by ID. This operation is available only with the **Admin Username and Password** authentication. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Grafana Operations Reference](/content/integrations/grafana-operations).
