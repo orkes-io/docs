@@ -1589,6 +1589,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Monitoring',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Monitoring',
+                                slug: '/category/integrations/monitoring',
+                                description: 'Learn how to connect monitoring platforms to manage errors, issues, and releases from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'Sentry',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/monitoring/sentry' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/monitoring/sentry-operations',
+                                            label: 'Sentry Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Payment',
                             link: {
                                 type: 'generated-index',

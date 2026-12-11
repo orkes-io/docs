@@ -1,0 +1,104 @@
+---
+slug: "/integrations/sentry"
+description: "Learn how to integrate Sentry with Orkes Conductor to manage organizations, projects, issues, events, releases, and teams directly from your workflows."
+---
+
+# Sentry Integration with Orkes Conductor
+
+:::info Available since
+v5.7.0 and later
+:::
+
+Integrating Sentry with Orkes Conductor lets you build workflows that list and create projects, read and update issues, retrieve events, create releases, and look up organizations and teams directly from your workflows.
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Sentry.
+2. Configure a new Sentry integration in Orkes Conductor.
+3. Use the Sentry integration in workflows.
+
+## Step 1: Get the Sentry auth token
+
+To integrate Sentry with Orkes Conductor, you need an auth token from an internal integration in your Sentry organization.
+
+**To get the auth token:**
+
+1. Log in to your Sentry account.
+2. Select **Org** from the left navigation menu.
+3. Go to **Integrations** > **Custom Integrations**.
+4. Select **Create New Integration**, then select **Internal Integration**.
+5. Enter a name for the integration.
+6. In the **Permissions** section, set **Project**, **Team**, **Issue & Event**, and **Organization** to **Read & Write**, and set **Release** to **Admin**.
+7. Select **Save Changes**.
+8. In the **Tokens** section, select **New Token**.
+9. Copy the token displayed.
+
+:::note
+Use the token from the **Tokens** section. The **Client Secret** shown on the same page is not the auth token.
+:::
+
+## Step 2: Add an integration for Sentry
+
+After obtaining the auth token, add a Sentry integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Monitoring</strong> section, choose <strong>Sentry</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Base URL | The Sentry API base URL. Defaults to `https://sentry.io`. For a self-hosted Sentry, enter your self-hosted URL. | Required. |
+| Sentry auth token | The auth token obtained in [Step 1](/content/integrations/sentry#step-1-get-the-sentry-auth-token). | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Sentry integration in workflows
+
+Once the integration is ready, it can be used directly within workflows.
+
+**To use the Sentry integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Sentry</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/sentry#step-2-add-an-integration-for-sentry">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [List Organizations](/content/integrations/sentry-operations#list-organizations) | Lists the organizations visible to the saved Sentry token. |
+| [Get Organization](/content/integrations/sentry-operations#get-organization) | Retrieves details of an organization by ID or slug. Requires organization read access. |
+| [List Projects](/content/integrations/sentry-operations#list-projects) | Lists the projects in an organization that the token can access. |
+| [Get Project](/content/integrations/sentry-operations#get-project) | Retrieves details of a specific project. |
+| [Create Project](/content/integrations/sentry-operations#create-project) | Creates a new project under a team. |
+| [List Issues](/content/integrations/sentry-operations#list-issues) | Lists the issues of a project. |
+| [Get Issue](/content/integrations/sentry-operations#get-issue) | Retrieves details of a specific issue. |
+| [Update Issue](/content/integrations/sentry-operations#update-issue) | Updates the status of an issue. |
+| [Resolve Issue](/content/integrations/sentry-operations#resolve-issue) | Marks an issue as resolved. |
+| [List Issue Events](/content/integrations/sentry-operations#list-issue-events) | Lists the events of an issue. |
+| [Get Event](/content/integrations/sentry-operations#get-event) | Retrieves details of a specific event. |
+| [Create Release](/content/integrations/sentry-operations#create-release) | Creates a new release. |
+| [List Releases](/content/integrations/sentry-operations#list-releases) | Lists the releases of an organization. |
+| [Get Release](/content/integrations/sentry-operations#get-release) | Retrieves details of a specific release. |
+| [List Teams](/content/integrations/sentry-operations#list-teams) | Lists the teams of an organization. |
+| [Get Team](/content/integrations/sentry-operations#get-team) | Retrieves details of a specific team. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Sentry Operations Reference](/content/integrations/sentry-operations).

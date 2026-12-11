@@ -1,0 +1,333 @@
+---
+slug: "/integrations/sentry-operations"
+description: "Look up the input and output parameters for each operation available in the Sentry integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Sentry Operations Reference
+
+Orkes Conductor integrates with Sentry to let you manage organizations, projects, issues, events, releases, and teams directly from your workflows. Once you configure the Sentry integration, you can use the following operations to interact with Sentry without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Sentry integration](/content/integrations/sentry).
+
+## List Organizations
+
+Lists the organizations visible to the saved Sentry token.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, a list of organization objects. Each organization object contains `id`, `slug`, `name`, `teams`, and other organization details.
+
+</TabItem>
+</Tabs>
+
+## Get Organization
+
+Retrieves details of an organization by ID or slug. Requires organization read access.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an organization object containing `id`, `slug`, `name`, `teams`, and other organization details.
+
+</TabItem>
+</Tabs>
+
+## List Projects
+
+Lists the projects in an organization that the token can access.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, a list of project objects. Each project object contains `id`, `slug`, `name`, `platform`, `teams`, `organization`, and other project details.
+
+</TabItem>
+</Tabs>
+
+## Get Project
+
+Retrieves details of a specific project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Project Slug | The slug or ID of the project. To get it, run [List Projects](/content/integrations/sentry-operations#list-projects) and copy the `slug` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a project object containing `id`, `slug`, `name`, `platform`, `teams`, `organization`, and other project details.
+
+</TabItem>
+</Tabs>
+
+## Create Project
+
+Creates a new project under a team.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Team Slug | The slug of the team that will own the project. To get it, run [List Teams](/content/integrations/sentry-operations#list-teams) and copy the `slug` from the output. | string | Required. |
+| Name | The name of the project. | string | Required. |
+| Slug | The slug of the project. | string | Required. |
+| Platform | The platform identifier of the project (for example, `python`, `javascript`, or `java`). | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created project object containing `id`, `slug`, `name`, `platform`, `teams`, `organization`, and other project details.
+
+</TabItem>
+</Tabs>
+
+## List Issues
+
+Lists the issues of a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Project Slug | The slug or ID of the project. To get it, run [List Projects](/content/integrations/sentry-operations#list-projects) and copy the `slug` from the output. | string | Required. |
+| Query | The query filter to apply to the issues (for example, `is:unresolved`). | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, a list of issue objects. Each issue object contains `id`, `shortId`, `title`, `culprit`, `status`, `level`, `firstSeen`, `lastSeen`, `count`, `project`, `metadata`, and other issue details.
+
+</TabItem>
+</Tabs>
+
+## Get Issue
+
+Retrieves details of a specific issue.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Issue ID | The ID of the issue. To get it, run [List Issues](/content/integrations/sentry-operations#list-issues) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an issue object containing `id`, `shortId`, `title`, `culprit`, `status`, `level`, `firstSeen`, `lastSeen`, `count`, `project`, `metadata`, and other issue details.
+
+</TabItem>
+</Tabs>
+
+## Update Issue
+
+Updates the status of an issue.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Issue ID | The ID of the issue. To get it, run [List Issues](/content/integrations/sentry-operations#list-issues) and copy the `id` from the output. | string | Required. |
+| Status | The new status of the issue. Accepted values: `resolved`, `unresolved`, `ignored`, `resolvedInNextRelease`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated issue object containing `id`, `shortId`, `title`, `status`, and other issue details.
+
+</TabItem>
+</Tabs>
+
+## Resolve Issue
+
+Marks an issue as resolved.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Issue ID | The ID of the issue. To get it, run [List Issues](/content/integrations/sentry-operations#list-issues) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated issue object containing `id`, `shortId`, `title`, `status`, and other issue details.
+
+</TabItem>
+</Tabs>
+
+## List Issue Events
+
+Lists the events of an issue.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Issue ID | The ID of the issue. To get it, run [List Issues](/content/integrations/sentry-operations#list-issues) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, a list of event objects. Each event object contains `eventID`, `id`, `title`, `message`, `platform`, `dateCreated`, `entries`, `tags`, `contexts`, and other event details.
+
+</TabItem>
+</Tabs>
+
+## Get Event
+
+Retrieves details of a specific event.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Project Slug | The slug or ID of the project. To get it, run [List Projects](/content/integrations/sentry-operations#list-projects) and copy the `slug` from the output. | string | Required. |
+| Event ID | The ID of the event. To get it, run [List Issue Events](/content/integrations/sentry-operations#list-issue-events) and copy the `eventID` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an event object containing `eventID`, `id`, `title`, `message`, `platform`, `dateCreated`, `entries`, `tags`, `contexts`, and other event details.
+
+</TabItem>
+</Tabs>
+
+## Create Release
+
+Creates a new release.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Version | The version identifier of the release. | string | Required. |
+| Projects | The slugs of the projects associated with the release. Enter multiple slugs separated by commas. To get it, run [List Projects](/content/integrations/sentry-operations#list-projects) and copy the `slug` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created release object containing `version`, `shortVersion`, `dateCreated`, `projects`, `lastCommit`, and other release details.
+
+</TabItem>
+</Tabs>
+
+## List Releases
+
+Lists the releases of an organization.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, a list of release objects. Each release object contains `version`, `shortVersion`, `dateCreated`, `projects`, `lastCommit`, and other release details.
+
+</TabItem>
+</Tabs>
+
+## Get Release
+
+Retrieves details of a specific release.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Version | The version identifier of the release. To get it, run [List Releases](/content/integrations/sentry-operations#list-releases) and copy the `version` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a release object containing `version`, `shortVersion`, `dateCreated`, `projects`, `lastCommit`, and other release details.
+
+</TabItem>
+</Tabs>
+
+## List Teams
+
+Lists the teams of an organization.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, a list of team objects. Each team object contains `id`, `slug`, `name`, `projects`, and other team details.
+
+</TabItem>
+</Tabs>
+
+## Get Team
+
+Retrieves details of a specific team.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Slug | The slug or ID of the organization. To get it, run [List Organizations](/content/integrations/sentry-operations#list-organizations) and copy the `slug` from the output. | string | Required. |
+| Team Slug | The slug or ID of the team. To get it, run [List Teams](/content/integrations/sentry-operations#list-teams) and copy the `slug` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a team object containing `id`, `slug`, `name`, `projects`, and other team details.
+
+</TabItem>
+</Tabs>
