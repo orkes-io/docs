@@ -1,0 +1,149 @@
+---
+slug: "/integrations/databricks"
+description: "Learn how to integrate Databricks with Orkes Conductor to run SQL, browse Unity Catalog, run jobs, and ask Genie questions from workflows. Covers setup, configuration, and workflow usage."
+---
+
+# Databricks Integration with Orkes Conductor
+
+:::info Available since
+v5.7.0 and later
+:::
+
+Integrating Databricks with Orkes Conductor lets you build workflows that run SQL on a Databricks SQL warehouse, browse Unity Catalog, run Databricks jobs, and ask questions to an AI/BI Genie space, using the following operations:
+
+- Execute SQL
+- Get Statement Result
+- Cancel Statement
+- List SQL Warehouses
+- Start SQL Warehouse
+- List Catalogs
+- List Schemas
+- List Tables
+- Get Table
+- List Jobs
+- Run Job Now
+- Get Job Run
+- Cancel Job Run
+- Ask Genie
+- Get Genie Message
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Databricks.
+2. Configure a new Databricks integration in Orkes Conductor.
+3. Use the Databricks integration in workflows.
+
+## Step 1: Get the Databricks credentials
+
+To integrate Databricks with Orkes Conductor, you need the URL of your Databricks workspace and a service principal with an OAuth secret.
+
+**To get the workspace URL:**
+
+Open your Databricks workspace and copy the address from the browser, up to and including `databricks.com` (or `azuredatabricks.net`), for example `https://dbc-a1b2345c-d6e7.cloud.databricks.com`.
+
+**To create a service principal and an OAuth secret:**
+
+1. In your Databricks workspace, select your profile icon and go to **Settings** > **Workspace admin** > **Identity and access**.
+2. Next to **Service principals**, select **Manage**, then add a new service principal.
+3. Open the service principal and go to the **Secrets** tab.
+4. Select **Generate secret**.
+5. In the **Generate OAuth secret** dialog, enter the **Lifetime (days)** of the secret, from 1 to 730.
+6. Under **Scope**, keep the default **Other APIs** scope, **all-apis** with **Full access**.
+7. Select **Generate**, then copy the **Client ID** and the **Secret**. The secret is shown only once.
+
+Keep the workspace URL, client ID, and secret ready. You need them in Step 2.
+
+**To give the service principal access:**
+
+The service principal can only use what it has been given access to. Depending on the operations you plan to use:
+
+**Unity Catalog**
+
+1. In your Databricks workspace, open **SQL Editor**.
+2. Run the following grants for read access, replacing `<catalog>`, `<schema>`, and `<client-id>` with your catalog, schema, and the client ID of the service principal:
+
+   ```sql
+   GRANT USE CATALOG ON CATALOG <catalog> TO `<client-id>`;
+   GRANT USE SCHEMA, SELECT ON SCHEMA <catalog>.<schema> TO `<client-id>`;
+   ```
+
+3. To create or change tables, also run:
+
+   ```sql
+   GRANT MODIFY, CREATE TABLE ON SCHEMA <catalog>.<schema> TO `<client-id>`;
+   ```
+
+**Jobs**
+
+1. Open **Jobs & Pipelines** and select the job.
+2. Open the job's **Permissions**, add the service principal you created previously, and set it to **Can Manage Run**.
+3. Select **Save**.
+
+## Step 2: Add an integration for Databricks
+
+After obtaining the credentials, add a Databricks integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Data Warehouse</strong> section, choose <strong>Databricks</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Workspace URL | The URL of your Databricks workspace, for example `https://dbc-a1b2345c-d6e7.cloud.databricks.com` or `https://adb-1234567890123456.7.azuredatabricks.net`. | Required. |
+| Service principal client ID | The client ID (application ID) of the service principal from [Step 1](/content/integrations/databricks#step-1-get-the-databricks-credentials). | Required. |
+| Client Secret | The OAuth secret of the service principal from [Step 1](/content/integrations/databricks#step-1-get-the-databricks-credentials). | Required. |
+| Default SQL Warehouse ID | The SQL warehouse that [Execute SQL](/content/integrations/databricks-operations#execute-sql) and [Start SQL Warehouse](/content/integrations/databricks-operations#start-sql-warehouse) use when no warehouse ID is passed. To get it in Databricks, go to **SQL Warehouses**, select the warehouse, and open **Connection details**. Copy the ID at the end of the **HTTP path**, for example `26af69bb5106a108` in `/sql/1.0/warehouses/26af69bb5106a108`. | Optional. |
+| Default Catalog | The catalog used for unqualified table names and for browsing schemas and tables. | Optional. |
+| Default Schema | The schema used for unqualified table names and for listing tables. | Optional. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Databricks integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use Databricks integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Databricks</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/databricks#step-2-add-an-integration-for-databricks">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Execute SQL](/content/integrations/databricks-operations#execute-sql) | Runs a SQL statement on a Databricks SQL warehouse and returns the rows as column-name and value objects. Supports named parameters. If the statement is still running when the wait time ends, use [Get Statement Result](/content/integrations/databricks-operations#get-statement-result) to fetch the result later. |
+| [Get Statement Result](/content/integrations/databricks-operations#get-statement-result) | Retrieves the status and rows of a SQL statement started with [Execute SQL](/content/integrations/databricks-operations#execute-sql), or a further chunk of a large result. |
+| [Cancel Statement](/content/integrations/databricks-operations#cancel-statement) | Requests the cancellation of a running SQL statement. Cancellation is asynchronous, so use [Get Statement Result](/content/integrations/databricks-operations#get-statement-result) to confirm the result. |
+| [List SQL Warehouses](/content/integrations/databricks-operations#list-sql-warehouses) | Lists the SQL warehouses in the workspace with their ID, size, and state. |
+| [Start SQL Warehouse](/content/integrations/databricks-operations#start-sql-warehouse) | Starts a stopped SQL warehouse. Starting is asynchronous and can take a few minutes. |
+| [List Catalogs](/content/integrations/databricks-operations#list-catalogs) | Lists the catalogs in Unity Catalog that the integration can access. |
+| [List Schemas](/content/integrations/databricks-operations#list-schemas) | Lists the schemas in a catalog in Unity Catalog. |
+| [List Tables](/content/integrations/databricks-operations#list-tables) | Lists the tables and views in a Unity Catalog schema, with names and types only. |
+| [Get Table](/content/integrations/databricks-operations#get-table) | Retrieves the metadata of a Unity Catalog table, including its columns, types, and comments. |
+| [List Jobs](/content/integrations/databricks-operations#list-jobs) | Lists the Databricks jobs in the workspace. |
+| [Run Job Now](/content/integrations/databricks-operations#run-job-now) | Triggers a run of an existing Databricks job, optionally overriding its job parameters, and returns the run ID. |
+| [Get Job Run](/content/integrations/databricks-operations#get-job-run) | Retrieves the status of a job run and its tasks. |
+| [Cancel Job Run](/content/integrations/databricks-operations#cancel-job-run) | Cancels an active job run. Cancellation is asynchronous, so use [Get Job Run](/content/integrations/databricks-operations#get-job-run) to confirm the result. |
+| [Ask Genie](/content/integrations/databricks-operations#ask-genie) | Asks a natural-language question about your data to a Databricks AI/BI Genie space. Genie writes and runs the SQL and returns the answer. |
+| [Get Genie Message](/content/integrations/databricks-operations#get-genie-message) | Retrieves the current status and answer of a Genie message. Use it for a question from [Ask Genie](/content/integrations/databricks-operations#ask-genie) that had not completed. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Databricks Operations Reference](/content/integrations/databricks-operations).

@@ -1549,6 +1549,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Databricks',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/data-warehouse/databricks' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/data-warehouse/databricks-operations',
+                                            label: 'Databricks Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {
