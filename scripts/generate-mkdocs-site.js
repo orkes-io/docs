@@ -4734,6 +4734,50 @@ function writeOverrides() {
     </div>
   </div>
 </footer>
+
+<!-- Cookie banner: a copy of marketing-site src/components/ConsentBanner.astro
+     (settings in its src/data/consent.ts). Keep the two in step. Only Reo waits
+     for consent; the banner never sets Google consent mode. The cookie is
+     orkes.io-wide (Path=/), so a choice made here or on orkes.io counts on both.
+     On "granted" it pushes orkes_consent_update to the data layer; GTM fires Reo. -->
+<div id="consent-banner" class="cb" role="region" aria-label="Cookie preferences" hidden>
+  <p class="cb-text">
+    We use cookies to understand how developers use our site.
+    <a class="cb-link" href="/privacy-policy">Privacy policy</a>
+  </p>
+  <div class="cb-actions">
+    <button type="button" class="cb-btn cb-accept" data-consent="granted">Accept</button>
+    <button type="button" class="cb-btn cb-decline" data-consent="denied">Decline</button>
+  </div>
+</div>
+<script>
+  (function () {
+    var name = "orkes_consent";
+    var days = 180;
+    var el = document.getElementById("consent-banner");
+    var match = document.cookie.match(new RegExp("(?:^|; )" + name + "=(granted|denied)"));
+    var push = function (state) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: "orkes_consent_update", orkesConsent: state });
+    };
+    if (match) {
+      if (match[1] === "granted") push("granted");
+      return;
+    }
+    if (!el) return;
+    el.hidden = false;
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-consent]");
+      if (!b) return;
+      var state = b.getAttribute("data-consent");
+      document.cookie =
+        name + "=" + state + "; Max-Age=" + days * 86400 + "; Path=/; SameSite=Lax" +
+        (location.protocol === "https:" ? "; Secure" : "");
+      el.hidden = true;
+      push(state);
+    });
+  })();
+</script>
 `,
   );
 
@@ -6028,6 +6072,91 @@ a.repo-link:hover {
 @media (max-width: 380px) {
   .sf {
     padding-inline: 16px;
+  }
+}
+
+/* Cookie banner: a copy of marketing-site src/components/ConsentBanner.astro
+   (markup in partials/footer.html above). Keep the two in step. Colors are the
+   marketing tokens; light in both docs color schemes, like on orkes.io. */
+.cb {
+  --cb-panel: #ffffff;
+  --cb-line: #dcdfe8;
+  --cb-heading: #1e2941;
+  --cb-primary: #6c37bd;
+  --cb-primary-hover: #492687;
+  --cb-on-dark: #ffffff;
+  --cb-shadow: #0d1224;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 50;
+  box-sizing: border-box;
+  padding: 16px;
+  background: var(--cb-panel);
+  border: 1px solid var(--cb-line);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--cb-shadow) 18%, transparent);
+  font-family: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.cb[hidden] {
+  display: none;
+}
+.cb .cb-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--cb-heading);
+}
+.cb .cb-link {
+  color: var(--cb-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cb .cb-link:hover {
+  color: var(--cb-primary-hover);
+}
+.cb .cb-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cb .cb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.cb .cb-accept {
+  color: var(--cb-on-dark);
+  background: var(--cb-primary);
+  border: 1px solid var(--cb-primary);
+}
+.cb .cb-accept:hover {
+  background: var(--cb-primary-hover);
+  border-color: var(--cb-primary-hover);
+}
+.cb .cb-decline {
+  color: var(--cb-heading);
+  background: transparent;
+  border: 1px solid var(--cb-line);
+}
+.cb .cb-decline:hover {
+  border-color: var(--cb-primary);
+}
+@media (min-width: 640px) {
+  .cb {
+    right: auto;
+    max-width: 440px;
+    padding: 20px;
   }
 }
 .md-typeset table .table-note {
