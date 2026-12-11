@@ -1,0 +1,114 @@
+---
+slug: "/integrations/datadog"
+description: "Learn how to integrate Datadog with Orkes Conductor to query metrics, manage monitors, post events, send logs, and manage incidents directly from your workflows."
+---
+
+# Datadog Integration with Orkes Conductor
+
+:::info Available since
+v5.7.0 and later
+:::
+
+Integrating Datadog with Orkes Conductor lets you build workflows that query and submit metrics, create, update, and delete monitors, post and retrieve events, list and retrieve dashboards, send logs, and list and create incidents directly from your workflows.
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Datadog.
+2. Configure a new Datadog integration in Orkes Conductor.
+3. Use the Datadog integration in workflows.
+
+## Step 1: Get the Datadog credentials
+
+To integrate Datadog with Orkes Conductor, you need an API key and a service-account Application key from your Datadog organization, and the API URL for your Datadog site.
+
+**To get the API key:**
+
+1. Log in to your Datadog account.
+2. Go to **Organization Settings** > **API Keys**.
+3. Select **New Key**, enter a name, and select **Create Key**.
+4. Copy the key value.
+
+**To get the service-account Application key:**
+
+1. Go to **Organization Settings** > **Service Accounts**.
+2. Select **New Service Account**.
+3. Enter a name and an email.
+4. Select the **Datadog Admin Role** and select **Create Service Account**. The role you select determines which operations the key can run. Select the **Datadog Admin Role** to run all operations.
+5. Open the service account. Under **Application Keys**, select **New Key** and enter a name.
+6. Copy the key value. Datadog shows it only once.
+
+**To get the API URL:**
+
+Use the API URL for your Datadog site:
+
+| Site | API URL |
+| ---- | ------- |
+| US1 | `https://api.datadoghq.com` |
+| EU | `https://api.datadoghq.eu` |
+| US3 | `https://api.us3.datadoghq.com` |
+| US5 | `https://api.us5.datadoghq.com` |
+
+## Step 2: Add an integration for Datadog
+
+After obtaining the credentials, add a Datadog integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Monitoring</strong> section, choose <strong>Datadog</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| API Key | The API key obtained in [Step 1](/content/integrations/datadog#step-1-get-the-datadog-credentials). | Required. |
+| Service-account Application Key | The service-account Application key obtained in [Step 1](/content/integrations/datadog#step-1-get-the-datadog-credentials). Use a service-account key, not an employee-owned key. Rotate the key according to your policy. | Required. |
+| API URL | The API URL of your Datadog site. Defaults to `https://api.datadoghq.com`. | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Datadog integration in workflows
+
+Once the integration is ready, it can be used directly within workflows.
+
+**To use the Datadog integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Datadog</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/datadog#step-2-add-an-integration-for-datadog">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Query Metrics](/content/integrations/datadog-operations#query-metrics) | Queries metrics for a time range. |
+| [Submit Metrics](/content/integrations/datadog-operations#submit-metrics) | Submits a metric data point. |
+| [List Monitors](/content/integrations/datadog-operations#list-monitors) | Lists all monitors in Datadog. |
+| [Get Monitor](/content/integrations/datadog-operations#get-monitor) | Retrieves a monitor by ID. |
+| [Create Monitor](/content/integrations/datadog-operations#create-monitor) | Creates a monitor. |
+| [Update Monitor](/content/integrations/datadog-operations#update-monitor) | Updates a monitor. |
+| [Delete Monitor](/content/integrations/datadog-operations#delete-monitor) | Deletes a monitor by ID. |
+| [Post Event](/content/integrations/datadog-operations#post-event) | Posts an event to Datadog. |
+| [Get Events](/content/integrations/datadog-operations#get-events) | Retrieves events for a time range. |
+| [List Dashboards](/content/integrations/datadog-operations#list-dashboards) | Lists all dashboards in Datadog. |
+| [Get Dashboard](/content/integrations/datadog-operations#get-dashboard) | Retrieves a dashboard by ID. |
+| [Send Logs](/content/integrations/datadog-operations#send-logs) | Sends a log entry to Datadog. |
+| [List Incidents](/content/integrations/datadog-operations#list-incidents) | Lists the incidents in Datadog. |
+| [Create Incident](/content/integrations/datadog-operations#create-incident) | Creates an incident. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Datadog Operations Reference](/content/integrations/datadog-operations).

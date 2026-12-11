@@ -1599,6 +1599,18 @@ const sidebars = {
                             items: [
                                 {
                                     type: 'category',
+                                    label: 'Datadog',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/monitoring/datadog' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/monitoring/datadog-operations',
+                                            label: 'Datadog Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Grafana',
                                     link: { type: 'doc', id: 'integrations/connected-apps/monitoring/grafana' },
                                     items: [
