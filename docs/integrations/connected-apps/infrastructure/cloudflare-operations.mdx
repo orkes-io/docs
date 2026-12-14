@@ -81,7 +81,7 @@ Purges cached content for a zone.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
-| Purge Everything | Whether to purge all cached content for the zone. | boolean | Required. |
+| Purge Everything | Whether to purge all cached content for the zone. | boolean | Optional. |
 | Files | A comma-separated list of URLs to purge when **Purge Everything** is false. | string | Required. |
 
 </TabItem>
@@ -128,7 +128,7 @@ Creates a DNS record in a zone.
 | Name | The DNS record name, for example `example.com` or `sub.example.com`. | string | Required. |
 | Content | The record content, such as an IP address or a target domain. | string | Required. |
 | Ttl | The time to live in seconds. Use `1` for automatic. | integer | Required. |
-| Proxied | Whether the record is proxied through Cloudflare. | boolean | Required. |
+| Proxied | Whether the record is proxied through Cloudflare. | boolean | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -153,7 +153,7 @@ Updates an existing DNS record.
 | Name | The DNS record name, for example `example.com` or `sub.example.com`. | string | Required. |
 | Content | The record content, such as an IP address or a target domain. | string | Required. |
 | Ttl | The time to live in seconds. Use `1` for automatic. | integer | Required. |
-| Proxied | Whether the record is proxied through Cloudflare. | boolean | Required. |
+| Proxied | Whether the record is proxied through Cloudflare. | boolean | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
