@@ -1609,6 +1609,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Docker',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/infrastructure/docker' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/infrastructure/docker-operations',
+                                            label: 'Docker Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {

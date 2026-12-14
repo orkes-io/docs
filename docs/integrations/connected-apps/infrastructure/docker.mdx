@@ -1,0 +1,87 @@
+---
+slug: "/integrations/docker"
+description: "Learn how to integrate Docker with Orkes Conductor to run, start, stop, inspect, and remove containers and read container logs directly from your workflows."
+---
+
+# Docker Integration with Orkes Conductor
+
+:::info Available since
+v5.7.0 and later
+:::
+
+Integrating Docker with Orkes Conductor lets you build workflows that list, run, start, stop, inspect, and remove containers and read container logs on a Docker host directly from your workflows.
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials for your Docker host.
+2. Configure a new Docker integration in Orkes Conductor.
+3. Use the Docker integration in workflows.
+
+## Step 1: Get the Docker host credentials
+
+To integrate Docker with Orkes Conductor, you need a Docker daemon endpoint that uses mutual TLS, and the following PEM files:
+
+- The TLS CA certificate.
+- The TLS client certificate.
+- The TLS client private key.
+
+The endpoint has the form `tcp://docker-host:2376` and must be reachable from your Conductor cluster. Replace the client certificate before it expires.
+
+## Step 2: Add an integration for Docker
+
+After obtaining the Docker host credentials, add a Docker integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Infrastructure</strong> section, choose <strong>Docker</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Docker Host | The Docker daemon endpoint that uses mutual TLS, for example `tcp://docker-host:2376`. | Required. |
+| CA Certificate | The TLS CA certificate in PEM format. | Required. |
+| Client Certificate | The TLS client certificate in PEM format. | Required. |
+| Client Key | The TLS client private key in PEM format. | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Docker integration in workflows
+
+Once the integration is ready, it can be used directly within workflows.
+
+**To use the Docker integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Docker</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/docker#step-2-add-an-integration-for-docker">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [List Containers](/content/integrations/docker-operations#list-containers) | Lists the containers on the Docker host. |
+| [Run Container](/content/integrations/docker-operations#run-container) | Creates and starts a container from an image. |
+| [Start Container](/content/integrations/docker-operations#start-container) | Starts a stopped container. |
+| [Stop Container](/content/integrations/docker-operations#stop-container) | Stops a running container. |
+| [Inspect Container](/content/integrations/docker-operations#inspect-container) | Retrieves the details of a container. |
+| [Remove Container](/content/integrations/docker-operations#remove-container) | Removes a container. |
+| [Get Container Logs](/content/integrations/docker-operations#get-container-logs) | Retrieves the logs of a container. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Docker Operations Reference](/content/integrations/docker-operations).
