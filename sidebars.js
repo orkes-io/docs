@@ -1589,6 +1589,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Messaging',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Messaging',
+                                slug: '/category/integrations/messaging',
+                                description: 'Learn how to connect messaging services to publish notifications and manage subscriptions from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'AWS SNS',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/messaging/aws-sns' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/messaging/aws-sns-operations',
+                                            label: 'AWS SNS Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Monitoring',
                             link: {
                                 type: 'generated-index',
