@@ -1,0 +1,324 @@
+---
+slug: "/integrations/cloudflare-operations"
+description: "Look up the input and output parameters for each operation available in the Cloudflare integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Cloudflare Operations Reference
+
+Orkes Conductor integrates with Cloudflare to let you manage zones, DNS records, SSL settings, firewall rules, and Workers directly from your workflows. Once you configure the Cloudflare integration, you can use the following operations to interact with Cloudflare without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Cloudflare integration](/content/integrations/cloudflare).
+
+## List Zones
+
+Lists the zones in the Cloudflare account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | Filters the zones by zone name. | string | Required. |
+| Status | Filters the zones by status: `active`, `pending`, `initializing`, `moved`, `deleted`, or `deactivated`. | string | Required. |
+| Per Page | The number of zones to return per page. Defaults to 20. The maximum is 50. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, a list of zone objects, and `result_info`. Each zone object contains `id`, `name`, `status`, `type`, `account`, `name_servers`, and other zone details. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## Get Zone
+
+Retrieves details of a specific zone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, the zone object containing `id`, `name`, `status`, `type`, `account`, `name_servers`, and other zone details. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## Get Zone Settings
+
+Retrieves the settings of a zone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, a list of setting objects. Each setting object contains `id`, `value`, and `editable`. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## Purge Cache
+
+Purges cached content for a zone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+| Purge Everything | Whether to purge all cached content for the zone. | boolean | Required. |
+| Files | A comma-separated list of URLs to purge when **Purge Everything** is false. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, the details of the purge request. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## List DNS Records
+
+Lists the DNS records of a zone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+| Type | Filters the records by type, for example `A`, `AAAA`, `CNAME`, `TXT`, or `MX`. | string | Required. |
+| Name | Filters the records by record name. | string | Required. |
+| Per Page | The number of records to return per page. Defaults to 20. The maximum is 100. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, a list of DNS record objects, and `result_info`. Each record object contains `id`, `type`, `name`, `content`, `ttl`, `proxied`, `proxiable`, `created_on`, `modified_on`, and other record details. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## Create DNS Record
+
+Creates a DNS record in a zone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+| Type | The DNS record type, for example `A`, `AAAA`, `CNAME`, `TXT`, or `MX`. | string | Required. |
+| Name | The DNS record name, for example `example.com` or `sub.example.com`. | string | Required. |
+| Content | The record content, such as an IP address or a target domain. | string | Required. |
+| Ttl | The time to live in seconds. Use `1` for automatic. | integer | Required. |
+| Proxied | Whether the record is proxied through Cloudflare. | boolean | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, the DNS record object containing `id`, `type`, `name`, `content`, `ttl`, `proxied`, `proxiable`, `created_on`, `modified_on`, and other record details. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## Update DNS Record
+
+Updates an existing DNS record.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+| Record Id | The ID of the DNS record. To get it, run [List DNS Records](/content/integrations/cloudflare-operations#list-dns-records) and copy the `id` from the output. | string | Required. |
+| Type | The DNS record type, for example `A`, `AAAA`, `CNAME`, `TXT`, or `MX`. | string | Required. |
+| Name | The DNS record name, for example `example.com` or `sub.example.com`. | string | Required. |
+| Content | The record content, such as an IP address or a target domain. | string | Required. |
+| Ttl | The time to live in seconds. Use `1` for automatic. | integer | Required. |
+| Proxied | Whether the record is proxied through Cloudflare. | boolean | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, the DNS record object containing `id`, `type`, `name`, `content`, `ttl`, `proxied`, `proxiable`, `created_on`, `modified_on`, and other record details. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## Delete DNS Record
+
+Deletes a DNS record.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+| Record Id | The ID of the DNS record. To get it, run [List DNS Records](/content/integrations/cloudflare-operations#list-dns-records) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, an object containing the `id` of the deleted record. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## Get SSL Settings
+
+Retrieves the SSL/TLS mode of a zone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, an object containing `id`, `value` (the SSL/TLS mode), `editable`, `certificate_status`, and `validation_errors`. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## Update SSL Settings
+
+Updates the SSL/TLS mode of a zone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+| Ssl Mode | The SSL/TLS mode to set: `off`, `flexible`, `full`, or `full_strict`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, the updated SSL/TLS setting. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## List WAF Rules
+
+Lists the WAF rules of a zone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+| Per Page | The number of rules to return per page. Defaults to 20. The maximum is 100. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, a list of rule objects, and `result_info`. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## List Firewall Rules
+
+Lists the firewall rules of a zone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+| Per Page | The number of rules to return per page. Defaults to 20. The maximum is 100. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, a list of rule objects, and `result_info`. Each rule object contains `id`, `name`, `description`, `kind`, `phase`, `version`, `last_updated`, and other rule details. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## Get Analytics
+
+Retrieves analytics data for a zone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Zone Id | The ID of the zone. To get it, run [List Zones](/content/integrations/cloudflare-operations#list-zones) and copy the `id` from the output. | string | Required. |
+| Since | The start of the time range, in ISO 8601 format, for example `2025-01-01T00:00:00Z`. | string | Required. |
+| Until | The end of the time range, in ISO 8601 format, for example `2025-01-02T00:00:00Z`. | string | Required. |
+| Interval | The time interval: `1h`, `1d`, or `1w`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, the analytics data of the zone. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## List Workers
+
+Lists the Workers scripts in the account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Account Id | The ID of your Cloudflare account. It is shown in **Compute** > **Workers & Pages** under **Account details** in the Cloudflare dashboard. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, a list of Workers script objects. Each script object contains `id`, `created_on`, `modified_on`, and other script details. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>
+
+## Get Worker
+
+Retrieves details of a Workers script.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Account Id | The ID of your Cloudflare account. It is shown in **Compute** > **Workers & Pages** under **Account details** in the Cloudflare dashboard. | string | Required. |
+| Script Name | The name of the Workers script. To get it, run [List Workers](/content/integrations/cloudflare-operations#list-workers) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, the details of the Workers script. It also returns `success`, `errors`, and `messages`.
+
+</TabItem>
+</Tabs>

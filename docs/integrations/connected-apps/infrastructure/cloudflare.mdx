@@ -1,0 +1,107 @@
+---
+slug: "/integrations/cloudflare"
+description: "Learn how to integrate Cloudflare with Orkes Conductor to manage zones, DNS records, SSL settings, firewall rules, and Workers directly from your workflows."
+---
+
+# Cloudflare Integration with Orkes Conductor
+
+:::info Available since
+v5.7.0 and later
+:::
+
+Integrating Cloudflare with Orkes Conductor lets you build workflows that list zones, manage DNS records, read and update SSL/TLS settings, list WAF and firewall rules, purge cache, retrieve analytics, and read Workers scripts directly from your workflows.
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Cloudflare.
+2. Configure a new Cloudflare integration in Orkes Conductor.
+3. Use the Cloudflare integration in workflows.
+
+## Step 1: Get the Cloudflare account API token
+
+To integrate Cloudflare with Orkes Conductor, you need an account API token with permissions for the operations you plan to use.
+
+**To get the account API token:**
+
+1. Log in to the Cloudflare dashboard.
+2. Under **Manage account**, select **Settings**. In the **Account settings** section, expand **Access management** and select **Account API tokens**.
+3. Select **Create Token**.
+4. Under **Permission policies**, select **Start from scratch**.
+5. Add the following permissions:
+    - Workers Scripts: Read
+    - Zone Settings: Read and Edit
+    - Zone: Read
+    - DNS: Read and Edit
+    - Cache Purge
+    - Analytics: Read
+    - Firewall Services: Read
+    - Zone WAF: Read
+6. In the scope dropdown, select **Specified Domains** and choose the zones the token can access.
+7. Select **Review token**, then create the token.
+8. Copy the token.
+
+The [List Workers](/content/integrations/cloudflare-operations#list-workers) and [Get Worker](/content/integrations/cloudflare-operations#get-worker) operations also need your Cloudflare account ID. It is shown in **Compute** > **Workers & Pages** under **Account details** in the Cloudflare dashboard.
+
+## Step 2: Add an integration for Cloudflare
+
+After obtaining the account API token, add a Cloudflare integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Infrastructure</strong> section, choose <strong>Cloudflare</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Account API Token | The account API token obtained in [Step 1](/content/integrations/cloudflare#step-1-get-the-cloudflare-account-api-token). | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Cloudflare integration in workflows
+
+Once the integration is ready, it can be used directly within workflows.
+
+**To use the Cloudflare integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Cloudflare</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/cloudflare#step-2-add-an-integration-for-cloudflare">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [List Zones](/content/integrations/cloudflare-operations#list-zones) | Lists the zones in the Cloudflare account. |
+| [Get Zone](/content/integrations/cloudflare-operations#get-zone) | Retrieves details of a specific zone. |
+| [Get Zone Settings](/content/integrations/cloudflare-operations#get-zone-settings) | Retrieves the settings of a zone. |
+| [Purge Cache](/content/integrations/cloudflare-operations#purge-cache) | Purges cached content for a zone. |
+| [List DNS Records](/content/integrations/cloudflare-operations#list-dns-records) | Lists the DNS records of a zone. |
+| [Create DNS Record](/content/integrations/cloudflare-operations#create-dns-record) | Creates a DNS record in a zone. |
+| [Update DNS Record](/content/integrations/cloudflare-operations#update-dns-record) | Updates an existing DNS record. |
+| [Delete DNS Record](/content/integrations/cloudflare-operations#delete-dns-record) | Deletes a DNS record. |
+| [Get SSL Settings](/content/integrations/cloudflare-operations#get-ssl-settings) | Retrieves the SSL/TLS mode of a zone. |
+| [Update SSL Settings](/content/integrations/cloudflare-operations#update-ssl-settings) | Updates the SSL/TLS mode of a zone. |
+| [List WAF Rules](/content/integrations/cloudflare-operations#list-waf-rules) | Lists the WAF rules of a zone. |
+| [List Firewall Rules](/content/integrations/cloudflare-operations#list-firewall-rules) | Lists the firewall rules of a zone. |
+| [Get Analytics](/content/integrations/cloudflare-operations#get-analytics) | Retrieves analytics data for a zone. |
+| [List Workers](/content/integrations/cloudflare-operations#list-workers) | Lists the Workers scripts in the account. |
+| [Get Worker](/content/integrations/cloudflare-operations#get-worker) | Retrieves details of a Workers script. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Cloudflare Operations Reference](/content/integrations/cloudflare-operations).

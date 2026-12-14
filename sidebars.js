@@ -1589,6 +1589,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Infrastructure',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Infrastructure',
+                                slug: '/category/integrations/infrastructure',
+                                description: 'Learn how to connect infrastructure platforms to manage zones, DNS records, and serverless resources from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'Cloudflare',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/infrastructure/cloudflare' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/infrastructure/cloudflare-operations',
+                                            label: 'Cloudflare Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Messaging',
                             link: {
                                 type: 'generated-index',
