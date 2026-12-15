@@ -167,7 +167,7 @@ For authenticating using the assumed role, get the ARN of an IAM role that Condu
 
 ### Using the Conductor role
 
-The Conductor role authenticates with the AWS IAM role that the Conductor workers run with. You don't need an access key or a role ARN.
+The Conductor role authenticates with the AWS IAM role that the Conductor workers run as. You don't need an access key, a session token, a role ARN, or an external ID. The integration doesn't store any credentials.
 
 To give the workers access to AWS Lambda, attach the following policy to the worker role:
 
