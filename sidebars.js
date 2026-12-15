@@ -1217,6 +1217,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'CMS',
+                            link: {
+                                type: 'generated-index',
+                                title: 'CMS',
+                                slug: '/category/integrations/cms',
+                                description: 'Learn how to connect CMS platforms to manage and publish content through workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'WordPress',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/cms/wordpress' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/cms/wordpress-operations',
+                                            label: 'WordPress Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Cloud',
                             link: {
                                 type: 'generated-index',
