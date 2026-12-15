@@ -134,7 +134,10 @@ For authenticating using the assumed role, get the ARN of an IAM role that Condu
 3. Give the policy a name and select **Create policy**.
 4. Go to **IAM** > **Roles** and select **Create role**.
 5. For **Trusted entity type**, select **Custom trust policy**.
-6. In the **Custom trust policy** editor, paste a trust policy that allows the Conductor worker role to assume this role, with an `sts:ExternalId` condition. For example:
+6. In the **Custom trust policy** editor, paste a trust policy that allows the Conductor worker role to assume this role, with an `sts:ExternalId` condition. In the policy, replace `<worker role ARN>` with the ARN of the worker role:
+
+    - **Orkes Hosted clusters**: The ARN is `arn:aws:iam::<AWS account ID>:role/<Cloud Environment Tag>-worker-role`. Copy the **Cloud Environment Tag** from the **Network** tab of your cluster in the Orkes Cloud portal, and contact your Orkes representative for the AWS account ID.
+    - **Customer Hosted clusters**: Use the ARN of the IAM role set in the `eks.amazonaws.com/role-arn` annotation on the Conductor workers' Kubernetes service account.
 
     ```json
     {
@@ -143,7 +146,7 @@ For authenticating using the assumed role, get the ARN of an IAM role that Condu
         {
           "Effect": "Allow",
           "Principal": {
-            "AWS": "arn:aws:iam::<AWS account ID>:role/<Cloud Environment Tag>-worker-role"
+            "AWS": "<worker role ARN>"
           },
           "Action": "sts:AssumeRole",
           "Condition": {
@@ -164,7 +167,45 @@ For authenticating using the assumed role, get the ARN of an IAM role that Condu
 
 ### Using the Conductor role
 
-TBD
+The Conductor role authenticates with the AWS IAM role that the Conductor workers run as. You don't need an access key, a session token, a role ARN, or an external ID. The integration doesn't store any credentials.
+
+To give the workers access to AWS S3, attach the following policy to the worker role:
+
+- **Orkes Hosted clusters**: Contact your Orkes representative to have the policy attached to your cluster's worker role.
+- **Customer Hosted clusters**: Attach the policy to the IAM role set in the `eks.amazonaws.com/role-arn` annotation on the Conductor workers' Kubernetes service account.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListAllMyBuckets"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:DeleteBucket",
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::*/*"
+    }
+  ]
+}
+```
 
 ## Step 2: Add an integration for AWS S3
 

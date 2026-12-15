@@ -70,33 +70,8 @@ For authenticating using the assumed role, get the ARN of an IAM role that Condu
 
 **To create the role and get its ARN and external ID:**
 
-1. In the AWS Console, go to **IAM** > **Roles** and select **Create role**.
-2. For **Trusted entity type**, select **Custom trust policy**.
-3. In the **Custom trust policy** editor, paste a trust policy that allows the Conductor worker role to assume this role, with an `sts:ExternalId` condition. For example:
-
-    ```json
-    {
-      "Version": "2012-10-17",
-      "Statement": [
-        {
-          "Effect": "Allow",
-          "Principal": {
-            "AWS": "arn:aws:iam::<AWS account ID>:role/<Cloud Environment Tag>-worker-role"
-          },
-          "Action": "sts:AssumeRole",
-          "Condition": {
-            "StringEquals": {
-              "sts:ExternalId": "<external ID>"
-            }
-          }
-        }
-      ]
-    }
-    ```
-
-    The external ID is a value you choose. Use the same value in [Step 2](/content/integrations/aws-sns#step-2-add-an-integration-for-aws-sns). Select **Next**.
-
-4. On **Add permissions**, select **Create inline policy**, switch to the **JSON** tab, and paste:
+1. In the AWS Console, go to **IAM** > **Policies** and select **Create policy**.
+2. Switch to the **JSON** tab, and paste a policy granting the following SNS actions. For example:
 
     ```json
     {
@@ -120,12 +95,70 @@ For authenticating using the assumed role, get the ARN of an IAM role that Condu
     }
     ```
 
-5. Give the policy a name, select **Next**, give the role a name, and select **Create role**.
-6. Open the role and copy its **ARN** from the summary page.
+3. Give the policy a name and select **Create policy**.
+4. Go to **IAM** > **Roles** and select **Create role**.
+5. For **Trusted entity type**, select **Custom trust policy**.
+6. In the **Custom trust policy** editor, paste a trust policy that allows the Conductor worker role to assume this role, with an `sts:ExternalId` condition. In the policy, replace `<worker role ARN>` with the ARN of the worker role:
+
+    - **Orkes Hosted clusters**: The ARN is `arn:aws:iam::<AWS account ID>:role/<Cloud Environment Tag>-worker-role`. Copy the **Cloud Environment Tag** from the **Network** tab of your cluster in the Orkes Cloud portal, and contact your Orkes representative for the AWS account ID.
+    - **Customer Hosted clusters**: Use the ARN of the IAM role set in the `eks.amazonaws.com/role-arn` annotation on the Conductor workers' Kubernetes service account.
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {
+            "AWS": "<worker role ARN>"
+          },
+          "Action": "sts:AssumeRole",
+          "Condition": {
+            "StringEquals": {
+              "sts:ExternalId": "<external ID>"
+            }
+          }
+        }
+      ]
+    }
+    ```
+
+    The external ID is a value you choose. Use the same value in [Step 2](/content/integrations/aws-sns#step-2-add-an-integration-for-aws-sns). Select **Next**.
+
+7. On **Add permissions**, select the policy created in step 3 and select **Next**.
+8. Give the role a name and select **Create role**.
+9. Open the role and copy its **ARN** from the summary page.
 
 ### Using the Conductor role
 
-TBD
+The Conductor role authenticates with the AWS IAM role that the Conductor workers run as. You don't need an access key, a session token, a role ARN, or an external ID. The integration doesn't store any credentials.
+
+To give the workers access to AWS SNS, attach the following policy to the worker role:
+
+- **Orkes Hosted clusters**: Contact your Orkes representative to have the policy attached to your cluster's worker role.
+- **Customer Hosted clusters**: Attach the policy to the IAM role set in the `eks.amazonaws.com/role-arn` annotation on the Conductor workers' Kubernetes service account.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "sns:CreateTopic",
+        "sns:DeleteTopic",
+        "sns:GetTopicAttributes",
+        "sns:ListTopics",
+        "sns:Publish",
+        "sns:Subscribe",
+        "sns:Unsubscribe",
+        "sns:SetTopicAttributes"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
 
 ## Step 2: Add an integration for AWS SNS
 
