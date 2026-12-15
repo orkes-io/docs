@@ -1,0 +1,88 @@
+---
+slug: "/integrations/terraform"
+description: "Learn how to integrate Terraform Cloud with Orkes Conductor to upload configurations, run plans, apply runs, and read outputs directly from your workflows."
+---
+
+# Terraform Cloud Integration with Orkes Conductor
+
+:::info Available since
+v5.6.3 and later
+:::
+
+Integrating Terraform Cloud with Orkes Conductor lets you build workflows that upload Terraform configurations, set workspace variables, run plans, apply runs, check run status, and read outputs directly from your workflows.
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Terraform Cloud.
+2. Configure a new Terraform Cloud integration in Orkes Conductor.
+3. Use the Terraform Cloud integration in workflows.
+
+## Step 1: Get the Terraform Cloud credentials
+
+To integrate Terraform Cloud with Orkes Conductor, you need a team API token.
+
+**To create a team API token:**
+
+<ol>
+<li>Log in to <a href="https://app.terraform.io">Terraform Cloud</a> and select your organization.</li>
+<li>Go to <strong>Settings</strong> &gt; <strong>API tokens</strong> &gt; <strong>Team tokens</strong>.</li>
+<li>Create a token for the team that has access to your workspaces, and copy it.</li>
+</ol>
+
+You also need the workspace ID of each workspace you want to use. It is shown as **ID: ws-...** on the workspace **Overview** page.
+
+## Step 2: Add an integration for Terraform Cloud
+
+After obtaining the team API token, add a Terraform Cloud integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>DevOps</strong> section, choose <strong>Terraform Cloud</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Team / Group API Token | The Terraform Cloud team API token. | Required. |
+| API Endpoint | The Terraform Cloud API endpoint. The default is `https://app.terraform.io/api/v2`. | Optional. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Terraform Cloud integration in workflows
+
+Once the integration is ready, it can be used directly within workflows.
+
+**To use the Terraform Cloud integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Terraform Cloud</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/terraform#step-2-add-an-integration-for-terraform-cloud">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Upload Terraform Configuration](/content/integrations/terraform-operations#upload-terraform-configuration) | Uploads Terraform configuration files to a workspace. |
+| [Set Workspace Variable](/content/integrations/terraform-operations#set-workspace-variable) | Sets a Terraform or environment variable in a workspace. |
+| [Run Terraform Plan](/content/integrations/terraform-operations#run-terraform-plan) | Triggers a plan to preview infrastructure changes. |
+| [Get Run Status](/content/integrations/terraform-operations#get-run-status) | Retrieves the status of a run. |
+| [Apply Terraform Run](/content/integrations/terraform-operations#apply-terraform-run) | Applies a planned run. |
+| [Get Terraform Outputs](/content/integrations/terraform-operations#get-terraform-outputs) | Retrieves the outputs of a workspace. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Terraform Cloud Operations Reference](/content/integrations/terraform-operations).

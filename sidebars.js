@@ -1565,6 +1565,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'DevOps',
+                            link: {
+                                type: 'generated-index',
+                                title: 'DevOps',
+                                slug: '/category/integrations/devops',
+                                description: 'Learn how to connect DevOps platforms to manage infrastructure runs from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'Terraform Cloud',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/devops/terraform' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/devops/terraform-operations',
+                                            label: 'Terraform Cloud Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Incident Management',
                             link: {
                                 type: 'generated-index',

@@ -1,0 +1,136 @@
+---
+slug: "/integrations/terraform-operations"
+description: "Look up the input and output parameters for each operation available in the Terraform Cloud integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Terraform Cloud Operations Reference
+
+Orkes Conductor integrates with Terraform Cloud to let you manage infrastructure runs directly from your workflows. Once you configure the Terraform Cloud integration, you can use the following operations to upload configurations, run plans, and apply changes without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Terraform Cloud integration](/content/integrations/terraform).
+
+## Upload Terraform Configuration
+
+Uploads Terraform configuration files to a workspace. Required for API-driven workspaces before creating runs.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workspace Id | The ID of the workspace, in the format `ws-...`. It is shown as **ID** on the workspace **Overview** page in Terraform Cloud. | string | Required. |
+| Files Json | The Terraform files as a JSON object of file name and content pairs, for example `{"main.tf": "terraform {...}", "variables.tf": "variable ..."}`. | string | Required. |
+| Auto Queue Runs | Whether Terraform Cloud automatically queues a run after the upload. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `configVersionId`, `filesUploaded`, `status`, and `uploadUrl`.
+
+</TabItem>
+</Tabs>
+
+## Set Workspace Variable
+
+Sets a variable in a workspace. Variables are reused across all runs in the workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workspace Id | The ID of the workspace, in the format `ws-...`. It is shown as **ID** on the workspace **Overview** page in Terraform Cloud. | string | Required. |
+| Key | The name of the variable. | string | Required. |
+| Value | The value of the variable. | string | Required. |
+| Sensitive | Whether the value is sensitive. A sensitive value is not returned in the output. | boolean | Optional. |
+| Category | The type of variable: `terraform` for a Terraform variable or `env` for an environment variable. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `variableId`, `key`, `value`, `category`, and `sensitive`. The `value` is `null` for a sensitive variable.
+
+</TabItem>
+</Tabs>
+
+## Run Terraform Plan
+
+Triggers a plan to preview the resources that will be created, changed, or destroyed. The plan uses the latest uploaded configuration. The run is not applied automatically. To apply it, run [Apply Terraform Run](/content/integrations/terraform-operations#apply-terraform-run).
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workspace Id | The ID of the workspace, in the format `ws-...`. It is shown as **ID** on the workspace **Overview** page in Terraform Cloud. | string | Required. |
+| Message | A message to attach to the run. | string | Optional. |
+| Is Destroy | Whether the run plans to destroy all resources in the workspace. | boolean | Optional. |
+| Variables | The Terraform variables for this run as a JSON string. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `runId`, `status`, `message`, `workspaceId`, and `isDestroy`.
+
+</TabItem>
+</Tabs>
+
+## Get Run Status
+
+Retrieves the status of a run. Use it to check a run before applying it or to monitor its progress.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Run Id | The ID of the run, in the format `run-...`. To get it, run [Run Terraform Plan](/content/integrations/terraform-operations#run-terraform-plan) and copy the `runId` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `runId`, `status`, `message`, `createdAt`, `hasChanges`, `resourceAdditions`, `resourceChanges`, and `resourceDestructions`.
+
+</TabItem>
+</Tabs>
+
+## Apply Terraform Run
+
+Applies a run that has finished planning. This operation changes real infrastructure, so review the plan first. The run must be in the `planned` or `policy_checked` status.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Run Id | The ID of the run, in the format `run-...`. To get it, run [Run Terraform Plan](/content/integrations/terraform-operations#run-terraform-plan) and copy the `runId` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `runId`, `status`, `message`, and `appliedAt`.
+
+</TabItem>
+</Tabs>
+
+## Get Terraform Outputs
+
+Retrieves the output values of a workspace after a successful apply.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workspace Id | The ID of the workspace, in the format `ws-...`. It is shown as **ID** on the workspace **Overview** page in Terraform Cloud. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `outputs` and `stateVersion`. Each entry in `outputs` contains `value`, `type`, and `sensitive`.
+
+</TabItem>
+</Tabs>
