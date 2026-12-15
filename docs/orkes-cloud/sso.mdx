@@ -5,9 +5,22 @@ description: "Sign in to Conductor clusters with your own identity provider usin
 
 # Single Sign-On for Conductor Clusters
 
-Every Conductor cluster ships with **its own login**, independent of the Orkes Cloud portal. By default, a cluster is managed through Conductor's own role-based access control: you add users directly to the cluster and assign them roles and permissions there.
+Every Conductor cluster ships with **its own login**, independent of the Orkes Cloud portal.
 
-Single sign-on replaces that authentication step with your organization's own identity provider, and users still get access according to the roles and permissions you've set up in Conductor; only how they prove their identity changes. Orkes Conductor supports:
+## Default Orkes Authentication
+
+Clusters are usually provisioned with Default Orkes Authentication. Conductor manages access through role-based access control (RBAC): you add users directly to the cluster and assign them roles and permissions there. This is the login your cluster uses until you switch it to single sign-on.
+
+How the first users get access depends on who provisions the cluster:
+
+- **Customer Hosted clusters**: The user who provisions the cluster is added to it automatically as an Admin.
+- **Orkes Hosted clusters**: Orkes provisions the cluster for you, and the initial admins you share with Orkes team are added to your cluster.
+
+After that, the Admin can grant access to everyone else through [RBAC in Orkes Conductor](/content/access-control-and-security/users-and-groups#users).
+
+## Single Sign-On
+
+Single sign-on replaces the default authentication step with your organization's own identity provider, and users still get access according to the roles and permissions you've set up in Conductor; only how they prove their identity changes. Orkes Conductor supports:
 
 - [OIDC Setup](/content/orkes-cloud/sso/oidc): For any OIDC-compliant identity provider, connect your Conductor cluster directly via OIDC (client ID, audience, issuer, and metadata URL).
 - [Microsoft Entra ID (Azure AD)](/content/orkes-cloud/sso/entra-id): Use Entra ID as your identity provider for cluster login. Configured as an OIDC connection pointed at your Entra ID tenant.

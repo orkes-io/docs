@@ -11,27 +11,14 @@ With **Orkes Hosted**, Orkes provisions and operates your Conductor cluster's in
 
 When requesting an Orkes Hosted cluster, you'll specify:
 
-- **Cloud provider**: AWS
+- **Cloud provider**: AWS, Azure or GCP.
 - **OCU capacity**: The capacity for your cluster.
 - **Region**: Choose from Orkes' supported locations for your selected provider. Get in touch with your Orkes Account representative for selecting your preferred region.
 - **Cluster name**: A name for your Conductor cluster which the developers will use for building workflows and agents.
 - **Environment**: Production, Staging, Development, Test, or Proof of Concept.
 - **Connectivity**: Internet access with authentication, or private access (VPN or peering required)
 
-## What Orkes handles
-
-Once you submit your request, Orkes automatically provisions everything your cluster needs:
-
-- Networking (VPC/VNet, subnets)
-- Kubernetes cluster and node capacity
-- Redis (the primary datastore for workflow and task state, deployed with replication for durability)
-- Postgres (indexing and search)
-- Archive store for completed workflow executions
-- Authentication configuration
-- Conductor server, agent, and monitoring deployment
-- Ingress and TLS certificates
-- DNS configuration for your cluster's domain
-- Health checks scheduled for ongoing monitoring
+Once you submit your request, Orkes automatically provisions everything your cluster needs.
 
 ## What to expect
 
