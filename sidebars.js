@@ -1614,6 +1614,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Support',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Support',
+                                slug: '/category/integrations/support',
+                                description: 'Learn how to connect customer support platforms to manage contacts, conversations, and messages from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'Intercom',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/support/intercom' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/support/intercom-operations',
+                                            label: 'Intercom Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Incident Management',
                             link: {
                                 type: 'generated-index',
