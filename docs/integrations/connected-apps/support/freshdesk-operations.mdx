@@ -1,0 +1,293 @@
+---
+slug: "/integrations/freshdesk-operations"
+description: "Look up the input and output parameters for each operation available in the Freshdesk integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Freshdesk Operations Reference
+
+Orkes Conductor integrates with Freshdesk to let you manage tickets, ticket conversations, contacts, companies, and agents directly from your workflows. Once you configure the Freshdesk integration, you can use the following operations to create, retrieve, and update helpdesk data without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Freshdesk integration](/content/integrations/freshdesk).
+
+## Create Ticket
+
+Creates a new ticket.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Subject | The subject of the ticket. | string | Required. |
+| Description | The content of the ticket, in HTML. | string | Required. |
+| Email | The email address of the requester. If no contact has this email address, Freshdesk creates one. | string | Required. |
+| Priority | The priority of the ticket: `1` (Low), `2` (Medium), `3` (High), or `4` (Urgent). | integer | Required. |
+| Status | The status of the ticket: `2` (Open), `3` (Pending), `4` (Resolved), or `5` (Closed). | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the created ticket: `attachments`, `cc_emails`, `company_id`, `created_at`, `custom_fields`, `description`, `description_text`, `due_by`, `email_config_id`, `form_id`, `fr_due_by`, `fr_escalated`, `fwd_emails`, `group_id`, `id`, `is_escalated`, `nr_due_by`, `nr_escalated`, `priority`, `product_id`, `reply_cc_emails`, `requester_id`, `responder_id`, `source`, `source_info`, `spam`, `status`, `structured_description`, `subject`, `support_email`, `tags`, `ticket_bcc_emails`, `ticket_cc_emails`, `to_emails`, `type`, and `updated_at`.
+
+</TabItem>
+</Tabs>
+
+## Get Ticket
+
+Retrieves the details of a ticket by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/freshdesk-operations#create-ticket) or [List Tickets](/content/integrations/freshdesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the ticket details: `association_type`, `attachments`, `cc_emails`, `company_id`, `created_at`, `custom_fields`, `description`, `description_text`, `due_by`, `email_config_id`, `form_id`, `fr_due_by`, `fr_escalated`, `fwd_emails`, `group_id`, `id`, `is_escalated`, `nr_due_by`, `nr_escalated`, `priority`, `product_id`, `reply_cc_emails`, `requester_id`, `responder_id`, `source`, `source_additional_info`, `source_info`, `spam`, `status`, `structured_description`, `subject`, `support_email`, `tags`, `ticket_bcc_emails`, `ticket_cc_emails`, `to_emails`, `type`, and `updated_at`.
+
+</TabItem>
+</Tabs>
+
+## Update Ticket
+
+Updates the subject, description, priority, and status of a ticket.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/freshdesk-operations#create-ticket) or [List Tickets](/content/integrations/freshdesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+| Subject | The new subject of the ticket. | string | Required. |
+| Description | The new content of the ticket, in HTML. | string | Required. |
+| Priority | The new priority of the ticket: `1` (Low), `2` (Medium), `3` (High), or `4` (Urgent). | integer | Required. |
+| Status | The new status of the ticket: `2` (Open), `3` (Pending), `4` (Resolved), or `5` (Closed). | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the updated ticket: `attachments`, `cc_emails`, `company_id`, `created_at`, `custom_fields`, `description`, `description_text`, `due_by`, `email_config_id`, `form_id`, `fr_due_by`, `fr_escalated`, `fwd_emails`, `group_id`, `id`, `is_escalated`, `nr_due_by`, `nr_escalated`, `priority`, `product_id`, `reply_cc_emails`, `requester_id`, `responder_id`, `source`, `source_info`, `spam`, `status`, `structured_description`, `subject`, `support_email`, `tags`, `ticket_bcc_emails`, `ticket_cc_emails`, `to_emails`, `type`, and `updated_at`.
+
+</TabItem>
+</Tabs>
+
+## List Tickets
+
+Lists the tickets, one page at a time.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Page | The page number to return, starting from `1`. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `tickets`, a list of tickets. Each ticket has: `associated_tickets_count`, `association_type`, `cc_emails`, `company_id`, `created_at`, `custom_fields`, `due_by`, `email_config_id`, `fr_due_by`, `fr_escalated`, `fwd_emails`, `group_id`, `id`, `is_escalated`, `nr_due_by`, `nr_escalated`, `priority`, `product_id`, `reply_cc_emails`, `requester_id`, `responder_id`, `source`, `source_info`, `spam`, `status`, `structured_description`, `subject`, `support_email`, `tags`, `ticket_bcc_emails`, `ticket_cc_emails`, `to_emails`, `type`, and `updated_at`.
+
+</TabItem>
+</Tabs>
+
+## Delete Ticket
+
+Deletes a ticket by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket to delete. To find the ticket ID, run [Create Ticket](/content/integrations/freshdesk-operations#create-ticket) or [List Tickets](/content/integrations/freshdesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, which is `deleted` once the ticket is deleted.
+
+</TabItem>
+</Tabs>
+
+## Add Note To Ticket
+
+Adds a note to a ticket.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/freshdesk-operations#create-ticket) or [List Tickets](/content/integrations/freshdesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+| Body | The content of the note, in HTML. | string | Required. |
+| Private Note | Select to make the note private, visible only to agents. Clear it to make the note public, which sends it to the requester. | boolean | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the created note: `attachments`, `body`, `body_text`, `created_at`, `id`, `incoming`, `private`, `structured_body`, `support_email`, `ticket_id`, `to_emails`, `updated_at`, and `user_id`.
+
+</TabItem>
+</Tabs>
+
+## Add Reply To Ticket
+
+Sends a reply to the requester of a ticket by email.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/freshdesk-operations#create-ticket) or [List Tickets](/content/integrations/freshdesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+| Body | The content of the reply, in HTML. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the created reply: `attachments`, `bcc_emails`, `body`, `body_text`, `cc_emails`, `created_at`, `from_email`, `id`, `source_additional_info`, `ticket_id`, `to_emails`, `updated_at`, and `user_id`.
+
+</TabItem>
+</Tabs>
+
+## Create Contact
+
+Creates a new contact.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the contact. | string | Required. |
+| Email | The email address of the contact. It must be unique in Freshdesk. | string | Required. |
+| Phone | The phone number of the contact. | string | Required. |
+| Company Id | The ID of the company the contact belongs to. Enter `0` if the contact has no company. To find the company ID, run [List Companies](/content/integrations/freshdesk-operations#list-companies) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the created contact: `active`, `address`, `avatar`, `city`, `company_id`, `contact_type`, `country`, `created_at`, `csat_rating`, `custom_fields`, `deleted`, `description`, `email`, `facebook_id`, `first_name`, `first_seen`, `guest_name`, `guest_profile_pic`, `id`, `job_title`, `language`, `last_name`, `last_seen`, `lists`, `mobile`, `name`, `org_contact_id`, `org_contact_id_str`, `other_companies`, `other_emails`, `other_phone_numbers`, `owner_agent`, `phone`, `preferred_source`, `social_handler`, `state`, `tags`, `time_zone`, `twitter_id`, `unique_external_id`, `updated_at`, `view_all_tickets`, `visitor_id`, and `zipcode`.
+
+</TabItem>
+</Tabs>
+
+## Get Contact
+
+Retrieves the details of a contact by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Contact Id | The ID of the contact. To find the contact ID, run [Create Contact](/content/integrations/freshdesk-operations#create-contact) or [List Contacts](/content/integrations/freshdesk-operations#list-contacts) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the contact details: `active`, `address`, `avatar`, `city`, `company_id`, `contact_type`, `country`, `created_at`, `csat_rating`, `custom_fields`, `description`, `devices`, `email`, `facebook_id`, `first_name`, `first_seen`, `guest_name`, `guest_profile_pic`, `id`, `ip_address`, `job_title`, `language`, `last_name`, `last_seen`, `lists`, `mobile`, `mobile_dialable`, `name`, `org_contact_id`, `org_contact_id_str`, `other_companies`, `other_emails`, `other_phone_numbers`, `owner_agent`, `phone`, `phone_dialable`, `preferred_source`, `social_handler`, `state`, `tags`, `time_zone`, `twitter_id`, `unique_external_id`, `updated_at`, `view_all_tickets`, `visitor_id`, and `zipcode`.
+
+</TabItem>
+</Tabs>
+
+## Update Contact
+
+Updates the name and phone number of a contact.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Contact Id | The ID of the contact. To find the contact ID, run [Create Contact](/content/integrations/freshdesk-operations#create-contact) or [List Contacts](/content/integrations/freshdesk-operations#list-contacts) and copy the `id` from the output. | integer | Required. |
+| Name | The new name of the contact. | string | Required. |
+| Phone | The new phone number of the contact. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the updated contact: `active`, `address`, `avatar`, `city`, `company_id`, `contact_type`, `country`, `created_at`, `csat_rating`, `custom_fields`, `deleted`, `description`, `email`, `facebook_id`, `first_name`, `first_seen`, `guest_name`, `guest_profile_pic`, `id`, `job_title`, `language`, `last_name`, `last_seen`, `lists`, `mobile`, `name`, `org_contact_id`, `org_contact_id_str`, `other_companies`, `other_emails`, `other_phone_numbers`, `owner_agent`, `phone`, `preferred_source`, `social_handler`, `state`, `tags`, `time_zone`, `twitter_id`, `unique_external_id`, `updated_at`, `view_all_tickets`, `visitor_id`, and `zipcode`.
+
+</TabItem>
+</Tabs>
+
+## List Contacts
+
+Lists the contacts, one page at a time.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Page | The page number to return, starting from `1`. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `contacts`, a list of contacts. Each contact has: `active`, `address`, `city`, `company_id`, `contact_type`, `country`, `created_at`, `csat_rating`, `custom_fields`, `description`, `email`, `facebook_id`, `first_name`, `first_seen`, `guest_name`, `guest_profile_pic`, `id`, `ip_address`, `job_title`, `language`, `last_name`, `last_seen`, `mobile`, `mobile_dialable`, `name`, `org_contact_id`, `org_contact_id_str`, `other_companies`, `other_phone_numbers`, `owner_agent`, `phone`, `phone_dialable`, `preferred_source`, `social_handler`, `state`, `time_zone`, `twitter_id`, `unique_external_id`, `updated_at`, `visitor_id`, and `zipcode`.
+
+</TabItem>
+</Tabs>
+
+## List Companies
+
+Lists the companies, one page at a time.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Page | The page number to return, starting from `1`. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `companies`, a list of companies. Each company has: `account_tier`, `created_at`, `custom_fields`, `description`, `domains`, `health_score`, `id`, `industry`, `name`, `note`, `org_company_id`, `owner_agent`, `renewal_date`, and `updated_at`.
+
+</TabItem>
+</Tabs>
+
+## Get Company
+
+Retrieves the details of a company by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Company Id | The ID of the company. To find the company ID, run [List Companies](/content/integrations/freshdesk-operations#list-companies) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the company details: `account_tier`, `created_at`, `custom_fields`, `description`, `domains`, `health_score`, `id`, `industry`, `name`, `note`, `org_company_id`, `org_company_id_str`, `owner_agent`, `renewal_date`, and `updated_at`.
+
+</TabItem>
+</Tabs>
+
+## List Agents
+
+Lists all the agents.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `agents`, a list of agents. Each agent has: `agent_operational_status`, `api_key_enabled`, `available`, `available_since`, `contact`, `created_at`, `deactivated`, `focus_mode`, `freshcaller_agent`, `id`, `last_active_at`, `occasional`, `signature`, `ticket_scope`, `type`, and `updated_at`.
+
+</TabItem>
+</Tabs>

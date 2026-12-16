@@ -1634,6 +1634,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Freshdesk',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/support/freshdesk' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/support/freshdesk-operations',
+                                            label: 'Freshdesk Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {
