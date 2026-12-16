@@ -1,0 +1,130 @@
+---
+slug: "/integrations/trello"
+description: "Learn how to integrate Trello with Orkes Conductor to automate your workflows and manage your Trello boards, lists, and cards directly from Conductor."
+---
+
+# Trello Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Trello with Orkes Conductor lets you build workflows that manage your Trello boards directly from Conductor. With the integration, you can create, retrieve, update, and delete boards, lists, cards, comments, checklists, attachments, and labels, and manage the members of your boards and cards.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the required credentials from Trello.
+2. Configure a new Trello integration in Orkes Conductor.
+3. Use Trello integration in workflows.
+
+## Step 1: Get the Trello credentials
+
+To integrate Trello with Orkes Conductor, you need a Trello API Key and an API Token. The API Key comes from an app that you create in a Trello Workspace, using the Power-Up Admin Portal.
+
+**To get the API Key and Token:**
+
+<ol>
+<li>In Trello, create a Workspace if you don't have one. An app can only be created in a Workspace.</li>
+<li>Go to the <a href="https://trello.com/power-ups/admin">Power-Up Admin Portal</a> and select <strong>New</strong>.</li>
+<li>Select <strong>My app doesn't use Power-up capabilities</strong>. This cannot be changed after the app is created.</li>
+<li>Enter the app name, select your Workspace, and enter the email and the other required details. Select <strong>Create</strong>.</li>
+<li>In the left menu, under <strong>Authorization</strong>, select <strong>Trello Auth</strong>, and then select <strong>Add</strong>.</li>
+<li>Select <strong>Generate a new Trello Auth API key for this app</strong> and copy the <strong>API Key</strong>.</li>
+<li>On the same <strong>API key</strong> page, in the text to the right of the <strong>API key</strong> field, select the <strong>Token</strong> link to manually generate a token for your own Trello account. For more details, see <a href="https://developer.atlassian.com/cloud/trello/guides/rest-api/api-introduction/">Trello's REST API introduction</a>.</li>
+<li>On the authorization page, select <strong>Allow</strong>, and copy the <strong>Token</strong>. Keep the token secret, as it gives access to your Trello account.</li>
+</ol>
+
+## Step 2: Add an integration for Trello
+
+After obtaining the credentials, add a Trello integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Project Management</strong> section, choose <strong>Trello</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| Trello API Key | The API Key from [Step 1](/content/integrations/trello#step-1-get-the-trello-credentials). | Required. | 
+| Trello API Token | The API Token from [Step 1](/content/integrations/trello#step-1-get-the-trello-credentials). | Required. | 
+| Description | A description of the integration. | Required. | 
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Trello integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use Trello integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Trello</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/trello#step-2-add-an-integration-for-trello">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description | 
+| --------- | ----------- | 
+| [List Boards](/content/integrations/trello-operations#list-boards) | Lists the boards you can access, with an optional filter for open, closed, or all boards. | 
+| [Get Board](/content/integrations/trello-operations#get-board) | Retrieves the details of a specific board by its ID. | 
+| [Create Board](/content/integrations/trello-operations#create-board) | Creates a new board. | 
+| [Update Board](/content/integrations/trello-operations#update-board) | Updates the name, description, or archived status of a board. | 
+| [Delete Board](/content/integrations/trello-operations#delete-board) | Deletes a board. | 
+| [Get Board Members](/content/integrations/trello-operations#get-board-members) | Lists the members of a board. | 
+| [Add Member to Board](/content/integrations/trello-operations#add-member-to-board) | Adds a member to a board, or changes their member type. | 
+| [Invite Member to Board](/content/integrations/trello-operations#invite-member-to-board) | Invites a person to a board by email. | 
+| [Remove Member from Board](/content/integrations/trello-operations#remove-member-from-board) | Removes a member from a board. | 
+| [Get Lists](/content/integrations/trello-operations#get-lists) | Lists the lists on a board, with an optional filter for open, closed, or all lists. | 
+| [Get List](/content/integrations/trello-operations#get-list) | Retrieves the details of a specific list by its ID. | 
+| [Create List](/content/integrations/trello-operations#create-list) | Creates a new list on a board. | 
+| [Update List](/content/integrations/trello-operations#update-list) | Updates the name, position, or archived status of a list. | 
+| [Move List](/content/integrations/trello-operations#move-list) | Moves a list to a different position on the board. | 
+| [Archive List](/content/integrations/trello-operations#archive-list) | Archives or unarchives a list. | 
+| [Create Card](/content/integrations/trello-operations#create-card) | Creates a new card on a list. | 
+| [Get Card](/content/integrations/trello-operations#get-card) | Retrieves the details of a specific card by its ID. | 
+| [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) | Lists the cards in a list. | 
+| [Update Card](/content/integrations/trello-operations#update-card) | Updates the name, description, or archived status of a card. | 
+| [Move Card](/content/integrations/trello-operations#move-card) | Moves a card to a different list. | 
+| [Delete Card](/content/integrations/trello-operations#delete-card) | Deletes a card. | 
+| [Add Member to Card](/content/integrations/trello-operations#add-member-to-card) | Adds a member to a card. | 
+| [Remove Member from Card](/content/integrations/trello-operations#remove-member-from-card) | Removes a member from a card. | 
+| [Create Comment](/content/integrations/trello-operations#create-comment) | Adds a comment to a card. | 
+| [Update Comment](/content/integrations/trello-operations#update-comment) | Updates an existing comment on a card. | 
+| [Delete Comment](/content/integrations/trello-operations#delete-comment) | Deletes a comment from a card. | 
+| [Create Checklist](/content/integrations/trello-operations#create-checklist) | Creates a checklist on a card. | 
+| [Get Checklist](/content/integrations/trello-operations#get-checklist) | Retrieves the details of a checklist by its ID. | 
+| [Get Checklists on Card](/content/integrations/trello-operations#get-checklists-on-card) | Lists the checklists on a card. | 
+| [Delete Checklist](/content/integrations/trello-operations#delete-checklist) | Deletes a checklist from a card. | 
+| [Add Checklist Item](/content/integrations/trello-operations#add-checklist-item) | Adds an item to a checklist. | 
+| [Update Checklist Item](/content/integrations/trello-operations#update-checklist-item) | Updates the name, state, or position of an item in a checklist. | 
+| [Delete Checklist Item](/content/integrations/trello-operations#delete-checklist-item) | Deletes an item from a checklist. | 
+| [Get Check Item States](/content/integrations/trello-operations#get-check-item-states) | Lists the checklist items on a card and whether each one is complete. | 
+| [Create Attachment](/content/integrations/trello-operations#create-attachment) | Adds an attachment to a card from a URL. | 
+| [Get Attachment](/content/integrations/trello-operations#get-attachment) | Retrieves the details of a specific attachment on a card. | 
+| [Get Attachments](/content/integrations/trello-operations#get-attachments) | Lists the attachments on a card. | 
+| [Delete Attachment](/content/integrations/trello-operations#delete-attachment) | Deletes an attachment from a card. | 
+| [Create Label](/content/integrations/trello-operations#create-label) | Creates a label on a board. | 
+| [Get Label](/content/integrations/trello-operations#get-label) | Retrieves the details of a label by its ID. | 
+| [Get Board Labels](/content/integrations/trello-operations#get-board-labels) | Lists the labels on a board. | 
+| [Update Label](/content/integrations/trello-operations#update-label) | Updates the name or color of a label. | 
+| [Delete Label](/content/integrations/trello-operations#delete-label) | Deletes a label. | 
+| [Add Label to Card](/content/integrations/trello-operations#add-label-to-card) | Adds a label to a card. | 
+| [Remove Label from Card](/content/integrations/trello-operations#remove-label-from-card) | Removes a label from a card. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Trello Operations Reference](/content/integrations/trello-operations).

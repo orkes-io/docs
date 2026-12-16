@@ -1156,6 +1156,18 @@ const sidebars = {
                                 },
                                 {
                                     type: 'category',
+                                    label: 'Trello',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/project-management/trello' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/project-management/trello-operations',
+                                            label: 'Trello Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Asana',
                                     link: { type: 'doc', id: 'integrations/connected-apps/project-management/asana' },
                                     items: [
