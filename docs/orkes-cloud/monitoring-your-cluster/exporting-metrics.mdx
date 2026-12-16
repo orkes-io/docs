@@ -7,7 +7,7 @@ description: "Learn how to send Orkes Conductor cluster metrics to an external m
 
 You can send **your Conductor cluster's metrics to an external observability platform**, so you can monitor them alongside the rest of your stack. You set this up by adding the platform's connection details to your cluster as application properties. You don't need to change your workflows or workers.
 
-Conductor uses [Micrometer](https://micrometer.io/) to collect metrics, so you can export them to any of the platforms below. In Step 2, you choose your platform from this list and start each property key with its property prefix. For example, to export to Dynatrace, every property key starts with `management.dynatrace.metrics.export`.
+You can export metrics to any of the platforms below. In Step 2, you choose your platform from this list and start each property key with its property prefix. For example, to export to Dynatrace, every property key starts with `management.dynatrace.metrics.export`.
 
 | Platform | Property prefix |
 | --- | --- |
@@ -75,7 +75,7 @@ For the full list of metrics that Conductor publishes, see [Server Metrics](/con
 
 ## Using a different platform
 
-The steps are the same for every platform. Only the properties you add in Step 2 are different. Start each property with your platform's prefix from the table at the top of this page, and set `<property prefix>.enabled` to `true`. To find the other properties for your platform, see the [Micrometer documentation](https://docs.micrometer.io/micrometer/reference/implementations.html). Your platform's documentation explains how to create the API key or token it needs.
+The steps are the same for every platform. Only the properties you add in Step 2 are different. Start each property with your platform's prefix from the table at the top of this page, and set `<property prefix>.enabled` to `true`. Your platform's documentation explains how to create the API key or token it needs.
 
 ## Stopping the export
 
