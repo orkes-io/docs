@@ -1,0 +1,140 @@
+---
+slug: "/integrations/onedrive"
+description: "Learn how to integrate Microsoft OneDrive with Orkes Conductor to automate workflows that interact with your OneDrive and SharePoint files and folders."
+---
+
+# OneDrive Integration with Orkes Conductor
+
+:::info Available since:
+- v5.7.0 and later
+:::
+
+Integrating OneDrive with Orkes Conductor lets you build workflows that interact with your OneDrive and SharePoint document library files and folders using the following operations:
+
+- Upload File
+- Download File
+- List Files
+- Search Files
+- Search Microsoft 365 Files
+- Get File Metadata
+- Get Drive Info
+- Create Folder
+- Move or Rename File
+- Copy File
+- Delete File
+- Create Sharing Link
+- List Permissions
+- List SharePoint Sites
+- List Site Drives
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Microsoft Entra.
+2. Configure a new OneDrive integration in Orkes Conductor.
+3. Use OneDrive integration in workflows.
+
+## Step 1: Get the Microsoft Entra credentials
+
+To integrate OneDrive with Orkes Conductor, you need a Microsoft Entra app registration with delegated Microsoft Graph permissions, and an OAuth refresh token for the account the integration acts as.
+
+**To register the app:**
+
+1. Go to the [Microsoft Entra admin center](https://entra.microsoft.com/) and navigate to **Identity** > **Applications** > **App registrations**.
+2. Select **New registration**.
+3. Enter a name and select the supported account types:
+    - **Accounts in this organizational directory only (Single tenant)**: Only users in your organization can sign in.
+    - **Accounts in any organizational directory (Multitenant)**: Work and school accounts from any organization can sign in.
+    - **Accounts in any organizational directory and personal Microsoft accounts**: Work, school, and personal Microsoft accounts, such as an outlook.com account, can sign in.
+4. Under **Redirect URI**, choose **Web** and enter `https://<YOUR-CONDUCTOR-CLUSTER-URL>/integrations/oauth/callback`.
+5. Select **Register**.
+6. Copy the **Application (client) ID**. For a single-tenant app, also copy the **Directory (tenant) ID**.
+
+**To create a client secret:**
+
+1. In the app registration, go to **Certificates & secrets**.
+2. Select **New client secret**, add a description, and select **Add**.
+3. Copy the secret **Value**.
+
+**To add the Microsoft Graph permissions:**
+
+1. In the app registration, go to **API permissions** and select **Add a permission**.
+2. Select **Microsoft Graph** > **Delegated permissions**.
+3. Add the permissions for the scope option you plan to use, plus `offline_access` and `User.Read`.
+
+| Scope option | Permissions |
+| ------------ | ----------- |
+| Read Only | `offline_access User.Read Files.Read.All Sites.Read.All` |
+| Read & Write | `offline_access User.Read Files.ReadWrite.All Sites.Read.All` |
+| Read & Write + SharePoint Write | `offline_access User.Read Files.ReadWrite.All Sites.ReadWrite.All` |
+
+Complete the OAuth authorization-code flow with the app to get the access token and the refresh token.
+
+## Step 2: Add an integration for OneDrive
+
+After obtaining the credentials, add a OneDrive integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Storage</strong> section, choose <strong>OneDrive</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameters | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Scope | The Microsoft Graph permissions the integration uses. Default is Read & Write. Supported values:<ul><li>Read Only</li><li>Read & Write</li><li>Read & Write + SharePoint Write</li></ul> | Optional. |
+| Tenant ID (Organization) | The Microsoft Entra tenant ID or domain. Enter it based on the account types you selected in [Step 1](/content/integrations/onedrive#step-1-get-the-microsoft-entra-credentials):<ul><li>Single tenant: The Directory (tenant) ID or your tenant domain.</li><li>Multitenant: `organizations`.</li><li>Multitenant and personal Microsoft accounts: `common`.</li></ul> | Optional. |
+| OAuth Client ID | The Application (client) ID of the Microsoft Entra app registration. | Required. |
+| OAuth Client Secret | The client secret value of the app registration, created in [Step 1](/content/integrations/onedrive#step-1-get-the-microsoft-entra-credentials). | Optional. |
+| Access Token | The access token returned by the OAuth flow described in [Step 1](/content/integrations/onedrive#step-1-get-the-microsoft-entra-credentials). | Optional. |
+| Refresh Token | The OAuth refresh token used to renew the access token, returned by the OAuth flow described in [Step 1](/content/integrations/onedrive#step-1-get-the-microsoft-entra-credentials). Microsoft rotates it on every refresh. | Required. |
+| Token Expires At | When the access token expires, in ISO-8601 format or epoch milliseconds. | Optional. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use OneDrive integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use OneDrive integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>OneDrive</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/onedrive#step-2-add-an-integration-for-onedrive">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operations | Description |
+| --------- | ----------- |
+| [Upload File](/content/integrations/onedrive-operations#upload-file) | Create or overwrite a file in OneDrive or a SharePoint document library from text or base64 content. Use this to save reports, exports, or AI-generated documents. Large files automatically use a resumable upload session. |
+| [Download File](/content/integrations/onedrive-operations#download-file) | Download the content of a OneDrive or SharePoint file, returned as UTF-8 text or base64. Use this when a workflow needs to read, analyze, or forward a file. The file size limit is 25 MB. Download Office documents as base64. |
+| [List Files](/content/integrations/onedrive-operations#list-files) | List the files and folders inside a OneDrive or SharePoint folder. Use this to browse a directory, find a file to process, or check what a folder contains. Defaults to the root of the signed-in user's OneDrive. |
+| [Search Files](/content/integrations/onedrive-operations#search-files) | Search a single OneDrive or SharePoint document library for files and folders whose name, metadata, or content match a query. Use this when you know roughly what a file is called or contains but not where it is. |
+| [Search Microsoft 365 Files](/content/integrations/onedrive-operations#search-microsoft-365-files) | Search across every OneDrive and SharePoint location the signed-in user can access, including files other people shared with them, using the Microsoft Search API. Use this to find documents when you do not know which drive they are in. Supports KQL, for example `budget filetype:xlsx`. |
+| [Get File Metadata](/content/integrations/onedrive-operations#get-file-metadata) | Get the metadata of a OneDrive or SharePoint file or folder: size, type, owner, timestamps, web URL, and parent folder. Use this to confirm that a file exists or to look up its ID before acting on it. |
+| [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) | Get the details of a OneDrive drive or a SharePoint document library, including the owner and storage quota. Use this to check the remaining space before uploading or to find a drive's web URL. |
+| [Create Folder](/content/integrations/onedrive-operations#create-folder) | Create a folder in OneDrive or a SharePoint document library. Use this to set up a place for workflow outputs or to organize files by project, customer, or date. |
+| [Move or Rename File](/content/integrations/onedrive-operations#move-or-rename-file) | Move a file or folder to another folder, rename it, or do both within the same drive. Use this to file processed documents into an archive folder or to apply a naming convention. |
+| [Copy File](/content/integrations/onedrive-operations#copy-file) | Copy a file or folder to another folder, optionally in a different drive or SharePoint library. Use this to duplicate templates or hand off a copy without moving the original. Copying runs asynchronously, and the output includes a monitor URL. |
+| [Delete File](/content/integrations/onedrive-operations#delete-file) | Delete a file or folder from OneDrive or SharePoint. The item goes to the recycle bin. Use this to clean up temporary files after a workflow finishes. |
+| [Create Sharing Link](/content/integrations/onedrive-operations#create-sharing-link) | Create a view or edit sharing link for a OneDrive or SharePoint file or folder. Use this when a workflow needs to send someone a link to a document. |
+| [List Permissions](/content/integrations/onedrive-operations#list-permissions) | List who has access to a OneDrive or SharePoint file or folder, including sharing links. Use this to audit sharing before sending a document externally. |
+| [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) | Find SharePoint sites by keyword. Use this to look up the site ID needed to work with a team's document library. |
+| [List Site Drives](/content/integrations/onedrive-operations#list-site-drives) | List the document libraries (drives) in a SharePoint site. Use this to get the drive ID of a specific library, such as `Documents` or `Shared Documents`. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the input and output parameters of each operation, refer to the [OneDrive operations reference](/content/integrations/onedrive-operations).

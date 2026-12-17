@@ -1662,6 +1662,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Storage',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Storage',
+                                slug: '/category/integrations/storage',
+                                description: 'Learn how to connect file storage platforms to manage files and folders from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'OneDrive',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/storage/onedrive' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/storage/onedrive-operations',
+                                            label: 'OneDrive Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Support',
                             link: {
                                 type: 'generated-index',
