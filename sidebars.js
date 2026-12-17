@@ -1494,6 +1494,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'CI/CD',
+                            link: {
+                                type: 'generated-index',
+                                title: 'CI/CD',
+                                slug: '/category/integrations/cicd',
+                                description: 'Learn how to connect CI/CD platforms to manage pipelines, workflows, and jobs from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'CircleCI',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/cicd/circleci' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/cicd/circleci-operations',
+                                            label: 'CircleCI Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'CRM',
                             link: {
                                 type: 'generated-index',

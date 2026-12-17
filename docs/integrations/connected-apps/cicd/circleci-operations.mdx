@@ -1,0 +1,308 @@
+---
+slug: "/integrations/circleci-operations"
+description: "Look up the input and output parameters for each operation available in the CircleCI integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# CircleCI Operations Reference
+
+Orkes Conductor integrates with CircleCI to let you manage pipelines, workflows, jobs, and insights directly from your workflows. Once you configure the CircleCI integration, you can use the following operations to inspect and control your CI/CD runs without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [CircleCI integration](/content/integrations/circleci).
+
+## Get Project
+
+Retrieves the details of a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Slug | The slug of the project, in the format `vcs-slug/org-name/repo-name`, for example `gh/my-org/my-repo`. For projects created with the CircleCI GitHub App or GitLab, use `circleci/org-id/project-id`. To get it, open the project in CircleCI, go to **Project Settings**, and copy the slug from the project overview. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `organizationId`, `organizationName`, `slug`, `vcsInfo`, and `additionalData`, which holds the raw project details: `id`, `name`, `organization_id`, `organization_name`, `organization_slug`, `slug`, and `vcs_info`.
+
+</TabItem>
+</Tabs>
+
+## List Project Environment Variables
+
+Lists the environment variables of a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Slug | The slug of the project, in the format `vcs-slug/org-name/repo-name`, for example `gh/my-org/my-repo`. For projects created with the CircleCI GitHub App or GitLab, use `circleci/org-id/project-id`. To get it, open the project in CircleCI, go to **Project Settings**, and copy the slug from the project overview. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items` and `nextPageToken`. Each item holds the details of an environment variable: `created_at`, `name`, and `value`, which CircleCI masks.
+
+</TabItem>
+</Tabs>
+
+## List Pipelines
+
+Lists the recent pipelines of a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Slug | The slug of the project, in the format `vcs-slug/org-name/repo-name`, for example `gh/my-org/my-repo`. For projects created with the CircleCI GitHub App or GitLab, use `circleci/org-id/project-id`. To get it, open the project in CircleCI, go to **Project Settings**, and copy the slug from the project overview. | string | Required. |
+| Branch | The name of the branch to list the pipelines for. | string | Optional. |
+| Page Token | The token for the next page of results. To get it, run List Pipelines and copy the `nextPageToken` from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items` and `nextPageToken`. Each item holds the details of a pipeline: `created_at`, `errors`, `id`, `number`, `project_slug`, `state`, `trigger`, `trigger_parameters`, `updated_at`, and `warnings`.
+
+</TabItem>
+</Tabs>
+
+## Get Pipeline
+
+Retrieves the details of a pipeline by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Pipeline Id | The ID of the pipeline. To get it, run [List Pipelines](/content/integrations/circleci-operations#list-pipelines) and copy the `id` of the pipeline from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `createdAt`, `id`, `number`, `state`, `updatedAt`, and `additionalData`, which holds the raw pipeline details: `created_at`, `errors`, `id`, `number`, `project_slug`, `state`, `trigger`, `trigger_parameters`, `updated_at`, and `warnings`.
+
+</TabItem>
+</Tabs>
+
+## Get Pipeline Config
+
+Retrieves the configuration of a pipeline.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Pipeline Id | The ID of the pipeline. To get it, run [List Pipelines](/content/integrations/circleci-operations#list-pipelines) and copy the `id` of the pipeline from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `compiled`, `source`, and `additionalData`, which holds `compiled`, `compiled_setup_config`, `setup_config`, and `source`.
+
+</TabItem>
+</Tabs>
+
+## Trigger Pipeline
+
+Triggers a new pipeline for a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Slug | The slug of the project, in the format `vcs-slug/org-name/repo-name`, for example `gh/my-org/my-repo`. For projects created with the CircleCI GitHub App or GitLab, use `circleci/org-id/project-id`. To get it, open the project in CircleCI, go to **Project Settings**, and copy the slug from the project overview. | string | Required. |
+| Branch | The name of the branch to trigger the pipeline on. | string | Optional. |
+| Tag | The name of the tag to trigger the pipeline on. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `createdAt`, `id`, `number`, `state`, and `additionalData`.
+
+</TabItem>
+</Tabs>
+
+## Get Workflow
+
+Retrieves the details of a workflow by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workflow Id | The ID of the workflow. To get it, open the pipeline in CircleCI, select the workflow, and copy the `workflowId` value from the page URL. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `createdAt`, `id`, `name`, `status`, `stoppedAt`, and `additionalData`, which holds the raw workflow details: `created_at`, `id`, `name`, `pipeline_id`, `pipeline_number`, `project_slug`, `started_by`, `status`, and `stopped_at`.
+
+</TabItem>
+</Tabs>
+
+## List Workflow Jobs
+
+Lists the jobs of a workflow.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workflow Id | The ID of the workflow. To get it, open the pipeline in CircleCI, select the workflow, and copy the `workflowId` value from the page URL. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items` and `nextPageToken`. Each item holds the details of a job: `dependencies`, `id`, `job_number`, `name`, `project_slug`, `requires`, `started_at`, `status`, `stopped_at`, and `type`.
+
+</TabItem>
+</Tabs>
+
+## Cancel Workflow
+
+Cancels a running workflow.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workflow Id | The ID of the workflow. To get it, open the pipeline in CircleCI, select the workflow, and copy the `workflowId` value from the page URL. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `message` and `additionalData`, which holds `message`.
+
+</TabItem>
+</Tabs>
+
+## Rerun Workflow
+
+Reruns a workflow from the beginning.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workflow Id | The ID of the workflow. To get it, open the pipeline in CircleCI, select the workflow, and copy the `workflowId` value from the page URL. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `message`, `workflowId`, which is the ID of the new workflow run, and `additionalData`, which holds `workflow_id`.
+
+</TabItem>
+</Tabs>
+
+## Get Job
+
+Retrieves the details of a job by its number.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Slug | The slug of the project, in the format `vcs-slug/org-name/repo-name`, for example `gh/my-org/my-repo`. For projects created with the CircleCI GitHub App or GitLab, use `circleci/org-id/project-id`. To get it, open the project in CircleCI, go to **Project Settings**, and copy the slug from the project overview. | string | Required. |
+| Job Number | The number of the job. To get it, run [List Workflow Jobs](/content/integrations/circleci-operations#list-workflow-jobs) and copy the `job_number` of the job from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `name`, `startedAt`, `status`, `stoppedAt`, and `additionalData`, which holds the raw job details: `contexts`, `created_at`, `duration`, `executor`, `latest_workflow`, `messages`, `name`, `number`, `organization`, `parallel_runs`, `parallelism`, `pipeline`, `project`, `queued_at`, `started_at`, `status`, `stopped_at`, and `web_url`.
+
+</TabItem>
+</Tabs>
+
+## Get Job Artifacts
+
+Lists the artifacts of a job.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Slug | The slug of the project, in the format `vcs-slug/org-name/repo-name`, for example `gh/my-org/my-repo`. For projects created with the CircleCI GitHub App or GitLab, use `circleci/org-id/project-id`. To get it, open the project in CircleCI, go to **Project Settings**, and copy the slug from the project overview. | string | Required. |
+| Job Number | The number of the job. To get it, run [List Workflow Jobs](/content/integrations/circleci-operations#list-workflow-jobs) and copy the `job_number` of the job from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items` and `nextPageToken`. Each item holds the details of an artifact: `node_index`, `path`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Get Job Tests
+
+Retrieves the test results of a job.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Slug | The slug of the project, in the format `vcs-slug/org-name/repo-name`, for example `gh/my-org/my-repo`. For projects created with the CircleCI GitHub App or GitLab, use `circleci/org-id/project-id`. To get it, open the project in CircleCI, go to **Project Settings**, and copy the slug from the project overview. | string | Required. |
+| Job Number | The number of the job. To get it, run [List Workflow Jobs](/content/integrations/circleci-operations#list-workflow-jobs) and copy the `job_number` of the job from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items` and `nextPageToken`. Each item holds the details of a test: `classname`, `message`, `name`, `result`, `run_time`, and `source`.
+
+</TabItem>
+</Tabs>
+
+## Get Workflow Insights
+
+Retrieves the summary metrics of the workflows in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Slug | The slug of the project, in the format `vcs-slug/org-name/repo-name`, for example `gh/my-org/my-repo`. For projects created with the CircleCI GitHub App or GitLab, use `circleci/org-id/project-id`. To get it, open the project in CircleCI, go to **Project Settings**, and copy the slug from the project overview. | string | Required. |
+| Branch | The name of the branch. If left empty, the default branch of the project is used. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items` and `additionalData`.
+
+</TabItem>
+</Tabs>
+
+## Get Job Insights
+
+Retrieves the job metrics of a workflow in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Slug | The slug of the project, in the format `vcs-slug/org-name/repo-name`, for example `gh/my-org/my-repo`. For projects created with the CircleCI GitHub App or GitLab, use `circleci/org-id/project-id`. To get it, open the project in CircleCI, go to **Project Settings**, and copy the slug from the project overview. | string | Required. |
+| Workflow Name | The name of the workflow, as defined in your CircleCI configuration. | string | Required. |
+| Branch | The name of the branch. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items` and `additionalData`.
+
+</TabItem>
+</Tabs>
