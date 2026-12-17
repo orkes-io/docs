@@ -1,0 +1,110 @@
+---
+slug: "/integrations/gmail"
+description: "Learn how to integrate Gmail V3 with Orkes Conductor to automate your workflows and manage your Gmail messages, threads, drafts, and labels directly from Conductor."
+---
+
+# Gmail V3 Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Gmail V3 with Orkes Conductor lets you build workflows that manage a Gmail mailbox directly from Conductor. With the integration, you can send emails, reply to messages, create and manage drafts, list, read, trash, and delete messages and threads, mark messages as read or unread, and create and manage labels.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Set up a Google OAuth client.
+2. Configure a new Gmail V3 integration in Orkes Conductor.
+3. Use Gmail V3 integration in workflows.
+
+## Step 1: Set up a Google OAuth client
+
+To integrate Gmail V3 with Orkes Conductor, you need the Client ID and Client Secret of a Google OAuth client.
+
+**To set up the OAuth client:**
+
+<ol>
+<li>Go to the <a href="https://console.cloud.google.com/">Google Cloud Console</a> and select or create a project.</li>
+<li>Go to <strong>APIs &amp; Services</strong> &gt; <strong>Library</strong>, search for <strong>Gmail API</strong>, and select <strong>Enable</strong>.</li>
+<li>Go to <strong>Google Auth Platform</strong> and configure the consent screen. Enter an app name and a support email, choose <strong>External</strong> as the audience, and enter a contact email.</li>
+<li>Under <strong>Audience</strong>, add the Google account you will authorize with as a user.</li>
+<li>Under <strong>Clients</strong>, select <strong>Create client</strong> and choose <strong>Web application</strong> as the application type.</li>
+<li>Under <strong>Authorized redirect URIs</strong>, select <strong>Add URI</strong> and enter <code>https://&lt;YOUR-CONDUCTOR-CLUSTER-URL&gt;/integrations/oauth/callback</code>.</li>
+<li>Select <strong>Create</strong>, then copy the <strong>Client ID</strong> and <strong>Client Secret</strong>.</li>
+</ol>
+
+## Step 2: Add an integration for Gmail V3
+
+After setting up the OAuth client, add a Gmail V3 integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Productivity</strong> section, choose <strong>Gmail-v3</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Scope | The level of access that Conductor gets to the mailbox. Choose one of the following:<ul><li>**Read**: Read-only access to the mailbox.<ul><li>Allows: List Messages, Get Message, Get Many Drafts, List Labels.</li></ul></li><li>**Compose**: Send emails and manage drafts.<ul><li>Allows: Send Email, Create Draft, Get Many Drafts, Delete Draft.</li></ul></li><li>**Modify**: Read and change messages, threads, drafts, and labels.<ul><li>Allows: All operations except Delete Message.</li></ul></li><li>**Full Access**: Full control of the mailbox, including permanent deletes.<ul><li>Allows: All operations.</li></ul></li></ul>An operation that the selected scope does not allow fails with a Google `403 Forbidden` error. | Required. |
+| OAuth Client ID | The Client ID from [Step 1](/content/integrations/gmail#step-1-set-up-a-google-oauth-client). | Required. |
+| OAuth Client Secret | The Client Secret from [Step 1](/content/integrations/gmail#step-1-set-up-a-google-oauth-client). | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Authorize</strong>. Conductor takes you to the Google consent screen. Sign in with your Google account and allow access. The integration is saved automatically once you give consent.</li>
+</ol>
+
+## Step 3: Use Gmail V3 integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use Gmail V3 integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Gmail-v3</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/gmail#step-2-add-an-integration-for-gmail-v3">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description | 
+| --------- | ----------- | 
+| [Send Email](/content/integrations/gmail-operations#send-email) | Sends an email from the authorized account. | 
+| [Create Draft](/content/integrations/gmail-operations#create-draft) | Creates a draft email without sending it. | 
+| [Get Draft](/content/integrations/gmail-operations#get-draft) | Retrieves a draft by its ID. | 
+| [Get Many Drafts](/content/integrations/gmail-operations#get-many-drafts) | Lists the drafts. | 
+| [Delete Draft](/content/integrations/gmail-operations#delete-draft) | Permanently deletes a draft. | 
+| [List Messages](/content/integrations/gmail-operations#list-messages) | Lists the IDs of the messages that match an optional search query. | 
+| [Get Message](/content/integrations/gmail-operations#get-message) | Retrieves a message by its ID. | 
+| [Trash Message](/content/integrations/gmail-operations#trash-message) | Moves a message to the trash. | 
+| [Delete Message](/content/integrations/gmail-operations#delete-message) | Permanently deletes a message. | 
+| [Add Label to Message](/content/integrations/gmail-operations#add-label-to-message) | Adds labels to a message. | 
+| [Remove Label from Message](/content/integrations/gmail-operations#remove-label-from-message) | Removes labels from a message. | 
+| [Mark as Read](/content/integrations/gmail-operations#mark-as-read) | Marks a message as read by removing its `UNREAD` label. | 
+| [Mark as Unread](/content/integrations/gmail-operations#mark-as-unread) | Marks a message as unread by adding the `UNREAD` label. | 
+| [Reply to Message](/content/integrations/gmail-operations#reply-to-message) | Sends a reply to a message, in the same thread. | 
+| [List Labels](/content/integrations/gmail-operations#list-labels) | Lists all the labels, both system and user labels. | 
+| [Create Label](/content/integrations/gmail-operations#create-label) | Creates a label. | 
+| [Get Label](/content/integrations/gmail-operations#get-label) | Retrieves a label by its ID. | 
+| [Delete Label](/content/integrations/gmail-operations#delete-label) | Deletes a label. | 
+| [Get Thread](/content/integrations/gmail-operations#get-thread) | Retrieves a thread by its ID. | 
+| [Get Many Threads](/content/integrations/gmail-operations#get-many-threads) | Lists the threads that match an optional search query. | 
+| [Add Label to Thread](/content/integrations/gmail-operations#add-label-to-thread) | Adds labels to a thread. | 
+| [Remove Label from Thread](/content/integrations/gmail-operations#remove-label-from-thread) | Removes labels from a thread. | 
+| [Trash Thread](/content/integrations/gmail-operations#trash-thread) | Moves a thread to the trash. | 
+| [Untrash Thread](/content/integrations/gmail-operations#untrash-thread) | Restores a thread from the trash. | 
+| [Delete Thread](/content/integrations/gmail-operations#delete-thread) | Permanently deletes a thread. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Gmail V3 Operations Reference](/content/integrations/gmail-operations).

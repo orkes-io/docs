@@ -1106,6 +1106,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Gmail V3',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/productivity/gmail' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/productivity/gmail-operations',
+                                            label: 'Gmail V3 Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {
