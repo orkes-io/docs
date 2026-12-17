@@ -1514,6 +1514,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Pipedrive',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/crm/pipedrive' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/crm/pipedrive-operations',
+                                            label: 'Pipedrive Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {
