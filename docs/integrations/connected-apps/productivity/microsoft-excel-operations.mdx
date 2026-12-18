@@ -1,0 +1,312 @@
+---
+slug: "/integrations/microsoft-excel-operations"
+description: "Look up the input and output parameters for each operation available in the Microsoft Excel integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Microsoft Excel Operations Reference
+
+Orkes Conductor integrates with Microsoft Excel to let you read, write, and organize data in Excel workbooks stored in OneDrive or SharePoint directly from workflows. Once you configure the Microsoft Excel integration, you can use the following operations to create workbooks, manage worksheets, read and write ranges, and work with tables, without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Microsoft Excel integration](/content/integrations/microsoft-excel).
+
+## Create Workbook
+
+Create a new, empty Excel workbook (.xlsx) in OneDrive or SharePoint. Use this when a workflow needs a fresh spreadsheet to hold tabular output before writing ranges or tables into it. The operation fails if a file with the same name already exists in the folder.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| File Name | The name of the file. The `.xlsx` extension is added if missing. | string | Required. |
+| Folder Path | The folder to create the file in, from the root of the drive, for example `Reports/2026`. If left empty, creates the file in the root of the drive. | string | Optional. |
+| Folder Id | The ID of the folder to create the file in. Takes precedence over Folder Path. | string | Optional. |
+| Worksheet Name | The name of the first worksheet. Default is `Sheet1`. | string | Optional. |
+| Drive Id | The ID of the drive to create the file in. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the following fields: `id`, `name`, `webUrl`, `driveId`, `parentId`, and `worksheet`.
+
+</TabItem>
+</Tabs>
+
+## List Worksheets
+
+List the worksheets (tabs) in an Excel workbook. Use this to discover sheet names before reading or writing ranges.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `worksheets` and `count`. Each worksheet has the following fields: `id`, `name`, `position`, and `visibility`.
+
+</TabItem>
+</Tabs>
+
+## Add Worksheet
+
+Add a new worksheet (tab) to an Excel workbook. Use this when you need a fresh tab for a new dataset or report section.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Name | The name of the new worksheet. Excel assigns a default name if left empty. The name must be unique in the workbook, at most 31 characters, and cannot contain `\ / ? * [ ] :`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the worksheet with the following fields: `id`, `name`, `position`, and `visibility`.
+
+</TabItem>
+</Tabs>
+
+## Delete Worksheet
+
+Delete a worksheet (tab) from an Excel workbook. Use this when a tab is no longer needed. A workbook must keep at least one visible worksheet, so deleting the last one fails.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Worksheet | The name of the worksheet, for example `Sheet1`. To get the name, run [List Worksheets](/content/integrations/microsoft-excel-operations#list-worksheets) and copy the `name` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the following fields: `name` and `deleted`.
+
+</TabItem>
+</Tabs>
+
+## Read Range
+
+Read cell values from an Excel worksheet range. Use this when spreadsheet data is needed as input or context for downstream workflow steps.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Worksheet | The name of the worksheet, for example `Sheet1`. To get the name, run [List Worksheets](/content/integrations/microsoft-excel-operations#list-worksheets) and copy the `name` from the output. | string | Required. |
+| Address | The range to read, for example `A1:D20`, `B2`, or `1:1` for a whole row. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the following fields: `address`, `rowCount`, `columnCount`, and `values`.
+
+</TabItem>
+</Tabs>
+
+## Get Used Range
+
+Read every populated cell in an Excel worksheet without knowing its size in advance. Use this to load an entire sheet or find where the data ends.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Worksheet | The name of the worksheet, for example `Sheet1`. To get the name, run [List Worksheets](/content/integrations/microsoft-excel-operations#list-worksheets) and copy the `name` from the output. | string | Required. |
+| Values Only | Whether to ignore cells that are empty but formatted, such as a colored background. If `true`, the range ends at the last cell that holds a value. Default is `true`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the following fields: `address`, `rowCount`, `columnCount`, and `values`.
+
+</TabItem>
+</Tabs>
+
+## Write Range
+
+Write a 2D array of values into an Excel worksheet, starting at a cell or covering a range. Use this to overwrite a block of cells with computed results. Values starting with `=` are entered as formulas. Excel converts values the way it does when you type them, so `3` becomes the number 3, `true` becomes a Boolean, and `007` becomes 7.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Worksheet | The name of the worksheet, for example `Sheet1`. To get the name, run [List Worksheets](/content/integrations/microsoft-excel-operations#list-worksheets) and copy the `name` from the output. | string | Required. |
+| Address | The top-left cell, for example `A1`, or the full range to write. A single cell expands to the size of Values. | string | Required. |
+| Values | The values to write, as an array of rows. Rows shorter than the longest row are padded, and the padded cells are left unchanged. | array | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the following fields: `address`, `rowCount`, `columnCount`, and `values`.
+
+</TabItem>
+</Tabs>
+
+## Append Rows
+
+Append rows below the last populated row of an Excel worksheet. Use this to log events, metrics, or AI-generated outputs at the bottom of a sheet that is not formatted as a table. For a table, use [Append Table Rows](/content/integrations/microsoft-excel-operations#append-table-rows). Rows appended by tasks that run in parallel can land in separate rows, so run appends to the same sheet one after another. Excel converts values the way it does when you type them.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Worksheet | The name of the worksheet, for example `Sheet1`. To get the name, run [List Worksheets](/content/integrations/microsoft-excel-operations#list-worksheets) and copy the `name` from the output. | string | Required. |
+| Values | The rows to append, as an array of rows. | array | Required. |
+| Start Column | The column letter to start writing in, for example `B`. Uses the first column of the used range, or `A` for an empty sheet, when empty. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the following fields: `updatedAddress` and `rowsAppended`.
+
+</TabItem>
+</Tabs>
+
+## Clear Range
+
+Clear values, formatting, or both from an Excel worksheet range. Use this to reset a region before writing fresh data.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Worksheet | The name of the worksheet, for example `Sheet1`. To get the name, run [List Worksheets](/content/integrations/microsoft-excel-operations#list-worksheets) and copy the `name` from the output. | string | Required. |
+| Address | The range to clear, for example `A1:D20`. | string | Required. |
+| Apply To | What to clear. Default is `Contents`. Supported values:<ul><li>`Contents`: Clears the values and formulas.</li><li>`Formats`: Clears the formatting.</li><li>`All`: Clears both.</li></ul> | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the following fields: `address`, `applyTo`, and `cleared`.
+
+</TabItem>
+</Tabs>
+
+## List Tables
+
+List the Excel tables in a workbook. Use this to find the table name to read from or append to.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Worksheet | The name of a worksheet. Lists only the tables on that worksheet. Lists the tables of the whole workbook when empty. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `tables` and `count`. Each table has the following fields: `id`, `name`, `showHeaders`, `showTotals`, and `style`.
+
+</TabItem>
+</Tabs>
+
+## Create Table
+
+Convert a worksheet range into an Excel table, optionally naming it. Use this to set up a structured table that rows can be appended to and read back as records.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Worksheet | The name of the worksheet, for example `Sheet1`. To get the name, run [List Worksheets](/content/integrations/microsoft-excel-operations#list-worksheets) and copy the `name` from the output. | string | Required. |
+| Address | The range to convert, for example `A1:C4`. | string | Required. |
+| Has Headers | Whether the first row of the range holds the column headers. Default is `true`. | boolean | Optional. |
+| Name | The name of the table. Excel assigns a name such as `Table1` when empty. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the table with the following fields: `id`, `name`, `showHeaders`, `showTotals`, and `style`.
+
+</TabItem>
+</Tabs>
+
+## Get Table Rows
+
+Read the rows of an Excel table, returned both as raw arrays and as records keyed by the column headers. Use this to load structured data, such as a list of customers or orders, for downstream steps.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Table | The name or ID of the table. To get it, run [List Tables](/content/integrations/microsoft-excel-operations#list-tables) and copy the `name` or `id` from the output. | string | Required. |
+| Max Rows | The maximum number of rows to return. Default is 500. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the following fields: `table`, `headers`, `rows`, `records`, `count`, and `hasMore`. `hasMore` is `true` when the table has more rows than Max Rows.
+
+</TabItem>
+</Tabs>
+
+## Append Table Rows
+
+Add one or more rows to the end of an Excel table. Use this to record new entries, such as orders, tickets, or survey responses, in a structured table. Each row must have one value per table column. Rows appended by tasks that run in parallel can land in separate rows, so run appends to the same table one after another.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Workbook Id | The ID of the workbook file. Provide Workbook Id or Workbook Path. To get the ID, run [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) and copy the `id` from the output. | string | Optional. |
+| Workbook Path | The path of the workbook from the root of the drive, for example `Reports/Sales.xlsx`. Provide Workbook Id or Workbook Path. | string | Optional. |
+| Drive Id | The ID of the drive that holds the workbook. Uses the signed-in user's OneDrive when empty. | string | Optional. |
+| Table | The name or ID of the table. To get it, run [List Tables](/content/integrations/microsoft-excel-operations#list-tables) and copy the `name` or `id` from the output. | string | Required. |
+| Values | The rows to add, as an array of rows with one value per table column. | array | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the following fields: `table`, `firstRowIndex`, and `rowsAppended`.
+
+</TabItem>
+</Tabs>

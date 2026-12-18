@@ -1048,6 +1048,18 @@ const sidebars = {
                                 },
                                 {
                                     type: 'category',
+                                    label: 'Microsoft Excel',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/productivity/microsoft-excel' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/productivity/microsoft-excel-operations',
+                                            label: 'Microsoft Excel Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Notion',
                                     link: { type: 'doc', id: 'integrations/connected-apps/productivity/notion' },
                                     items: [
