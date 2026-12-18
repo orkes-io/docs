@@ -1,0 +1,298 @@
+---
+slug: "/integrations/bitbucket-operations"
+description: "Look up the input and output parameters for each operation available in the Bitbucket integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Bitbucket Operations Reference
+
+Orkes Conductor integrates with Bitbucket to let you manage repositories, pull requests, branches, commits, and pipelines directly from your workflows. Once you configure the Bitbucket integration, you can use the following operations to interact with your Bitbucket Cloud resources without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Bitbucket integration](/content/integrations/bitbucket).
+
+## List Repositories
+
+Lists the repositories in the workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Page Len | Maximum number of results. Defaults to 10. The maximum value is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of repositories, where each entry includes `uuid`, `slug`, `name`, `fullName`, `isPrivate`, `description`, `createdOn`, `scm`, along with `size` and `page`.
+
+</TabItem>
+</Tabs>
+
+## Get Repository
+
+Retrieves the details of a repository.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the repository details, including `uuid`, `slug`, `name`, `fullName`, `isPrivate`, `description`, `createdOn`, `scm`.
+
+</TabItem>
+</Tabs>
+
+## Create Repository
+
+Creates a new repository in the workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the new repository. It must be lowercase and alphanumeric, and can contain underscores, dashes, and dots. | string | Required. |
+| Description | A description of the repository. | string | Optional. |
+| Is Private | Whether the repository is private. | boolean | Required. |
+| Scm | The source control type. Supported value: `git`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the new repository, including `uuid`, `slug`, `name`, `fullName`, `isPrivate`, `scm`.
+
+</TabItem>
+</Tabs>
+
+## List Pull Requests
+
+Lists the pull requests in a repository.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+| State | Filters the pull requests by state. Supported values:<ul><li>OPEN</li><li>MERGED</li><li>DECLINED</li><li>SUPERSEDED</li></ul> | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of pull requests, where each entry includes `id`, `title`, `state`, `sourceBranch`, `destinationBranch`, `authorDisplayName`, `createdOn`, along with `size`.
+
+</TabItem>
+</Tabs>
+
+## Get Pull Request
+
+Retrieves the details of a pull request.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+| Pull Request Id | The ID of the pull request, as returned by [Create Pull Request](#create-pull-request) or [List Pull Requests](#list-pull-requests). You can also find it in the pull request URL in Bitbucket, after `pull-requests/`. For example, in `https://bitbucket.org/my-workspace/my-repo/pull-requests/5`, the ID is `5`. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the pull request details, including `id`, `title`, `state`, `sourceBranch`, `destinationBranch`, `authorDisplayName`, `createdOn`.
+
+</TabItem>
+</Tabs>
+
+## Create Pull Request
+
+Creates a new pull request.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+| Title | The title of the pull request. | string | Required. |
+| Description | A description of the pull request. | string | Optional. |
+| Source Branch | The name of the source branch. | string | Required. |
+| Destination Branch | The name of the destination branch. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the new pull request, including `id`, `title`, `state`, `sourceBranch`, `destinationBranch`.
+
+</TabItem>
+</Tabs>
+
+## Update Pull Request
+
+Updates the title or description of a pull request.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+| Pull Request Id | The ID of the pull request, as returned by [Create Pull Request](#create-pull-request) or [List Pull Requests](#list-pull-requests). You can also find it in the pull request URL in Bitbucket, after `pull-requests/`. For example, in `https://bitbucket.org/my-workspace/my-repo/pull-requests/5`, the ID is `5`. | integer | Required. |
+| Title | The new title of the pull request. | string | Optional. |
+| Description | The new description of the pull request. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated pull request, including `id`, `title`, `description`, `state`.
+
+</TabItem>
+</Tabs>
+
+## Merge Pull Request
+
+Merges a pull request.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+| Pull Request Id | The ID of the pull request, as returned by [Create Pull Request](#create-pull-request) or [List Pull Requests](#list-pull-requests). You can also find it in the pull request URL in Bitbucket, after `pull-requests/`. For example, in `https://bitbucket.org/my-workspace/my-repo/pull-requests/5`, the ID is `5`. | integer | Required. |
+| Merge Strategy | The merge strategy. Supported values:<ul><li>merge_commit</li><li>squash</li><li>fast_forward</li></ul> | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` and `pullRequestId`.
+
+</TabItem>
+</Tabs>
+
+## List Commits
+
+Lists the commits in a repository.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+| Branch Name | The name of the branch. Defaults to the main branch of the repository. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of commits, where each entry includes `hash`, `message`, `authorName`, `date`.
+
+</TabItem>
+</Tabs>
+
+## Get Commit
+
+Retrieves a specific commit by its hash.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+| Commit Hash | The hash of the commit. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the commit details, including `hash`, `message`, `authorName`, `date`.
+
+</TabItem>
+</Tabs>
+
+## List Branches
+
+Lists the branches in a repository.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of branches, where each entry includes `name`, `targetHash`, `targetMessage`, `targetDate`, along with `size`.
+
+</TabItem>
+</Tabs>
+
+## Create Branch
+
+Creates a new branch.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+| Branch Name | The name of the new branch. | string | Required. |
+| Target | The branch name or commit hash to create the branch from. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the new branch, including `name`, `targetHash`, `type`.
+
+</TabItem>
+</Tabs>
+
+## List Pipelines
+
+Lists the pipelines in a repository.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of pipelines, where each entry includes `uuid`, `buildNumber`, `state`, `createdOn`, `completedOn`, along with `size`.
+
+</TabItem>
+</Tabs>
+
+## Trigger Pipeline
+
+Triggers a new pipeline on a branch. Pipelines must be enabled in the repository, and the branch must contain a `bitbucket-pipelines.yml` file.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Repo Slug | The slug of the repository, which appears in the repository URL. | string | Required. |
+| Branch Name | The name of the branch to run the pipeline on. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the new pipeline, including `uuid`, `buildNumber`, `state`, `createdOn`.
+
+</TabItem>
+</Tabs>

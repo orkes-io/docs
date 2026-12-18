@@ -1601,21 +1601,6 @@ function insertAfterIntro(body, addition) {
   return body.replace(match[0], `${match[0]}${cleanAddition}\n\n`);
 }
 
-const CONNECTED_APPS_NOTE = [
-  '!!! note "Connected Apps must be enabled on your cluster"',
-  "",
-  "    Connected Apps are enabled per cluster. If **Integrations > Connected Apps** is not in",
-  "    the left navigation, contact Orkes support to enable it before following these steps.",
-].join("\n");
-
-// Every connected-app guide page (not the *-operations references) gets the
-// enablement note right after its "Available since" admonition.
-function injectConnectedAppsNote(body, sourceRel) {
-  if (!sourceRel.startsWith("integrations/connected-apps/")) return body;
-  if (/-operations\.mdx?$/.test(sourceRel)) return body;
-  return insertAfterIntro(body, CONNECTED_APPS_NOTE);
-}
-
 function insertBeforeHeading(body, heading, addition) {
   const cleanAddition = addition.trim();
   if (!cleanAddition) return body;
@@ -1685,6 +1670,69 @@ function enhancePositioningPage(body, route) {
         "    instead - see [Enabling CDC on Conductor Workflows](/content/developer-guides/enabling-cdc-on-conductor-workflows).",
       ].join("\n"),
     );
+  }
+
+  if (route === "devguide/integrations") {
+    // Appends an Orkes-only section that links every integration landing page.
+    // Throws if the OSS page changes shape so the section cannot silently land in the wrong place.
+    if (!output.includes("# Integrations")) {
+      throw new Error("Integrations overview page: heading not found; update the Orkes-only patch.");
+    }
+    const oldIntro = "They come in three kinds. Event-driven orchestration moves messages between workflows and the outside world. MCP integration connects agents to tools. A2A integration connects Conductor to agents that run elsewhere.";
+    if (!output.includes(oldIntro)) {
+      throw new Error("Integrations overview page: intro paragraph not found; update the Orkes-only patch.");
+    }
+    output = output.replace(
+      oldIntro,
+      () => "Event-driven orchestration moves messages between workflows and the outside world. MCP integration connects agents to tools. A2A integration connects Conductor to agents that run elsewhere. Orkes Conductor also connects to AI providers, databases, cloud platforms, and third-party apps, listed below.",
+    );
+    // The three OSS bullets are replaced by the single Orchestration list below.
+    const ossBullets = /^- \*\*\[Event-Driven Orchestration\]\([^)]*\)\*\*:.*\n- \*\*\[MCP Integration\]\([^)]*\)\*\*:.*\n- \*\*\[A2A Integration\]\([^)]*\)\*\*:.*(?:\n|$)/m;
+    if (!ossBullets.test(output)) {
+      throw new Error("Integrations overview page: OSS bullet list not found; update the Orkes-only patch.");
+    }
+    output = output.replace(ossBullets, () => "");
+    const link = (label, slug, text) => `- [${label}](/content/${slug}): ${text}`;
+    output = [
+      output.trimEnd(),
+      "",
+      "## Orchestration",
+      "",
+      link("Event-Driven Orchestration", "devguide/how-tos/event-bus", "Receive broker events and webhooks, publish workflow events, or signal a workflow already blocked on a Wait task."),
+      link("MCP Integration", "devguide/ai/mcp-guide", "Discover and call tools over the Model Context Protocol from workflows and agents."),
+      link("A2A Integration", "devguide/ai/a2a-integration", "Call an independently deployed agent as a durable workflow step over the Agent2Agent protocol, or expose your own."),
+      link("API Gateway & Service Orchestration", "developer-guides/mcp-api-gateway", "Give applications and AI agents an entry point to your workflows, and let workflows call external HTTP and gRPC services."),
+      link("Message Brokers", "category/integrations/message-broker", "Configure Kafka, AMQP, NATS, SQS, Azure Service Bus, GCP Pub/Sub, IBM MQ, and managed Kafka providers for event-driven workflows."),
+      "",
+      "## Providers",
+      "",
+      link("AI / LLM", "category/integrations/ai-llm", "Connect your cluster to AI and LLM providers and configure models for AI-powered workflows."),
+      link("Vector Databases", "category/integrations/vector-databases", "Connect vector databases to use embeddings and retrieval in AI workflows."),
+      link("Cloud Providers", "category/integrations/cloud-provider", "Connect AWS and GCP so workflows can access cloud resources such as storage buckets and files."),
+      link("RDBMS", "category/integrations/rdbms", "Connect relational databases so workflows can query and manage data."),
+      link("Email/Git", "category/integrations/email", "Integrate email providers and Git repositories so workflows can send emails and access files stored in source control."),
+      "",
+      "## Connected Apps",
+      "",
+      link("Productivity", "category/integrations/productivity", "Connect productivity tools to automate tasks across your workflows."),
+      link("Project Management", "category/integrations/project-management", "Connect project management tools to coordinate tasks and automate team workflows."),
+      link("Analytics", "category/integrations/analytics", "Connect analytics platforms to retrieve data through workflows."),
+      link("CMS", "category/integrations/cms", "Connect CMS platforms to manage and publish content through workflows."),
+      link("Cloud", "category/integrations/cloud", "Connect cloud platforms such as AWS Lambda, Azure Functions, and Google Cloud Functions to run and manage cloud resources from workflows."),
+      link("Source Control", "category/integrations/source-control", "Connect source control platforms and repositories to workflows."),
+      link("Communication", "category/integrations/communication", "Connect communication platforms to send messages and notifications from workflows."),
+      link("Community", "category/integrations/community", "Connect community platforms to automate engagement and outreach."),
+      link("CRM", "category/integrations/crm", "Connect CRM platforms to manage and automate customer relationships."),
+      link("Database", "category/integrations/database", "Connect database platforms to manage and automate databases."),
+      link("Data Warehouse", "category/integrations/data-warehouse", "Connect data warehouse platforms to query and manage your data."),
+      link("DevOps", "category/integrations/devops", "Connect DevOps platforms to manage infrastructure runs."),
+      link("Incident Management", "category/integrations/incident-management", "Connect incident management platforms to create and manage incidents."),
+      link("Infrastructure", "category/integrations/infrastructure", "Connect infrastructure platforms to manage zones, DNS records, and serverless resources."),
+      link("Messaging", "category/integrations/messaging", "Connect messaging services to publish notifications and manage subscriptions."),
+      link("Monitoring", "category/integrations/monitoring", "Connect monitoring platforms to manage errors, issues, and releases."),
+      link("Payment", "category/integrations/payment", "Connect payment platforms to automate payment related workflows."),
+      "",
+    ].join("\n");
   }
 
   if (route === "devguide/ai/a2a-integration") {
@@ -3241,10 +3289,7 @@ function convertEntry(entry) {
   const title = extractTitle(body, frontMatter, route);
   const pageTitle = pageTitleForRoute(route, title);
   const sourceBody = entry.shared ? transformSharedBody(body, entry) : body;
-  const cleaned = injectConnectedAppsNote(
-    enhancePositioningPage(cleanMdx(sourceBody, sourceRel), route),
-    sourceRel,
-  );
+  const cleaned = enhancePositioningPage(cleanMdx(sourceBody, sourceRel), route);
   const related = relatedPagesBlock(route, cleaned);
   return `${buildFrontMatter(frontMatter, route, pageTitle)}${cleaned}${related}`;
 }
@@ -3294,19 +3339,6 @@ description: "Orkes Conductor documentation: guides, tutorials, SDK and API refe
 ${body}`;
 }
 
-// Connected Apps category pages (the hub and its per-type subcategories) carry
-// the same per-cluster enablement note as the guide pages.
-function isConnectedAppsCategory(route, flatChildren) {
-  if (route === "category/integrations/connected-apps") return true;
-  return flatChildren.some((child) => {
-    const childRoute =
-      child.route || (child.outRel ? routeFromOutRel(child.outRel) : "") || "";
-    return (sourceRelByRoute.get(childRoute) || "").startsWith(
-      "integrations/connected-apps/",
-    );
-  });
-}
-
 function generatedPageCopy(route, title, description, flatChildren) {
   if (route === "category/tutorials") {
     return cookbookPageCopy();
@@ -3334,12 +3366,6 @@ function generatedPageCopy(route, title, description, flatChildren) {
   if (description) lines.push(description, "");
   lines.push(intro, "");
   lines.push(outcome, "");
-  if (isConnectedAppsCategory(route, flatChildren)) {
-    lines.push(
-      "Connected Apps were introduced in v5.3.0 and are enabled per cluster; each app's page lists its own minimum version. If **Integrations > Connected Apps** is not in your cluster's left navigation, contact Orkes support to enable it.",
-      "",
-    );
-  }
   lines.push(...apiIndexQuickReferenceLines(route, flatChildren));
 
   if (childLabels.length) {

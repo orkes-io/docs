@@ -1,0 +1,296 @@
+---
+slug: "/integrations/datadog-operations"
+description: "Look up the input and output parameters for each operation available in the Datadog integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Datadog Operations Reference
+
+Orkes Conductor integrates with Datadog to let you query and submit metrics, manage monitors, post and retrieve events, retrieve dashboards, send logs, and manage incidents directly from your workflows. Once you configure the Datadog integration, you can use the following operations to interact with Datadog without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Datadog integration](/content/integrations/datadog).
+
+## Query Metrics
+
+Queries metrics for a time range.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | The metric query, for example `avg:system.cpu.user{*}`. | string | Required. |
+| From | The start of the time range as a Unix timestamp in seconds. | integer | Required. |
+| To | The end of the time range as a Unix timestamp in seconds. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `query`, `from_date`, `to_date`, and `series`, a list of series objects. Each series object contains `metric`, `scope`, `expression`, and `pointlist`.
+
+</TabItem>
+</Tabs>
+
+## Submit Metrics
+
+Submits a metric data point.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Metric | The metric name. | string | Required. |
+| Value | The metric value. | number | Required. |
+| Timestamp | The Unix timestamp of the data point, in seconds. | integer | Required. |
+| Tags | Comma-separated tags, for example `env:prod,service:api`. | string | Required. |
+| Type | The metric type. Valid values are `gauge`, `count`, and `rate`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`.
+
+</TabItem>
+</Tabs>
+
+## List Monitors
+
+Lists all monitors in Datadog.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, a list of monitor objects. Each monitor object contains `id`, `name`, `type`, `query`, `message`, `tags`, `options`, and `overall_state`.
+
+</TabItem>
+</Tabs>
+
+## Get Monitor
+
+Retrieves a monitor by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Monitor ID | The ID of the monitor. To get it, run [List Monitors](/content/integrations/datadog-operations#list-monitors) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `type`, `query`, `message`, `tags`, `options`, `overall_state`, and other details of the monitor.
+
+</TabItem>
+</Tabs>
+
+## Create Monitor
+
+Creates a monitor.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Type | The monitor type. Valid values are `metric alert`, `service check`, and `event alert`. | string | Required. |
+| Query | The monitor query, for example `avg(last_5m):avg:system.cpu.user{*} > 80`. | string | Required. |
+| Name | The monitor name. | string | Required. |
+| Message | The monitor message. | string | Required. |
+| Tags | Comma-separated tags for the monitor. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `type`, `query`, `message`, `tags`, `options`, `overall_state`, and other details of the created monitor.
+
+</TabItem>
+</Tabs>
+
+## Update Monitor
+
+Updates a monitor.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Monitor ID | The ID of the monitor to update. To get it, run [List Monitors](/content/integrations/datadog-operations#list-monitors) and copy the `id` from the output. | integer | Required. |
+| Query | The new monitor query. | string | Required. |
+| Name | The new monitor name. | string | Required. |
+| Message | The new monitor message. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `type`, `query`, `message`, `tags`, `options`, `overall_state`, and other details of the updated monitor.
+
+</TabItem>
+</Tabs>
+
+## Delete Monitor
+
+Deletes a monitor by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Monitor ID | The ID of the monitor to delete. To get it, run [List Monitors](/content/integrations/datadog-operations#list-monitors) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, set to `deleted`.
+
+</TabItem>
+</Tabs>
+
+## Post Event
+
+Posts an event to Datadog.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Title | The event title. | string | Required. |
+| Text | The event description. | string | Required. |
+| Alert Type | The alert type. Valid values are `error`, `warning`, `info`, and `success`. | string | Required. |
+| Tags | Comma-separated tags for the event. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` and `event`.
+
+</TabItem>
+</Tabs>
+
+## Get Events
+
+Retrieves events for a time range.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Start | The start of the time range as a Unix timestamp in seconds. | integer | Required. |
+| End | The end of the time range as a Unix timestamp in seconds. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `events`, a list of event objects. Each event object contains `id`, `title`, `text`, `date_happened`, `tags`, and `alert_type`.
+
+</TabItem>
+</Tabs>
+
+## List Dashboards
+
+Lists all dashboards in Datadog.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `dashboards`, a list of dashboard objects. Each dashboard object contains `id`, `title`, `description`, `url`, and `layout_type`.
+
+</TabItem>
+</Tabs>
+
+## Get Dashboard
+
+Retrieves a dashboard by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Dashboard ID | The ID of the dashboard. To get it, run [List Dashboards](/content/integrations/datadog-operations#list-dashboards) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `title`, `description`, `url`, `layout_type`, `widgets`, and other details of the dashboard.
+
+</TabItem>
+</Tabs>
+
+## Send Logs
+
+Sends a log entry to Datadog.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message | The log message. | string | Required. |
+| Level | The log level. Valid values are `debug`, `info`, `warn`, and `error`. | string | Required. |
+| Service | The service name. | string | Required. |
+| Hostname | The hostname. | string | Required. |
+| Tags | Comma-separated tags for the log. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`.
+
+</TabItem>
+</Tabs>
+
+## List Incidents
+
+Lists the incidents in Datadog.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, a list of incident objects, each containing `id`, `type`, and `attributes`, and `meta`.
+
+</TabItem>
+</Tabs>
+
+## Create Incident
+
+Creates an incident.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Title | The incident title. | string | Required. |
+| Customer Impact | A summary of the impact customers experienced during the incident. | string | Required. |
+| Severity | The incident severity. Valid values are `SEV-1`, `SEV-2`, `SEV-3`, `SEV-4`, and `SEV-5`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, the created incident object.
+
+</TabItem>
+</Tabs>

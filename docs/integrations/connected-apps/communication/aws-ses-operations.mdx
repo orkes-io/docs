@@ -1,0 +1,331 @@
+---
+slug: "/integrations/aws-ses-operations"
+description: "Look up the input and output parameters for each operation available in the AWS SES integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# AWS SES Operations Reference
+
+Orkes Conductor integrates with AWS Simple Email Service (SES) to let you send emails and manage email templates directly from your workflows. Once you configure the AWS SES integration, you can use the following operations to interact with SES without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [AWS SES integration](/content/integrations/aws-ses).
+
+## Send Email
+
+Sends a plain-text or HTML email to one or more recipients.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| From Email | The sender email address. Must be verified in SES. | string | Required. |
+| To Addresses | The recipient email address or addresses, separated by commas. | string | Required. |
+| Subject | The subject line of the email. | string | Required. |
+| Body Text | The plain-text body of the email. | string | Required. |
+| Body HTML | The HTML body of the email. When both Body Text and Body HTML are provided, email clients that support HTML render the HTML version. | string | Optional. |
+| CC Addresses | The CC recipients, separated by commas. | string | Optional. |
+| BCC Addresses | The BCC recipients, separated by commas. | string | Optional. |
+| Reply-To Addresses | The reply-to addresses, separated by commas. | string | Optional. |
+| Return Path | The email address for bounce notifications. | string | Optional. |
+| Configuration Set Name | The name of an SES configuration set to associate with this email. Configuration sets let you apply rules for tracking sending events such as bounces, complaints, and deliveries. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, and `messageId`, the ID assigned to the sent email by SES.
+
+</TabItem>
+</Tabs>
+
+## Send Templated Email
+
+Sends an email using a stored SES email template, with JSON data substitutions.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| From Email | The sender email address. Must be verified in SES. | string | Required. |
+| To Addresses | The recipient email address or addresses, separated by commas. | string | Required. |
+| Template Name | The name of the SES email template to use. To get it, run [List Email Templates](/content/integrations/aws-ses-operations#list-email-templates) and copy the name. | string | Required. |
+| Template Data | A JSON string of substitution values for template variables, for example `{"name": "John"}`. | string | Required. |
+| CC Addresses | The CC recipients, separated by commas. | string | Optional. |
+| BCC Addresses | The BCC recipients, separated by commas. | string | Optional. |
+| Reply-To Addresses | The reply-to addresses, separated by commas. | string | Optional. |
+| Return Path | The email address for bounce notifications. | string | Optional. |
+| Configuration Set Name | The name of an SES configuration set to associate with this email. Configuration sets let you apply rules for tracking sending events such as bounces, complaints, and deliveries. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, and `messageId`, the ID assigned to the sent email by SES.
+
+</TabItem>
+</Tabs>
+
+## Create Email Template
+
+Creates a reusable SES email template with a subject, text body, and optional HTML body. Template variables use the `{{variableName}}` syntax.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Template Name | A unique name for the template. | string | Required. |
+| Subject Part | The subject line of the template. Supports `{{variableName}}` placeholders. | string | Required. |
+| Text Part | The plain-text body of the template. Supports `{{variableName}}` placeholders. | string | Required. |
+| HTML Part | The HTML body of the template. Supports `{{variableName}}` placeholders. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, and `templateName`.
+
+</TabItem>
+</Tabs>
+
+## List Email Templates
+
+Lists the email templates in your SES account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Max Items | The maximum number of templates to return. | integer | Optional. |
+| Next Token | The pagination token from a previous List Email Templates response. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `templates` (an array of objects, each with `name` and `createdTimestamp`), and `nextToken` for pagination.
+
+</TabItem>
+</Tabs>
+
+## Get Email Template
+
+Retrieves the content of a specific SES email template.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Template Name | The name of the template to retrieve. To get it, run [List Email Templates](/content/integrations/aws-ses-operations#list-email-templates) and copy the name. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `templateName`, `subjectPart`, `textPart`, and `htmlPart`.
+
+</TabItem>
+</Tabs>
+
+## Update Email Template
+
+Updates an existing SES email template.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Template Name | The name of the template to update. To get it, run [List Email Templates](/content/integrations/aws-ses-operations#list-email-templates) and copy the name. | string | Required. |
+| Subject Part | The updated subject line of the template. | string | Optional. |
+| Text Part | The updated plain-text body of the template. | string | Optional. |
+| HTML Part | The updated HTML body of the template. | string | Optional. |
+
+:::note
+At least one of Text Part or HTML Part must be provided. Providing only Subject Part without a body part is rejected by SES.
+:::
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, and `templateName`.
+
+</TabItem>
+</Tabs>
+
+## Delete Email Template
+
+Deletes an SES email template.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Template Name | The name of the template to delete. To get it, run [List Email Templates](/content/integrations/aws-ses-operations#list-email-templates) and copy the name. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, and `templateName`.
+
+</TabItem>
+</Tabs>
+
+## Create Custom Verification Email Template
+
+Creates a custom verification email template for email address verification flows. The template must include the `{{VerificationCode}}` placeholder, which SES replaces with the verification code.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Template Name | A unique name for the custom verification email template. | string | Required. |
+| From Email Address | The sender email address. Must be verified in SES. | string | Required. |
+| Template Subject | The subject line of the verification email. | string | Required. |
+| Template Content | The HTML content of the verification email. Must include `{{VerificationCode}}`. | string | Required. |
+| Success Redirection URL | The URL to redirect recipients to after successful verification. Required by SES. | string | Required. |
+| Failure Redirection URL | The URL to redirect recipients to if verification fails. Required by SES. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, and `templateName`.
+
+</TabItem>
+</Tabs>
+
+## List Custom Verification Email Templates
+
+Lists the custom verification email templates in your SES account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Max Results | The maximum number of templates to return. | integer | Optional. |
+| Next Token | The pagination token from a previous List Custom Verification Email Templates response. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `templates` (an array of objects, each with `name`), and `nextToken` for pagination.
+
+</TabItem>
+</Tabs>
+
+## Get Custom Verification Email Template
+
+Retrieves the content of a specific custom verification email template.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Template Name | The name of the custom verification email template to retrieve. To get it, run [List Custom Verification Email Templates](/content/integrations/aws-ses-operations#list-custom-verification-email-templates) and copy the name. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `templateName`, `fromEmailAddress`, `templateSubject`, `templateContent`, `successRedirectionURL`, and `failureRedirectionURL`.
+
+</TabItem>
+</Tabs>
+
+## Update Custom Verification Email Template
+
+Updates an existing custom verification email template.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Template Name | The name of the template to update. To get it, run [List Custom Verification Email Templates](/content/integrations/aws-ses-operations#list-custom-verification-email-templates) and copy the name. | string | Required. |
+| From Email Address | The updated sender email address. | string | Optional. |
+| Template Subject | The updated subject line. | string | Optional. |
+| Template Content | The updated HTML content. Must include `{{VerificationCode}}`. | string | Optional. |
+| Success Redirection URL | The updated URL for successful verification. | string | Optional. |
+| Failure Redirection URL | The updated URL for failed verification. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, and `templateName`.
+
+</TabItem>
+</Tabs>
+
+## Delete Custom Verification Email Template
+
+Deletes a custom verification email template from your SES account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Template Name | The name of the template to delete. To get it, run [List Custom Verification Email Templates](/content/integrations/aws-ses-operations#list-custom-verification-email-templates) and copy the name. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, and `templateName`.
+
+</TabItem>
+</Tabs>
+
+## Send Custom Verification Email
+
+Sends a custom verification email to verify an email address using a custom verification email template.
+
+:::note
+This operation requires production SES access. It is not available in SES sandbox mode.
+:::
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SES account, for example `eu-north-1`. | string | Required. |
+| Service Endpoint | A custom SES endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.email.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Email Address | The email address to verify. | string | Required. |
+| Template Name | The name of the custom verification email template to use. To get it, run [List Custom Verification Email Templates](/content/integrations/aws-ses-operations#list-custom-verification-email-templates) and copy the name. | string | Required. |
+| Configuration Set Name | The name of an SES configuration set to associate with this email. Configuration sets let you apply rules for tracking sending events such as bounces, complaints, and deliveries. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, `message`, `messageId`, and `emailAddress`.
+
+</TabItem>
+</Tabs>

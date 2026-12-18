@@ -1,0 +1,319 @@
+---
+slug: "/integrations/databricks-operations"
+description: "Look up the input and output parameters for each operation available in the Databricks integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Databricks Operations Reference
+
+Orkes Conductor integrates with Databricks to let you run SQL, browse Unity Catalog, run jobs, and ask Genie questions directly from your workflows. Once you configure the Databricks integration, you can use the following operations in your workflows.
+
+This page covers the parameters and expected output for each operation available in the [Databricks integration](/content/integrations/databricks).
+
+## Execute SQL
+
+Runs a SQL statement on a Databricks SQL warehouse and returns the rows as column-name and value objects. Use it to query or modify Delta and Unity Catalog tables. If the statement is still `PENDING` or `RUNNING` when the wait time ends, the output contains only `statementId` and `state`. Use [Get Statement Result](#get-statement-result) with the `statementId` to fetch the result later. Large results are split into chunks. When `nextChunkIndex` is set, use [Get Statement Result](#get-statement-result) with that chunk index to fetch the next chunk.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Statement | The SQL statement to run, for example `SELECT * FROM main.sales.orders WHERE region = :region LIMIT 100`. Reference named parameters as `:name`. | string | Required. |
+| Warehouse Id | The ID of the SQL warehouse that runs the statement. Defaults to the *Default SQL Warehouse ID* configured in the integration. If it is not configured, or to run on another warehouse, run [List SQL Warehouses](/content/integrations/databricks-operations#list-sql-warehouses) and copy the `id` from the output. If neither is set, the operation fails. | string | Optional. |
+| Catalog | The catalog used to resolve unqualified table names. Defaults to the *Default Catalog* configured in the integration. If it is not configured, or to use another catalog, run [List Catalogs](/content/integrations/databricks-operations#list-catalogs) and copy the `name` from the output. | string | Optional. |
+| Schema | The schema used to resolve unqualified table names. Defaults to the *Default Schema* configured in the integration. If it is not configured, or to use another schema, run [List Schemas](/content/integrations/databricks-operations#list-schemas) and copy the `name` from the output. | string | Optional. |
+| Parameters (JSON) | A JSON object of the named parameters referenced as `:name` in the statement, for example `{"region":"EMEA","min_total":{"value":"100","type":"INT"}}`. A plain value is sent as a `STRING`. To send another type, use an object with `value` and `type`, for example `{"value":"42","type":"INT"}`. | JSON object | Optional. |
+| Wait Timeout Seconds | How long to wait for the statement to finish, in seconds. Use `0` to return immediately, or a value from `5` to `50`. Defaults to `30`. | integer | Optional. |
+| Row Limit | The maximum number of rows to return. When the limit is reached, `truncated` is `true` in the output. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `statementId`, `state`, `errorCode`, `errorMessage`, `columns` (array of objects each with `name`, `typeName`, `typeText`, and `position`), `rows` (array of objects keyed by column name), `chunkIndex`, `nextChunkIndex`, `totalChunkCount`, `totalRowCount`, and `truncated`. In `rows`, numeric and boolean columns are returned as numbers and booleans, and all other columns are returned as strings.
+
+</TabItem>
+</Tabs>
+
+## Get Statement Result
+
+Retrieves the status and rows of a SQL statement that was started with [Execute SQL](#execute-sql). Use it to poll a statement that was still `PENDING` or `RUNNING`, or to fetch further chunks of a large result by passing the `nextChunkIndex` from a previous response.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Statement Id | The ID of the statement. Copy the `statementId` from the output of the [Execute SQL](/content/integrations/databricks-operations#execute-sql) task that started the statement. | string | Required. |
+| Chunk Index | The index of the result chunk to fetch. Omit it or use `0` for the first chunk. To fetch the next chunk, use the `nextChunkIndex` from the output of the previous call. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `statementId`, `state`, `errorCode`, `errorMessage`, `columns` (array of objects each with `name`, `typeName`, `typeText`, and `position`), `rows` (array of objects keyed by column name), `chunkIndex`, `nextChunkIndex`, `totalChunkCount`, `totalRowCount`, and `truncated`.
+
+</TabItem>
+</Tabs>
+
+## Cancel Statement
+
+Requests the cancellation of a running SQL statement. Cancellation is asynchronous. Use [Get Statement Result](#get-statement-result) to confirm that the statement reached the `CANCELED` state.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Statement Id | The ID of the statement to cancel. Copy the `statementId` from the output of the [Execute SQL](/content/integrations/databricks-operations#execute-sql) task that started the statement. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `statementId` and `cancelRequested`.
+
+</TabItem>
+</Tabs>
+
+## List SQL Warehouses
+
+Lists the SQL warehouses in the workspace with their ID, size, and state, such as `RUNNING` or `STOPPED`. Use it to find a warehouse ID for [Execute SQL](#execute-sql).
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `warehouses`, an array of objects each with `id`, `name`, `state`, `clusterSize`, `warehouseType`, `serverless`, `autoStopMins`, and `numClusters`.
+
+</TabItem>
+</Tabs>
+
+## Start SQL Warehouse
+
+Starts a stopped SQL warehouse. Starting is asynchronous and can take a few minutes. Use [List SQL Warehouses](#list-sql-warehouses) until the `state` is `RUNNING`. Running a statement also starts a stopped warehouse, so use this operation only to warm up a warehouse ahead of time.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Warehouse Id | The ID of the SQL warehouse to start. Defaults to the *Default SQL Warehouse ID* configured in the integration. If it is not configured, or to start another warehouse, run [List SQL Warehouses](/content/integrations/databricks-operations#list-sql-warehouses) and copy the `id` from the output. If neither is set, the operation fails. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `warehouseId` and `startRequested`.
+
+</TabItem>
+</Tabs>
+
+## List Catalogs
+
+Lists the catalogs in Unity Catalog that the integration can access. Start here to discover what data exists, then use [List Schemas](#list-schemas) and [List Tables](#list-tables).
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Max Results | The maximum number of catalogs to return per page. The maximum is `1000`. If omitted, Databricks chooses the page size. | integer | Optional. |
+| Page Token | The `nextPageToken` from the output of a previous call, used to fetch the next page. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `catalogs` (array of objects each with `name`, `catalogType`, `owner`, `comment`, and `createdAt`) and `nextPageToken`.
+
+</TabItem>
+</Tabs>
+
+## List Schemas
+
+Lists the schemas in a catalog in Unity Catalog.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Catalog Name | The name of the catalog. Defaults to the *Default Catalog* configured in the integration. If it is not configured, or to use another catalog, run [List Catalogs](/content/integrations/databricks-operations#list-catalogs) and copy the `name` from the output. If neither is set, the operation fails. | string | Optional. |
+| Max Results | The maximum number of schemas to return per page. The maximum is `1000`. If omitted, Databricks chooses the page size. | integer | Optional. |
+| Page Token | The `nextPageToken` from the output of a previous call, used to fetch the next page. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `schemas` (array of objects each with `name`, `catalogName`, `fullName`, `owner`, and `comment`) and `nextPageToken`.
+
+</TabItem>
+</Tabs>
+
+## List Tables
+
+Lists the tables and views in a Unity Catalog schema, with names and types only. Use [Get Table](#get-table) to see the columns of a table. A page can be empty while `nextPageToken` is still set, so keep paging until `nextPageToken` is empty.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Catalog Name | The name of the catalog. Defaults to the *Default Catalog* configured in the integration. If it is not configured, or to use another catalog, run [List Catalogs](/content/integrations/databricks-operations#list-catalogs) and copy the `name` from the output. If neither is set, the operation fails. | string | Optional. |
+| Schema Name | The name of the schema. Defaults to the *Default Schema* configured in the integration. If it is not configured, or to use another schema, run [List Schemas](/content/integrations/databricks-operations#list-schemas) and copy the `name` from the output. If neither is set, the operation fails. | string | Optional. |
+| Max Results | The maximum number of tables to return per page. The maximum is `50`. If omitted, Databricks chooses the page size. | integer | Optional. |
+| Page Token | The `nextPageToken` from the output of a previous call, used to fetch the next page. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `tables` (array of objects each with `name`, `fullName`, `tableType`, `dataSourceFormat`, `owner`, and `comment`) and `nextPageToken`.
+
+</TabItem>
+</Tabs>
+
+## Get Table
+
+Retrieves the metadata of a Unity Catalog table, including its columns, types, and comments. Use it before writing SQL so that your queries reference real column names.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Full Name | The three-level table name, as `catalog.schema.table`, for example `main.sales.orders`. To get it, run [List Tables](/content/integrations/databricks-operations#list-tables) and copy the `fullName` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `fullName`, `catalogName`, `schemaName`, `name`, `tableType`, `dataSourceFormat`, `owner`, `comment`, `storageLocation`, `createdAt`, `updatedAt`, and `columns` (array of objects each with `name`, `typeText`, `typeName`, `nullable`, `comment`, and `position`).
+
+</TabItem>
+</Tabs>
+
+## List Jobs
+
+Lists the Databricks jobs in the workspace. Use it to find the job ID to run with [Run Job Now](#run-job-now).
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The exact name of a job, used as a filter. The match is not case-sensitive. | string | Optional. |
+| Limit | The number of jobs to return, from `1` to `100`. Defaults to `20`. | integer | Optional. |
+| Page Token | The `nextPageToken` from the output of a previous call, used to fetch the next page. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `jobs` (array of objects each with `jobId`, `name`, `creatorUserName`, and `createdTime`), `hasMore`, and `nextPageToken`.
+
+</TabItem>
+</Tabs>
+
+## Run Job Now
+
+Triggers a run of an existing Databricks job, optionally overriding its job parameters, and returns the run ID. Use [Get Job Run](#get-job-run) to track the progress and outcome of the run.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Job Id | The ID of the job to run. To get it, run [List Jobs](/content/integrations/databricks-operations#list-jobs) and copy the `jobId` from the output. | integer | Required. |
+| Job Parameters (JSON) | A JSON object of job parameter overrides, for example `{"date":"2026-01-31"}`. Values are sent as strings. | JSON object | Optional. |
+| Idempotency Token | A token of up to 64 characters. A retry with the same token returns the existing run instead of starting a new one. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `runId` and `numberInJob`.
+
+</TabItem>
+</Tabs>
+
+## Get Job Run
+
+Retrieves the status of a job run and its tasks. `lifeCycleState` and `statusState` show the progress, such as `PENDING`, `RUNNING`, or `TERMINATED`, and `resultState` shows the outcome, such as `SUCCESS` or `FAILED`.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Run Id | The ID of the job run. Copy the `runId` from the output of the [Run Job Now](/content/integrations/databricks-operations#run-job-now) task that started the run. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `runId`, `jobId`, `runName`, `lifeCycleState`, `resultState`, `stateMessage`, `statusState`, `terminationCode`, `terminationType`, `terminationMessage`, `runPageUrl`, `startTime`, `endTime`, `runDuration`, and `tasks` (array of objects each with `taskKey`, `runId`, `lifeCycleState`, `resultState`, `statusState`, `stateMessage`, `startTime`, `endTime`, and `runPageUrl`).
+
+</TabItem>
+</Tabs>
+
+## Cancel Job Run
+
+Cancels an active job run. Cancellation is asynchronous. Use [Get Job Run](#get-job-run) to confirm that the run has terminated.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Run Id | The ID of the job run to cancel. Copy the `runId` from the output of the [Run Job Now](/content/integrations/databricks-operations#run-job-now) task that started the run. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `runId` and `cancelRequested`.
+
+</TabItem>
+</Tabs>
+
+## Ask Genie
+
+Asks a natural-language question about your data to a Databricks AI/BI Genie space. Genie writes and runs the SQL, and returns the answer. Pass a `conversationId` to ask a follow-up question in the same conversation. The operation waits for the answer for up to the number of seconds in **Wait Seconds**. When the answer is complete, the output includes the generated SQL and the rows of the first query. If `completed` is `false`, use [Get Genie Message](#get-genie-message) later.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Space Id | The ID of the Genie space. To get it, open the Genie space in Databricks, select **Configure**, and copy the **Agent ID** from the **About** tab. It is also the part of the page URL after `/genie/rooms/`. | string | Required. |
+| Question | The question to ask, for example `What were the top 5 products by revenue last month?`. | string | Required. |
+| Conversation Id | The ID of an existing conversation, used to ask a follow-up question. Copy the `conversationId` from the output of the [Ask Genie](/content/integrations/databricks-operations#ask-genie) task that started the conversation. Leave it empty to start a new conversation. | string | Optional. |
+| Wait Seconds | How long to wait for Genie to finish, in seconds, from `0` to `300`. Defaults to `60`. Use `0` to return immediately. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `spaceId`, `conversationId`, `messageId`, `status`, `completed`, `question`, `answerText`, `queries` (array of objects each with `attachmentId`, `title`, `description`, `sql`, `statementId`, and `rowCount`), `suggestedQuestions`, `errorType`, `errorMessage`, and `queryResult` (the rows of the first query, in the same format as the output of [Execute SQL](#execute-sql)).
+
+</TabItem>
+</Tabs>
+
+## Get Genie Message
+
+Retrieves the current status and answer of a Genie message, including the text answer, the generated SQL, suggested follow-up questions, and optionally the query result rows. Use it to poll a question from [Ask Genie](#ask-genie) that had not completed.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Space Id | The ID of the Genie space. To get it, open the Genie space in Databricks, select **Configure**, and copy the **Agent ID** from the **About** tab. It is also the part of the page URL after `/genie/rooms/`. | string | Required. |
+| Conversation Id | The ID of the conversation. Copy the `conversationId` from the output of the [Ask Genie](/content/integrations/databricks-operations#ask-genie) task that asked the question. | string | Required. |
+| Message Id | The ID of the message. Copy the `messageId` from the output of the [Ask Genie](/content/integrations/databricks-operations#ask-genie) task that asked the question. | string | Required. |
+| Include Query Result | Whether to fetch the result rows of the first query when the message is completed. Defaults to `true`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `spaceId`, `conversationId`, `messageId`, `status`, `completed`, `question`, `answerText`, `queries` (array of objects each with `attachmentId`, `title`, `description`, `sql`, `statementId`, and `rowCount`), `suggestedQuestions`, `errorType`, `errorMessage`, and `queryResult` (the rows of the first query, in the same format as the output of [Execute SQL](#execute-sql)).
+
+</TabItem>
+</Tabs>

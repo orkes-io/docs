@@ -1,0 +1,56 @@
+---
+slug: "/integrations/clickhouse-operations"
+description: "Look up the input and output parameters for each operation available in the ClickHouse V2 integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# ClickHouse V2 Operations Reference
+
+Orkes Conductor integrates with ClickHouse to let you run SQL queries and insert data into your ClickHouse database directly from your workflows. Once you configure the ClickHouse V2 integration, you can use the following operations to read, write, and manage data in your tables.
+
+This page covers the parameters and expected output for each operation available in the [ClickHouse V2 integration](/content/integrations/clickhouse).
+
+## Execute Query
+
+Runs a SQL statement on the ClickHouse database and returns the result rows.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | The SQL statement to run. To pass values in, use named parameters in the form `{name: Type}`, for example `{uid: UInt64}`. | string | Required. |
+| Params | The values for the named parameters, as a JSON object with the parameter names as keys, for example `{"uid": 12345}`. Required if the query contains named parameters. | string | Optional. |
+| Format | The output format, for example JSON, JSONEachRow, or CSV. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `rows`, a list of objects with the column names as keys. Statements that return no rows, such as CREATE TABLE, ALTER TABLE, and INSERT, return an empty list. Only one statement can run per query.
+
+</TabItem>
+</Tabs>
+
+## Insert Values
+
+Inserts one or more rows into a table.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Table | The name of the table. You can include the database as `database.table`. Without it, the table is looked up in the integration's database. | string | Required. |
+| Columns | The column names, in the same order as the values in each row. | list of strings | Required. |
+| Rows | The rows to insert. Each inner list is one row, with one value per column in the same order as **Columns**. | list of lists | Required. |
+| Format | The data format, for example JSONEachRow or CSV. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `rowCount`, the number of rows inserted.
+
+</TabItem>
+</Tabs>

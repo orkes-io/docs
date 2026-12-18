@@ -1,0 +1,586 @@
+---
+slug: "/integrations/telegram-operations"
+description: "Look up the input and output parameters for each operation available in the Telegram integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Telegram Operations Reference
+
+Orkes Conductor integrates with Telegram to let you send messages and media, manage chats and pinned messages, read bot updates, and answer callback and inline queries directly from your workflows. Once you configure the Telegram integration, you can use the following operations to interact with Telegram through your bot without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Telegram integration](/content/integrations/telegram).
+
+## Get Bot Info
+
+Retrieves basic information about the bot.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the bot's `id`, `isBot`, `firstName`, `lastName`, `username`, and `languageCode`. The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Get Updates
+
+Retrieves incoming updates using long polling.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Offset | The identifier of the first update to return. | string | Optional. | 
+| Limit | The maximum number of updates to return (1-100). | string | Optional. | 
+| Timeout | The timeout in seconds for long polling. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of updates, each with `updateId`, `message`, and `editedMessage`. The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Send Message
+
+Sends a text message to a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to send the message to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Text | The text of the message. | string | Required. | 
+| Parse Mode | How Telegram formats the text. Supported values are `Markdown`, `HTML`, and `MarkdownV2`. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the sent message, including `messageId`, `date`, `chat`, `from`, and `text`. The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Send Photo
+
+Sends a photo to a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to send the photo to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Photo | The file ID or the URL of the photo. | string | Required. | 
+| Caption | The caption of the photo. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the sent message, including `messageId`, `date`, `chat`, `from`, `caption`, and `photo` (a list of the available sizes, each with `fileId`, `fileUniqueId`, `width`, `height`, and `fileSize`). The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Send Video
+
+Sends a video to a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to send the video to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Video | The file ID or the URL of the video. | string | Required. | 
+| Caption | The caption of the video. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the sent message, including `messageId`, `date`, `chat`, `from`, `caption`, and `video` (`fileId`, `fileUniqueId`, `width`, `height`, `duration`, `thumbnail`, `fileName`, `mimeType`, and `fileSize`). The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Send Audio
+
+Sends an audio file to a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to send the audio to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Audio | The file ID or the URL of the audio file. | string | Required. | 
+| Caption | The caption of the audio. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the sent message, including `messageId`, `date`, `chat`, `from`, `caption`, and `audio` (`fileId`, `fileUniqueId`, `duration`, `performer`, `title`, `fileName`, `mimeType`, and `fileSize`). The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Send Document
+
+Sends a document to a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to send the document to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Document | The file ID or the URL of the document. | string | Required. | 
+| Caption | The caption of the document. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the sent message, including `messageId`, `date`, `chat`, `from`, `caption`, and `document` (`fileId`, `fileUniqueId`, `thumbnail`, `fileName`, `mimeType`, and `fileSize`). The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Send Animation
+
+Sends an animation (GIF or H.264/MPEG-4 AVC video without sound) to a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to send the animation to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Animation | The file ID or the URL of the animation. | string | Required. | 
+| Caption | The caption of the animation. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the sent message, including `messageId`, `date`, `chat`, `from`, `caption`, and `animation` (`fileId`, `fileUniqueId`, `width`, `height`, `duration`, `thumbnail`, `fileName`, `mimeType`, and `fileSize`). The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Send Location
+
+Sends a location to a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to send the location to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Latitude | The latitude of the location. | string | Required. | 
+| Longitude | The longitude of the location. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the sent message, including `messageId`, `date`, `chat`, `from`, and `location` (`latitude` and `longitude`). The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Send Sticker
+
+Sends a static .WEBP, animated .TGS, or video .WEBM sticker.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to send the sticker to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Sticker | The file ID or the URL of the sticker. | string | Required. | 
+| Emoji | The emoji associated with the sticker. | string | Optional. | 
+| Disable Notification | Whether to send the message silently. Set to `true` to send it silently. | string | Optional. | 
+| Reply To Message Id | The ID of the message to reply to. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the sent message with `messageId`, `date`, `chat`, and `from`. The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Send Media Group
+
+Sends a group of photos or videos as an album (2-10 items).
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to send the album to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Media | A JSON array of photo and video objects. Each object has a `type` (`photo` or `video`), a `media` (file ID or URL), and an optional `caption`. For example, `[{"type":"photo","media":"https://example.com/1.jpg","caption":"First"},{"type":"photo","media":"https://example.com/2.jpg"}]`. | string | Required. | 
+| Disable Notification | Whether to send the messages silently. Set to `true` to send them silently. | string | Optional. | 
+| Reply To Message Id | The ID of the message to reply to. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of the sent messages, one for each item. The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Send Action
+
+Shows a status, such as typing, to the user. The status lasts 5 seconds or less.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to show the status in. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Action | The status to show. Supported values are `typing`, `upload_photo`, `record_video`, `upload_video`, `record_voice`, `upload_voice`, `upload_document`, `choose_sticker`, `find_location`, `record_video_note`, and `upload_video_note`. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `true`. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Edit Message Text
+
+Edits the text of a message sent by the bot.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat the message is in. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Message Id | The ID of the message to edit. The ID is returned as `messageId` in the output of the operation that sent the message, such as [Send Message](/content/integrations/telegram-operations#send-message). | string | Required. | 
+| Text | The new text of the message. | string | Required. | 
+| Parse Mode | How Telegram formats the text. Supported values are `Markdown`, `HTML`, and `MarkdownV2`. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the edited message, including `messageId`, `date`, `chat`, `from`, and `text`. The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Delete Message
+
+Deletes a message sent by the bot.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat the message is in. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Message Id | The ID of the message to delete. The ID is returned as `messageId` in the output of the operation that sent the message, such as [Send Message](/content/integrations/telegram-operations#send-message). | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `true`. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Forward Message
+
+Forwards a message from one chat to another.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to forward the message to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| From Chat Id | The ID of the chat the message is forwarded from. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Message Id | The ID of the message to forward. The ID is returned as `messageId` in the output of the operation that sent the message, such as [Send Message](/content/integrations/telegram-operations#send-message). | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the forwarded message in the destination chat, including its new `messageId`, `date`, `chat`, `from`, and `text`. The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Get Chat
+
+Retrieves information about a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the chat's `id`, `type`, `title`, `username`, `firstName`, and `lastName`. The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Get Chat Member
+
+Retrieves information about a member of a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| User Id | The ID of the user. To get the user ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.from` in the output. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the member's `status` (for example `creator`, `administrator`, or `member`) and `user` (`id`, `isBot`, `firstName`, `lastName`, `username`, and `languageCode`). The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Get Chat Member Count
+
+Retrieves the number of members in a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the number of members. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Get Administrators
+
+Retrieves the list of administrators in a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the group, supergroup, or channel. Private chats have no administrators. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of administrators, each with `status`, `user`, `isAnonymous`, and `customTitle`. The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Set Title
+
+Changes the title of a group, supergroup, or channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Title | The new title, 1-128 characters. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `true`. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Set Description
+
+Changes the description of a group, supergroup, or channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Description | The new description, 0-255 characters. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `true`. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Leave Chat
+
+Makes the bot leave a group, supergroup, or channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat to leave. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `true`. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Pin Message
+
+Pins a message in a group, supergroup, or channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Message Id | The ID of the message to pin. The ID is returned as `messageId` in the output of the operation that sent the message, such as [Send Message](/content/integrations/telegram-operations#send-message). | string | Required. | 
+| Disable Notification | Whether to pin the message silently. Set to `true` to pin it silently. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `true`. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Unpin Message
+
+Removes a message from the list of pinned messages in a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Message Id | The ID of the message to unpin. If omitted, the most recent pinned message is unpinned. The ID is returned as `messageId` in the output of the operation that sent the message, such as [Send Message](/content/integrations/telegram-operations#send-message). | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `true`. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Unpin All Messages
+
+Clears the list of pinned messages in a chat.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Chat Id | The ID of the chat. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `true`. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Get File
+
+Retrieves basic information about a file and prepares it for download.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| File Id | The ID of the file. To get the file ID, copy the `fileId` from the `photo`, `video`, `audio`, `document`, or `animation` field of a message in the output of an operation such as [Send Photo](/content/integrations/telegram-operations#send-photo) or [Get Updates](/content/integrations/telegram-operations#get-updates). | string | Required. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the file's `fileId`, `fileUniqueId`, `fileSize`, and `filePath`. The values are returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Answer Callback Query
+
+Sends an answer to a callback query from an inline keyboard. The answer appears to the user as a notification at the top of the chat or as an alert.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Callback Query Id | The ID of the callback query to answer. Telegram provides this ID when a user presses a button on an inline keyboard. No operation in this integration returns it. As a workaround, use an HTTP task to call the Telegram Bot API `getUpdates` method and read `callback_query.id` from the response. | string | Required. | 
+| Text | The text of the notification, 0-200 characters. | string | Optional. | 
+| Show Alert | Whether to show an alert instead of a notification. Set to `true` to show an alert. | string | Optional. | 
+| Url | The URL that the user's client opens. | string | Optional. | 
+| Cache Time | The maximum time in seconds that the answer can be cached on the client. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `true`. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>
+
+## Answer Inline Query
+
+Sends an answer to an inline query.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Inline Query Id | The ID of the inline query to answer. Telegram provides this ID when a user types the bot's username in a chat. No operation in this integration returns it. As a workaround, use an HTTP task to call the Telegram Bot API `getUpdates` method and read `inline_query.id` from the response. | string | Required. | 
+| Results | A JSON array of inline query results. For example, `[{"type":"article","id":"1","title":"Title","input_message_content":{"message_text":"Text"}}]`. | string | Required. | 
+| Cache Time | The maximum time in seconds that the results are cached (0-300). | string | Optional. | 
+| Is Personal | Whether the results are cached only for the user who sent the query. Set to `true` to cache them only for that user. | string | Optional. | 
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `true`. The value is returned under `data.result`.
+
+</TabItem>
+</Tabs>

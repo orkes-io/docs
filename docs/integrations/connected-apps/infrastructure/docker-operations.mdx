@@ -1,0 +1,163 @@
+---
+slug: "/integrations/docker-operations"
+description: "Look up the input and output parameters for each operation available in the Docker integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Docker Operations Reference
+
+Orkes Conductor integrates with Docker to let you run and manage containers directly from your workflows. Once you configure the Docker integration, you can use the following operations to interact with your Docker host without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Docker integration](/content/integrations/docker).
+
+## List Containers
+
+Lists the containers on the Docker host.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| All | Whether to list all containers. By default, only running containers are listed. | boolean | Optional. |
+| Filters | Filters as a JSON object, for example `{"status":["running"]}`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `containers`, a list of container objects, and `count`. Each container object contains `id`, `names`, `image`, `imageId`, `command`, `created`, `state`, `status`, `ports`, `labels`, and `networks`.
+
+</TabItem>
+</Tabs>
+
+## Run Container
+
+Creates and starts a container from an image. If the image is not on the host, it is pulled first.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Image | The image name, for example `nginx:latest` or `ubuntu:22.04`. | string | Required. |
+| Name | The container name. | string | Optional. |
+| Cmd | The command to run as a JSON array, for example `["echo", "hello"]`. | string | Optional. |
+| Env | The environment variables as a JSON array, for example `["VAR1=value1", "VAR2=value2"]`. | string | Optional. |
+| Mounts | The volume mounts as a JSON array of objects, for example `[{"type":"bind","source":"/host/path","target":"/container/path"}]`. | string | Optional. |
+| Network | The network mode, for example `bridge`, `host`, `none`, or a custom network name. | string | Optional. |
+| Ports | The port bindings as a JSON object, for example `{"80/tcp":[{"HostPort":"8080"}]}`. | string | Optional. |
+| Restart Policy | The restart policy: `no`, `always`, `on-failure`, or `unless-stopped`. | string | Optional. |
+| Working Dir | The working directory inside the container. | string | Optional. |
+| User | The user to run as, for example `user:group` or `UID:GID`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `message`, `containerId`, `containerName`, and `image`.
+
+</TabItem>
+</Tabs>
+
+## Start Container
+
+Starts a stopped container.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Container Id | The ID or name of the container to start. To get it, run [List Containers](/content/integrations/docker-operations#list-containers) with **All** selected and copy the `id` or `name` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `message`, and `containerId`.
+
+</TabItem>
+</Tabs>
+
+## Stop Container
+
+Stops a running container.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Container Id | The ID or name of the container to stop. To get it, run [List Containers](/content/integrations/docker-operations#list-containers) and copy the `id` or `name` from the output. | string | Required. |
+| Timeout | The number of seconds to wait before killing the container. Defaults to 10. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `message`, and `containerId`.
+
+</TabItem>
+</Tabs>
+
+## Inspect Container
+
+Retrieves the details of a container.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Container Id | The ID or name of the container to inspect. To get it, run [List Containers](/content/integrations/docker-operations#list-containers) with **All** selected and copy the `id` or `name` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `containerId`, and `details`. The `details` object contains `Id`, `Name`, `Image`, `Created`, `State`, `Config`, `NetworkSettings`, and `Mounts`.
+
+</TabItem>
+</Tabs>
+
+## Remove Container
+
+Removes a container.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Container Id | The ID or name of the container to remove. To get it, run [List Containers](/content/integrations/docker-operations#list-containers) with **All** selected and copy the `id` or `name` from the output. | string | Required. |
+| Force | Whether to remove a running container. | boolean | Optional. |
+| Remove Volumes | Whether to remove the volumes associated with the container. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `message`, and `containerId`.
+
+</TabItem>
+</Tabs>
+
+## Get Container Logs
+
+Retrieves the logs of a container.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Container Id | The ID or name of the container whose logs to retrieve. To get it, run [List Containers](/content/integrations/docker-operations#list-containers) with **All** selected and copy the `id` or `name` from the output. | string | Required. |
+| Stdout | Whether to include stdout logs. Defaults to true. | boolean | Optional. |
+| Stderr | Whether to include stderr logs. Defaults to true. | boolean | Optional. |
+| Tail | The number of lines to return from the end of the logs. By default, all lines are returned. | integer | Optional. |
+| Timestamps | Whether to add a timestamp to each line. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `containerId`, and `logs`.
+
+</TabItem>
+</Tabs>
