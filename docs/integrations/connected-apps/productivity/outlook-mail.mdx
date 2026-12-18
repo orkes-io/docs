@@ -1,0 +1,143 @@
+---
+slug: "/integrations/outlook-mail"
+description: "Learn how to integrate Outlook Mail with Orkes Conductor to automate workflows that read, send, and organize email in a Microsoft Outlook mailbox."
+---
+
+# Outlook Mail Integration with Orkes Conductor
+
+:::info Available since:
+- v5.7.0 and later
+:::
+
+Integrating Outlook Mail with Orkes Conductor lets you build workflows that read, send, and organize email in a Microsoft Outlook mailbox using the following operations:
+
+- List Messages
+- Search Messages
+- Get Message
+- Send Email
+- Create Draft
+- Send Draft
+- Reply to Message
+- Reply All to Message
+- Forward Message
+- Move Message
+- Mark as Read
+- Mark as Unread
+- Delete Message
+- List Mail Folders
+- Create Mail Folder
+- List Attachments
+- Get Attachment
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Microsoft Entra.
+2. Configure a new Outlook Mail integration in Orkes Conductor.
+3. Use Outlook Mail integration in workflows.
+
+## Step 1: Get the Microsoft Entra credentials
+
+To integrate Outlook Mail with Orkes Conductor, you need a Microsoft Entra app registration with delegated Microsoft Graph permissions, and an OAuth refresh token for the account the integration acts as.
+
+**To register the app:**
+
+1. Go to the [Microsoft Entra admin center](https://entra.microsoft.com/) and navigate to **Identity** > **Applications** > **App registrations**.
+2. Select **New registration**.
+3. Enter a name and select the supported account types:
+    - **Accounts in this organizational directory only (Single tenant)**: Only users in your organization can sign in.
+    - **Accounts in any organizational directory (Multitenant)**: Work and school accounts from any organization can sign in.
+    - **Accounts in any organizational directory and personal Microsoft accounts**: Work, school, and personal Microsoft accounts, such as an outlook.com account, can sign in.
+4. Under **Redirect URI**, choose **Web** and enter `https://<YOUR-CONDUCTOR-CLUSTER-URL>/integrations/oauth/callback`.
+5. Select **Register**.
+6. Copy the **Application (client) ID**. For a single-tenant app, also copy the **Directory (tenant) ID**.
+
+**To create a client secret:**
+
+1. In the app registration, go to **Certificates & secrets**.
+2. Select **New client secret**, add a description, and select **Add**.
+3. Copy the secret **Value**.
+
+**To add the Microsoft Graph permissions:**
+
+1. In the app registration, go to **API permissions** and select **Add a permission**.
+2. Select **Microsoft Graph** > **Delegated permissions**.
+3. Add the permissions for the scope option you plan to use, plus `offline_access` and `User.Read`.
+
+| Scope option | Permissions |
+| ------------ | ----------- |
+| Read Only | `offline_access User.Read Mail.Read` |
+| Read, Write & Send | `offline_access User.Read Mail.ReadWrite Mail.Send` |
+
+Complete the OAuth authorization-code flow with the app to get the access token and the refresh token.
+
+## Step 2: Add an integration for Outlook Mail
+
+After obtaining the credentials, add an Outlook Mail integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Productivity</strong> section, choose <strong>Outlook Mail</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameters | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Scope | The Microsoft Graph permissions the integration uses. Default is Read, Write & Send. Supported values:<ul><li>Read Only</li><li>Read, Write & Send</li></ul> | Optional. |
+| Tenant ID | The Microsoft Entra tenant ID or domain. Default is `common`. Enter it based on the account types you selected in [Step 1](/content/integrations/outlook-mail#step-1-get-the-microsoft-entra-credentials):<ul><li>Single tenant: The Directory (tenant) ID or your tenant domain.</li><li>Multitenant: `organizations`.</li><li>Multitenant and personal Microsoft accounts: `common`.</li></ul> | Optional. |
+| OAuth Client ID | The Application (client) ID of the Microsoft Entra app registration. | Required. |
+| OAuth Client Secret | The client secret value of the app registration, created in [Step 1](/content/integrations/outlook-mail#step-1-get-the-microsoft-entra-credentials). | Optional. |
+| Access Token | The access token returned by the OAuth flow described in [Step 1](/content/integrations/outlook-mail#step-1-get-the-microsoft-entra-credentials). | Optional. |
+| Refresh Token | The OAuth refresh token used to renew the access token, returned by the OAuth flow described in [Step 1](/content/integrations/outlook-mail#step-1-get-the-microsoft-entra-credentials). | Required. |
+| Token Expires At | When the access token expires, in ISO-8601 format or epoch milliseconds. | Optional. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Outlook Mail integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use Outlook Mail integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Outlook Mail</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/outlook-mail#step-2-add-an-integration-for-outlook-mail">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operations | Description |
+| --------- | ----------- |
+| [List Messages](/content/integrations/outlook-mail-operations#list-messages) | List email messages from the signed-in user's Outlook mailbox, optionally limited to one folder and filtered with an OData filter or a keyword search. Use this to find recent, unread, or matching emails for further processing. Returns message summaries, newest first by default. |
+| [Search Messages](/content/integrations/outlook-mail-operations#search-messages) | Search all folders of the mailbox using a keyword query (KQL). Use this to locate emails by sender, subject, body text, or attachment names without knowing the folder. |
+| [Get Message](/content/integrations/outlook-mail-operations#get-message) | Retrieve a single email by ID, including its full body, recipients, and metadata. Use this to read an email's content to extract information or decide the next workflow step. |
+| [Send Email](/content/integrations/outlook-mail-operations#send-email) | Send an email from the signed-in user's mailbox to one or more recipients, optionally with CC, BCC, and small file attachments. Use this to deliver notifications, reports, or AI-generated messages by email. |
+| [Create Draft](/content/integrations/outlook-mail-operations#create-draft) | Create a draft email in the Drafts folder without sending it. Use this when a message should be reviewed by a human before it is sent, or prepared now and sent later with Send Draft. |
+| [Send Draft](/content/integrations/outlook-mail-operations#send-draft) | Send an existing draft by ID. Use this after a draft created with Create Draft has been reviewed or approved. |
+| [Reply to Message](/content/integrations/outlook-mail-operations#reply-to-message) | Reply to the sender of an email with a comment. Use this to send an automated or AI-generated response in the same conversation. |
+| [Reply All to Message](/content/integrations/outlook-mail-operations#reply-all-to-message) | Reply to the sender and all recipients of an email. Use this when everyone on the thread needs to see the response. |
+| [Forward Message](/content/integrations/outlook-mail-operations#forward-message) | Forward an email, with its attachments, to other recipients with an optional comment. Use this to escalate or route an email to another person or team. |
+| [Move Message](/content/integrations/outlook-mail-operations#move-message) | Move an email to another mail folder. Use this to file processed messages, archive them, or route them into a review folder. Returns the moved message, which has a new ID. |
+| [Mark as Read](/content/integrations/outlook-mail-operations#mark-as-read) | Mark an email as read. Use this after a workflow has processed a message so it no longer appears as unread. |
+| [Mark as Unread](/content/integrations/outlook-mail-operations#mark-as-unread) | Mark an email as unread. Use this to flag a message for a human to look at again. |
+| [Delete Message](/content/integrations/outlook-mail-operations#delete-message) | Delete an email by ID. The item is moved to Deleted Items and can be recovered. Use this to clean up processed or unwanted messages. |
+| [List Mail Folders](/content/integrations/outlook-mail-operations#list-mail-folders) | List the signed-in user's mail folders, or the child folders of a folder, with unread and total counts. Use this to discover folder IDs before listing or moving messages. |
+| [Create Mail Folder](/content/integrations/outlook-mail-operations#create-mail-folder) | Create a new mail folder, optionally inside another folder. Use this when a workflow needs a dedicated folder to file categorized messages. |
+| [List Attachments](/content/integrations/outlook-mail-operations#list-attachments) | List the attachments of an email (name, type, size) without downloading their content. Use this to decide which attachment to fetch with Get Attachment. |
+| [Get Attachment](/content/integrations/outlook-mail-operations#get-attachment) | Download one attachment of an email as base64 content. Use this when a workflow needs to process an attached file such as a PDF, CSV, or image. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the input and output parameters of each operation, refer to the [Outlook Mail operations reference](/content/integrations/outlook-mail-operations).

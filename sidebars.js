@@ -1060,6 +1060,18 @@ const sidebars = {
                                 },
                                 {
                                     type: 'category',
+                                    label: 'Outlook Mail',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/productivity/outlook-mail' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/productivity/outlook-mail-operations',
+                                            label: 'Outlook Mail Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Slack',
                                     link: { type: 'doc', id: 'integrations/connected-apps/productivity/slack' },
                                     items: [
