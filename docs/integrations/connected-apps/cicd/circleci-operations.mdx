@@ -281,7 +281,7 @@ Retrieves the summary metrics of the workflows in a project.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `items` and `additionalData`.
+Returns `items` and `additionalData`. Each item holds `name`, `project_id`, `window_start`, `window_end`, and `metrics`, which holds `total_runs`, `successful_runs`, `failed_runs`, `success_rate`, `throughput`, `mttr`, `total_recoveries`, `total_credits_used`, `median_credits_used`, and `duration_metrics`: `min`, `max`, `mean`, `median`, `p95`, `standard_deviation`, and `total_duration`. `additionalData` holds `items` and `next_page_token`.
 
 </TabItem>
 </Tabs>
@@ -302,7 +302,7 @@ Retrieves the job metrics of a workflow in a project.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `items` and `additionalData`.
+Returns `items` and `additionalData`. Each item holds `name`, `window_start`, `window_end`, and `metrics`, which holds `total_runs`, `successful_runs`, `failed_runs`, `success_rate`, `throughput`, `total_credits_used`, `median_credits_used`, and `duration_metrics`: `min`, `max`, `mean`, `median`, `p95`, `standard_deviation`, and `total_duration`. `additionalData` holds `items` and `next_page_token`.
 
 </TabItem>
 </Tabs>
