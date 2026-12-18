@@ -1,0 +1,290 @@
+---
+slug: "/integrations/outlook-calendar-operations"
+description: "Look up the input and output parameters for each operation available in the Outlook Calendar integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Outlook Calendar Operations Reference
+
+Orkes Conductor integrates with Outlook Calendar to let you manage events and meetings in a Microsoft Outlook calendar directly from workflows. Once you configure the Outlook Calendar integration, you can use the following operations to find and read events, schedule and update meetings, respond to invitations, and check availability, without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Outlook Calendar integration](/content/integrations/outlook-calendar).
+
+## List Calendars
+
+List the calendars the signed-in user can access in Outlook, their own and shared ones, with IDs, owners, and edit rights. Use this to discover a calendar ID before listing or creating events in a non-default calendar.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `calendars` and `count`. Each calendar has the following fields: `id`, `name`, `color`, `isDefaultCalendar`, `canEdit`, `canShare`, and `owner`.
+
+</TabItem>
+</Tabs>
+
+## List Events
+
+List Outlook calendar events for the signed-in user. When Start Date Time and End Date Time are set, it returns every occurrence in that window, with recurring meetings expanded and ordered by start time. Use this to check what is scheduled, prepare daily agendas, or find a meeting before updating it. This operation does not return `createdDateTime` or `lastModifiedDateTime`; use [Get Event](/content/integrations/outlook-calendar-operations#get-event) for them.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Start Date Time | The start of the window in ISO-8601, for example `2026-11-09T00:00:00`, `2026-11-09T00:00:00-08:00`, or `2026-11-09`. A time without an offset is read in Time Zone. | string | Optional. |
+| End Date Time | The end of the window in ISO-8601. Required when Start Date Time is set. | string | Optional. |
+| Calendar Id | The ID of the calendar. Uses the default calendar from the integration, or the primary calendar, when empty. To get the ID, run [List Calendars](/content/integrations/outlook-calendar-operations#list-calendars) and copy the `id` from the output. | string | Optional. |
+| Time Zone | The time zone, for example `America/Los_Angeles` or `Pacific Standard Time`. Default is `UTC`. | string | Optional. |
+| Filter | An OData `$filter` expression, for example `categories/any(c:c eq 'Customer')`. | string | Optional. |
+| Max Results | The maximum number of events to return, from 1 to 1000. Default is 50. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `events` and `count`. Each event has the following fields: `id`, `subject`, `body`, `bodyContentType`, `bodyPreview`, `start`, `end`, `isAllDay`, `isCancelled`, `isOnlineMeeting`, `onlineMeetingJoinUrl`, `isOrganizer`, `organizer`, `attendees`, `myResponse`, `location`, `showAs`, `categories`, `recurrence`, `seriesMasterId`, `type`, `createdDateTime`, `lastModifiedDateTime`, and `webLink`.
+
+</TabItem>
+</Tabs>
+
+## Get Event
+
+Retrieve one Outlook calendar event by ID with its full body, attendees and their responses, and the Teams join link. Use this when a workflow needs complete meeting details.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Event Id | The ID of the event. To get the ID, run [List Events](/content/integrations/outlook-calendar-operations#list-events) and copy the `id` from the output. | string | Required. |
+| Time Zone | The time zone for the returned times, for example `America/Los_Angeles` or `Pacific Standard Time`. Default is `UTC`. | string | Optional. |
+| Body Format | The format of the returned body: `text` (default) or `html`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the event with the following fields: `id`, `subject`, `body`, `bodyContentType`, `bodyPreview`, `start`, `end`, `isAllDay`, `isCancelled`, `isOnlineMeeting`, `onlineMeetingJoinUrl`, `isOrganizer`, `organizer`, `attendees`, `myResponse`, `location`, `showAs`, `categories`, `recurrence`, `seriesMasterId`, `type`, `createdDateTime`, `lastModifiedDateTime`, and `webLink`.
+
+</TabItem>
+</Tabs>
+
+## Create Event
+
+Create an Outlook calendar event or meeting for the signed-in user, optionally inviting attendees, generating a Microsoft Teams link, or making it recurring. Invitations are sent automatically. A Teams link (Is Online Meeting) requires a work or school account with Teams enabled.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Subject | The event title. | string | Required. |
+| Start Date Time | The start in ISO-8601, for example `2026-11-10T15:00:00`, which is read in Time Zone, or a value with an offset. For an all-day event, use a date such as `2026-11-10`. | string | Required. |
+| End Date Time | The end in ISO-8601. For an all-day event, use the date of the following day. | string | Required. |
+| Time Zone | The time zone, for example `America/Los_Angeles` or `Pacific Standard Time`. Default is `UTC`. | string | Optional. |
+| Body | The event description or agenda. | string | Optional. |
+| Body Type | The type of the body: `text` (default) or `html`. | string | Optional. |
+| Location | The location display name, for example a room or an address. | string | Optional. |
+| Attendees | The email addresses of the required attendees. | array | Optional. |
+| Optional Attendees | The email addresses of the optional attendees. | array | Optional. |
+| Is Online Meeting | Set to `true` to create a Microsoft Teams link. Works with work or school accounts only. | boolean | Optional. |
+| Is All Day | Set to `true` for an all-day event. The start and end must be dates at midnight. | boolean | Optional. |
+| Show As | The free/busy status: `free`, `tentative`, `busy` (default), `oof`, or `workingElsewhere`. | string | Optional. |
+| Reminder Minutes | The number of minutes before the start to show a reminder. | integer | Optional. |
+| Recurrence | A Microsoft Graph `patternedRecurrence` object for a recurring event, for example `{"pattern":{"type":"weekly","interval":1,"daysOfWeek":["monday"]},"range":{"type":"endDate","startDate":"2026-11-10","endDate":"2026-12-31"}}`. | object | Optional. |
+| Calendar Id | The ID of the calendar. Uses the default calendar from the integration, or the primary calendar, when empty. To get the ID, run [List Calendars](/content/integrations/outlook-calendar-operations#list-calendars) and copy the `id` from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created event with the following fields: `id`, `subject`, `body`, `bodyContentType`, `bodyPreview`, `start`, `end`, `isAllDay`, `isCancelled`, `isOnlineMeeting`, `onlineMeetingJoinUrl`, `isOrganizer`, `organizer`, `attendees`, `myResponse`, `location`, `showAs`, `categories`, `recurrence`, `seriesMasterId`, `type`, `createdDateTime`, `lastModifiedDateTime`, and `webLink`.
+
+</TabItem>
+</Tabs>
+
+## Update Event
+
+Change an existing Outlook calendar event, such as rescheduling, renaming, moving the location, or changing attendees or the agenda. Only the fields you provide are changed, and attendees are notified of the update. When you provide Attendees or Optional Attendees, the full list is replaced.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Event Id | The ID of the event. To get the ID, run [List Events](/content/integrations/outlook-calendar-operations#list-events) and copy the `id` from the output. | string | Required. |
+| Subject | The new event title. | string | Optional. |
+| Start Date Time | The new start in ISO-8601. A time without an offset is read in Time Zone. | string | Optional. |
+| End Date Time | The new end in ISO-8601. | string | Optional. |
+| Time Zone | The time zone, for example `America/Los_Angeles` or `Pacific Standard Time`. Default is `UTC`. | string | Optional. |
+| Body | The new description or agenda. | string | Optional. |
+| Body Type | The type of the body: `text` (default) or `html`. | string | Optional. |
+| Location | The new location display name. | string | Optional. |
+| Attendees | The email addresses that replace the required attendees. | array | Optional. |
+| Optional Attendees | The email addresses that replace the optional attendees. | array | Optional. |
+| Is Online Meeting | Set to `true` or `false` to turn the Teams meeting on or off. | boolean | Optional. |
+| Show As | The free/busy status: `free`, `tentative`, `busy`, `oof`, or `workingElsewhere`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated event with the following fields: `id`, `subject`, `body`, `bodyContentType`, `bodyPreview`, `start`, `end`, `isAllDay`, `isCancelled`, `isOnlineMeeting`, `onlineMeetingJoinUrl`, `isOrganizer`, `organizer`, `attendees`, `myResponse`, `location`, `showAs`, `categories`, `recurrence`, `seriesMasterId`, `type`, `createdDateTime`, `lastModifiedDateTime`, and `webLink`.
+
+</TabItem>
+</Tabs>
+
+## Delete Event
+
+Delete an Outlook calendar event by ID. If the signed-in user organizes the meeting, attendees receive a cancellation. Otherwise, the event is only removed from the user's calendar. Use [Cancel Event](/content/integrations/outlook-calendar-operations#cancel-event) instead to include a message.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Event Id | The ID of the event. To get the ID, run [List Events](/content/integrations/outlook-calendar-operations#list-events) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `success`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Cancel Event
+
+Cancel a meeting the signed-in user organizes and send the attendees a cancellation message. Use this when a meeting will no longer take place and attendees should know why.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Event Id | The ID of the event. To get the ID, run [List Events](/content/integrations/outlook-calendar-operations#list-events) and copy the `id` from the output. | string | Required. |
+| Comment | The cancellation message sent to the attendees. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `success`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Accept Event
+
+Accept a meeting invitation in the signed-in user's Outlook calendar, optionally with a comment to the organizer. Use this to respond to invitations automatically.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Event Id | The ID of the event. To get the ID, run [List Events](/content/integrations/outlook-calendar-operations#list-events) and copy the `id` from the output. | string | Required. |
+| Comment | A comment to the organizer. | string | Optional. |
+| Send Response | Whether to send a response to the organizer. Default is `true`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `success`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Decline Event
+
+Decline a meeting invitation in the signed-in user's Outlook calendar, optionally with a comment to the organizer. Use this when the user cannot or should not attend.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Event Id | The ID of the event. To get the ID, run [List Events](/content/integrations/outlook-calendar-operations#list-events) and copy the `id` from the output. | string | Required. |
+| Comment | A comment to the organizer. | string | Optional. |
+| Send Response | Whether to send a response to the organizer. Default is `true`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `success`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Tentatively Accept Event
+
+Tentatively accept a meeting invitation in the signed-in user's Outlook calendar, optionally with a comment to the organizer. Use this when attendance is likely but not confirmed.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Event Id | The ID of the event. To get the ID, run [List Events](/content/integrations/outlook-calendar-operations#list-events) and copy the `id` from the output. | string | Required. |
+| Comment | A comment to the organizer. | string | Optional. |
+| Send Response | Whether to send a response to the organizer. Default is `true`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `success`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Find Meeting Times
+
+Have Outlook suggest meeting times when the signed-in user and the given attendees are free within a time window, ranked by confidence. Use this to schedule a meeting across several people's calendars. This operation works with work or school accounts only. On a personal Microsoft account, it returns an authorization error.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Attendees | The attendee email addresses. When empty, only the organizer is considered. | array | Optional. |
+| Start Date Time | The start of the search window in ISO-8601. A time without an offset is read in Time Zone. | string | Required. |
+| End Date Time | The end of the search window in ISO-8601. | string | Required. |
+| Duration Minutes | The meeting length in minutes. Default is 30. | integer | Optional. |
+| Time Zone | The time zone for the inputs and the suggestions, for example `America/Los_Angeles` or `Pacific Standard Time`. Default is `UTC`. | string | Optional. |
+| Max Candidates | The maximum number of suggestions. | integer | Optional. |
+| Activity Domain | The hours to consider: `work` (default), `personal`, or `unrestricted`. | string | Optional. |
+| Minimum Attendee Percentage | The minimum attendee availability, from 0 to 100. Default is 50. | number | Optional. |
+| Is Organizer Optional | Set to `true` if the organizer does not have to attend. Default is `false`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `suggestions` and `emptySuggestionsReason`. Each suggestion has the following fields: `order`, `confidence`, `start`, `end`, `suggestionReason`, `organizerAvailability`, `attendeeAvailability`, and `locations`.
+
+</TabItem>
+</Tabs>
+
+## Get Free/Busy Schedule
+
+Get free/busy availability for one or more people, distribution lists, or rooms over a time window, including busy blocks and working hours. Use this to check whether colleagues or rooms are available before proposing a meeting. This operation is intended for work or school accounts.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Schedules | The email addresses of the users, distribution lists, or rooms. | array | Required. |
+| Start Date Time | The start of the window in ISO-8601. A time without an offset is read in Time Zone. | string | Required. |
+| End Date Time | The end of the window in ISO-8601. | string | Required. |
+| Time Zone | The time zone for the inputs and the results, for example `America/Los_Angeles` or `Pacific Standard Time`. Default is `UTC`. | string | Optional. |
+| Interval Minutes | The slot length in minutes for `availabilityView`, from 5 to 1440. Default is 30. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `schedules`. Each schedule has the following fields: `scheduleId`, `availabilityView`, `scheduleItems`, `workingDays`, `workingHoursStart`, `workingHoursEnd`, `workingHoursTimeZone`, and `error`. Each schedule item has `status`, `subject`, `location`, `isPrivate`, `start`, and `end`.
+
+</TabItem>
+</Tabs>

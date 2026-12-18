@@ -1060,6 +1060,18 @@ const sidebars = {
                                 },
                                 {
                                     type: 'category',
+                                    label: 'Outlook Calendar',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/productivity/outlook-calendar' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/productivity/outlook-calendar-operations',
+                                            label: 'Outlook Calendar Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Outlook Mail',
                                     link: { type: 'doc', id: 'integrations/connected-apps/productivity/outlook-mail' },
                                     items: [
