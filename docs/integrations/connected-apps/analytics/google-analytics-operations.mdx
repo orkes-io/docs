@@ -1,0 +1,185 @@
+---
+slug: "/integrations/google-analytics-operations"
+description: "Look up the input and output parameters for each operation available in the Google Analytics integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Google Analytics Operations Reference
+
+Orkes Conductor integrates with Google Analytics to let you retrieve analytics data from your GA4 property directly from your workflows. Once you configure the Google Analytics integration, you can use the following operations to access analytics data without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Google Analytics integration](/content/integrations/google-analytics).
+
+## Get Analytics Report
+
+Retrieves a custom analytics report for a GA4 property over a specified date range, with configurable metrics and dimensions.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
+| Start Date | The start date for the report, in YYYY-MM-DD format or as a relative value such as `7daysAgo` or `yesterday`. | string | Required. |
+| End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
+| Metrics | A comma-separated list of GA4 metric names, for example `activeUsers,sessions,screenPageViews`. | string | Required. |
+| Dimensions | A comma-separated list of GA4 dimension names to group results by, for example `pagePath,country`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `dimensionHeaders` (array of dimension name objects), `metricHeaders` (array of objects with `name` and `type`), `rowCount` (total number of rows), `rows` (array of objects each with a `dimensions` object and a `metrics` object), and `metadata` (`currencyCode` and `timeZone`).
+
+</TabItem>
+</Tabs>
+
+## Get Realtime Report
+
+Retrieves active user data and real-time metrics for a GA4 property.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
+| Metrics | A comma-separated list of GA4 realtime metric names, for example `activeUsers,screenPageViews`. | string | Required. |
+| Dimensions | A comma-separated list of GA4 realtime dimension names to group results by, for example `deviceCategory`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `dimensionHeaders` (array of dimension name objects), `metricHeaders` (array of objects with `name` and `type`), `rowCount` (total number of rows), and `rows` (array of objects each with a `dimensions` object and a `metrics` object).
+
+</TabItem>
+</Tabs>
+
+## Get Top Pages
+
+Retrieves the most-visited pages for a GA4 property over a specified date range.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
+| Start Date | The start date for the report, in YYYY-MM-DD format or as a relative value such as `7daysAgo` or `yesterday`. | string | Required. |
+| End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
+| Limit | The maximum number of pages to return. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `startDate`, `endDate`, and `pages` (array of objects each with `pagePath`, `pageTitle`, `pageViews`, `activeUsers`, and `averageSessionDuration`).
+
+</TabItem>
+</Tabs>
+
+## Get Traffic Sources
+
+Retrieves traffic source data showing where users are coming from.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
+| Start Date | The start date for the report, in YYYY-MM-DD format or as a relative value such as `7daysAgo` or `yesterday`. | string | Required. |
+| End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `startDate`, `endDate`, `totalSources` (total number of traffic sources), and `sources` (array of objects each with `source`, `medium`, `campaignName`, `sessions`, `activeUsers`, and `newUsers`).
+
+</TabItem>
+</Tabs>
+
+## Get User Demographics
+
+Retrieves demographic data including country, city, and language for users.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
+| Start Date | The start date for the report, in YYYY-MM-DD format or as a relative value such as `7daysAgo` or `yesterday`. | string | Required. |
+| End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `startDate`, `endDate`, `totalRecords` (total number of demographic records), and `demographics` (array of objects each with `country`, `city`, `language`, `activeUsers`, `sessions`, and `pageViews`).
+
+</TabItem>
+</Tabs>
+
+## Get Device Breakdown
+
+Retrieves a breakdown of sessions and users by device category, browser, and operating system.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
+| Start Date | The start date for the report, in YYYY-MM-DD format or as a relative value such as `7daysAgo` or `yesterday`. | string | Required. |
+| End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `startDate`, `endDate`, `totalRecords` (total number of device records), and `devices` (array of objects each with `deviceCategory`, `browser`, `operatingSystem`, `activeUsers`, `sessions`, and `bounceRate`).
+
+</TabItem>
+</Tabs>
+
+## Get Conversion Events
+
+Retrieves conversion event data including event counts and revenue.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
+| Start Date | The start date for the report, in YYYY-MM-DD format or as a relative value such as `7daysAgo` or `yesterday`. | string | Required. |
+| End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `startDate`, `endDate`, `totalEvents` (total number of events), and `events` (array of objects each with `eventName`, `eventCount`, `conversions`, `isConversionEvent`, and `totalRevenue`).
+
+</TabItem>
+</Tabs>
+
+## Get User Activity Search
+
+Retrieves search term data showing what users searched for on the site.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
+| Start Date | The start date for the report, in YYYY-MM-DD format or as a relative value such as `7daysAgo` or `yesterday`. | string | Required. |
+| End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
+| Limit | The maximum number of search terms to return. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `startDate`, `endDate`, `totalSearches` (total number of search records), and `searches` (array of objects each with `searchTerm`, `searchCount`, `activeUsers`, `sessions`, `pageViews`, and `engagementRate`).
+
+</TabItem>
+</Tabs>

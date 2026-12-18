@@ -8,13 +8,13 @@ import TabItem from '@theme/TabItem';
 
 # Stripe Operations Reference
 
-Orkes Conductor integrates with Stripe to let you manage balances, customers, coupons, payment intents, charges, refunds, payment methods, tokens, and meter events directly from your workflows. Once you configure the Stripe integration, you can use the following operations to create, retrieve, and update data in Stripe without leaving your workflow.
+Orkes Conductor integrates with Stripe to let you manage balances, customers, coupons, payment intents, charges, refunds, payment methods, and meter events directly from your workflows. Once you configure the Stripe integration, you can use the following operations to create, retrieve, and update data in Stripe without leaving your workflow.
 
 This page covers the parameters and expected output for each operation available in the [Stripe integration](/content/integrations/stripe).
 
 ## Get Balance
 
-Retrieves the current balance for your Stripe account, including available and pending amounts across all currencies.
+Retrieves the current balance for your Stripe account, including the available and pending amounts.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -24,7 +24,7 @@ This operation has no input parameters.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the balance object, including livemode status, available amount, and pending amount.
+Returns the balance object, including the livemode status and the available and pending amounts for the first currency listed in your Stripe balance.
 
 </TabItem>
 </Tabs>
@@ -38,7 +38,7 @@ Retrieves a list of customers from your Stripe account.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Limit | The maximum number of customers to return. Defaults to 10. | integer | Required. |
+| Limit | The maximum number of customers to return. | integer | Required. |
 | Email | The email address to filter customers by. | string | Optional. |
 
 </TabItem>
@@ -60,7 +60,7 @@ Creates a new customer record in Stripe.
 | --------- | ----------- | ---- | ----------------- |
 | Email | The customer's email address. | string | Required. |
 | Name | The customer's full name. | string | Required. |
-| Phone Number | The customer's phone number. | string | Optional. |
+| Phone | The customer's phone number. | string | Optional. |
 | Description | A description of the customer. | string | Optional. |
 
 </TabItem>
@@ -80,7 +80,7 @@ Retrieves the details of an existing Stripe customer.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Customer ID | The Stripe customer ID (e.g., cus_xxxxx) to retrieve.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Required. |
+| Customer Id | The Stripe customer ID (e.g., cus_xxxxx) to retrieve.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -99,11 +99,13 @@ Updates an existing customer record in Stripe.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Customer ID | The Stripe customer ID (e.g., cus_xxxxx) to update.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Required. |
+| Customer Id | The Stripe customer ID (e.g., cus_xxxxx) to update.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Required. |
 | Email | The updated email address for the customer. | string | Optional. |
 | Name | The updated name for the customer. | string | Optional. |
-| Phone Number | The updated phone number for the customer. | string | Optional. |
+| Phone | The updated phone number for the customer. | string | Optional. |
 | Description | The updated description for the customer. | string | Optional. |
+
+Fields left empty keep their current value.
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -122,7 +124,7 @@ Deletes an existing customer record from Stripe.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Customer ID | The Stripe customer ID (e.g., cus_xxxxx) to delete.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Required. |
+| Customer Id | The Stripe customer ID (e.g., cus_xxxxx) to delete.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -141,12 +143,12 @@ Creates a new coupon in Stripe.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| ID | The arbitrary unique coupon ID or code (e.g., SUMMER2024). | string | Required. |
+| Id | The arbitrary unique coupon ID or code (e.g., SUMMER2024). | string | Required. |
 | Percent Off | The percentage discount to apply, between 0 and 100. Required if **Amount Off** is not provided. | integer | Optional. |
 | Amount Off | The discount amount in cents. Required if **Percent Off** is not provided. | integer | Optional. |
 | Currency | The currency for the discount. Required if **Amount Off** is provided. | string | Optional. |
-| Duration | How long the coupon applies. Supported values: <ul><li>`forever`</li><li>`once`</li><li>`repeating`</li></ul> | string | Optional. |
-| Duration in Months | The number of months the coupon applies. Required if Duration is set to **repeating**. | string | Optional. |
+| Duration | How long the coupon applies. Supported values: <ul><li>`forever`</li><li>`once`</li><li>`repeating`</li></ul>If not provided, the coupon applies once. | string | Optional. |
+| Duration In Months | The number of months the coupon applies. Required if Duration is set to **repeating**. | integer | Optional. |
 | Name | A display name for the coupon. | string | Optional. |
 
 </TabItem>
@@ -166,7 +168,7 @@ Retrieves a list of coupons from your Stripe account.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Limit | The maximum number of coupons to return. Defaults to 10. | integer | Required. |
+| Limit | The maximum number of coupons to return. | integer | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -187,13 +189,13 @@ Creates a new payment intent in Stripe.
 | --------- | ----------- | ---- | ----------------- |
 | Amount | The payment amount in cents (e.g., 1000 = $10.00). | integer | Required. |
 | Currency | The three-letter ISO currency code (e.g., usd, eur, gbp). | string | Required. |
-| Customer ID | The Stripe customer ID (e.g., cus_xxxxx) to associate with payment.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Optional. |
+| Customer Id | The Stripe customer ID (e.g., cus_xxxxx) to associate with payment.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Optional. |
 | Description | A description of the payment. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the created payment intent object, including the payment intent ID, amount, currency, status, client secret, and capture and confirmation methods.
+Returns the created payment intent object, including the payment intent ID, amount, amount received, amount capturable, currency, status, description, customer ID, payment method ID, latest charge ID, client secret, capture and confirmation methods, cancellation time and reason, and livemode status.
 
 </TabItem>
 </Tabs>
@@ -207,12 +209,12 @@ Retrieves the details of an existing Stripe payment intent.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Payment Intent ID | The Stripe payment intent ID (e.g., pi_xxxxx) to retrieve.<br/><br/>To get the payment intent ID, go to the **Transactions** > **Payments** page in the Stripe dashboard. The ID appears in the **Description** column. Alternatively, use [Create Payment Intent](/content/integrations/stripe-operations#create-payment-intent) and copy the `id` from the response. | string | Required. |
+| Payment Intent Id | The Stripe payment intent ID (e.g., pi_xxxxx) to retrieve.<br/><br/>To get the payment intent ID, go to the **Transactions** > **Payments** page in the Stripe dashboard. The ID appears in the **Description** column. Alternatively, use [Create Payment Intent](/content/integrations/stripe-operations#create-payment-intent) and copy the `id` from the response. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the payment intent object, including the amount, currency, status, customer ID, client secret, and capture and confirmation methods.
+Returns the payment intent object, including the payment intent ID, amount, amount received, amount capturable, currency, status, description, customer ID, payment method ID, latest charge ID, client secret, capture and confirmation methods, cancellation time and reason, and livemode status.
 
 </TabItem>
 </Tabs>
@@ -226,12 +228,12 @@ Cancels an existing Stripe payment intent.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Payment Intent ID | The Stripe payment intent ID (e.g., pi_xxxxx) to cancel.<br/><br/>To get the payment intent ID, go to the **Transactions** > **Payments** page in the Stripe dashboard. The ID appears in the **Description** column. Alternatively, use [Create Payment Intent](/content/integrations/stripe-operations#create-payment-intent) and copy the `id` from the response. | string | Required. |
+| Payment Intent Id | The Stripe payment intent ID (e.g., pi_xxxxx) to cancel.<br/><br/>To get the payment intent ID, go to the **Transactions** > **Payments** page in the Stripe dashboard. The ID appears in the **Description** column. Alternatively, use [Create Payment Intent](/content/integrations/stripe-operations#create-payment-intent) and copy the `id` from the response. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the cancelled payment intent object, including the amount, currency, status, customer ID, and cancellation timestamp.
+Returns the cancelled payment intent object, including the payment intent ID, amount, amount received, amount capturable, currency, status, description, customer ID, payment method ID, latest charge ID, client secret, capture and confirmation methods, cancellation time and reason, and livemode status.
 
 </TabItem>
 </Tabs>
@@ -245,13 +247,13 @@ Retrieves a list of charges from your Stripe account.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Limit | The maximum number of charges to return. Defaults to 10. | integer | Required. |
-| Customer ID | The Stripe customer ID (e.g., cus_xxxxx) to list charges for.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Optional. |
+| Limit | The maximum number of charges to return. | integer | Required. |
+| Customer Id | The Stripe customer ID (e.g., cus_xxxxx) to list charges for.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of charge objects, including charge ID, amount, currency, status, payment details, and receipt URL, along with a `hasMore flag` indicating additional records.
+Returns a list of charge objects, each including the charge ID, amount, amount captured, amount refunded, currency, status, paid, refunded and captured flags, customer ID, payment intent ID, receipt email, URL and number, description, failure code and message, balance transaction ID, and livemode status, along with a `hasMore` flag indicating additional records.
 
 </TabItem>
 </Tabs>
@@ -274,7 +276,7 @@ Creates a new charge in Stripe.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the created charge object, including the charge ID, amount, currency, status, payment details, and receipt URL.
+Returns the created charge object, including the charge ID, amount, amount captured, amount refunded, currency, status, paid, refunded and captured flags, customer ID, payment intent ID, receipt email, URL and number, description, failure code and message, balance transaction ID, and livemode status.
 
 </TabItem>
 </Tabs>
@@ -288,13 +290,15 @@ Updates an existing charge in Stripe.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Charge ID | The Stripe charge ID (e.g., ch_xxxxx) to update.<br/><br/>To get the charge ID, go to the Transactions > Payments page in the Stripe dashboard. The ID appears in the Description column. Alternatively, use [List Charges](/content/integrations/stripe-operations#list-charges) and copy the `id` from the response. | string | Required. |
+| Charge Id | The Stripe charge ID (e.g., ch_xxxxx) to update.<br/><br/>To get the charge ID, go to the Transactions > Payments page in the Stripe dashboard. The ID appears in the Description column. Alternatively, use [List Charges](/content/integrations/stripe-operations#list-charges) and copy the `id` from the response. | string | Required. |
 | Description | The updated description for the charge. | string | Optional. |
+
+Fields left empty keep their current value.
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the updated charge object, including the charge ID, amount, currency, status, payment details, and receipt URL.
+Returns the updated charge object, including the charge ID, amount, amount captured, amount refunded, currency, status, paid, refunded and captured flags, customer ID, payment intent ID, receipt email, URL and number, description, failure code and message, balance transaction ID, and livemode status.
 
 </TabItem>
 </Tabs>
@@ -308,12 +312,12 @@ Retrieves the details of an existing Stripe charge.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Charge ID | The Stripe charge ID (e.g., ch_xxxxx) to retrieve.<br/><br/>To get the charge ID, go to the Transactions > Payments page in the Stripe dashboard. The ID appears in the Description column. Alternatively, use [List Charges](/content/integrations/stripe-operations#list-charges) and copy the `id` from the response. | string | Required. |
+| Charge Id | The Stripe charge ID (e.g., ch_xxxxx) to retrieve.<br/><br/>To get the charge ID, go to the Transactions > Payments page in the Stripe dashboard. The ID appears in the Description column. Alternatively, use [List Charges](/content/integrations/stripe-operations#list-charges) and copy the `id` from the response. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the charge object, including the amount, currency, status, payment details, and receipt URL.
+Returns the charge object, including the charge ID, amount, amount captured, amount refunded, currency, status, paid, refunded and captured flags, customer ID, payment intent ID, receipt email, URL and number, description, failure code and message, balance transaction ID, and livemode status.
 
 </TabItem>
 </Tabs>
@@ -327,14 +331,14 @@ Creates a refund for an existing Stripe charge.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Charge ID | The Stripe charge ID (e.g., ch_xxxxx) to refund.<br/><br/>To get the charge ID, go to the Transactions > Payments page in the Stripe dashboard. The ID appears in the Description column. Alternatively, use [List Charges](/content/integrations/stripe-operations#list-charges) and copy the `id` from the response. | string | Required. |
+| Charge Id | The Stripe charge ID (e.g., ch_xxxxx) to refund.<br/><br/>To get the charge ID, go to the Transactions > Payments page in the Stripe dashboard. The ID appears in the Description column. Alternatively, use [List Charges](/content/integrations/stripe-operations#list-charges) and copy the `id` from the response. | string | Required. |
 | Amount | The refund amount in cents. Defaults to the full charge amount. | integer | Optional. |
 | Reason | The reason for the refund. Supported values: <ul><li>`duplicate`</li><li>`fraudulent`</li><li>`requested_by_customer`</li></ul> | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the created refund object, including the refund ID, amount, currency, status, and associated charge ID.
+Returns the created refund object, including the refund ID, amount, currency, status, reason, failure reason, associated charge ID, payment intent ID, and balance transaction ID.
 
 </TabItem>
 </Tabs>
@@ -348,12 +352,12 @@ Retrieves the details of an existing Stripe refund.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Refund ID | The Stripe refund ID (e.g., re_xxxxx). To get this value, use [Create Refund](/content/integrations/stripe-operations#create-refund) and copy the `id` from the response. | string | Required. |
+| Refund Id | The Stripe refund ID (e.g., re_xxxxx). To get this value, use [Create Refund](/content/integrations/stripe-operations#create-refund) and copy the `id` from the response. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the refund object, including the amount, currency, status, reason, and associated charge ID.
+Returns the refund object, including the refund ID, amount, currency, status, reason, failure reason, associated charge ID, payment intent ID, and balance transaction ID.
 
 </TabItem>
 </Tabs>
@@ -367,8 +371,8 @@ Attaches a payment method to an existing Stripe customer.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Payment Method ID | The Stripe payment method ID (e.g., pm_xxxxx).<br/><br/>To get the payment method ID, go to the **Customers** page, and select the customer, in the Stripe dashboard. Scroll to the **Payment methods** section, and click on the payment method; the ID is listed in the ID field. | string | Required. |
-| Customer ID | The Stripe customer ID (e.g., cus_xxxxx) to attach the payment method to.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Required. |
+| Payment Method Id | The Stripe payment method ID (e.g., pm_xxxxx).<br/><br/>To get the payment method ID, go to the **Customers** page, and select the customer, in the Stripe dashboard. Scroll to the **Payment methods** section, and click on the payment method; the ID is listed in the ID field. | string | Required. |
+| Customer Id | The Stripe customer ID (e.g., cus_xxxxx) to attach the payment method to.<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -387,7 +391,7 @@ Retrieves the details of an existing Stripe payment method.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Payment Method ID | The Stripe payment method ID (e.g., pm_xxxxx).<br/><br/>To get the payment method ID, go to the **Customers** page, and select the customer, in the Stripe dashboard. Scroll to the **Payment methods** section, and click on the payment method; the ID is listed in the ID field. | string | Required. |
+| Payment Method Id | The Stripe payment method ID (e.g., pm_xxxxx).<br/><br/>To get the payment method ID, go to the **Customers** page, and select the customer, in the Stripe dashboard. Scroll to the **Payment methods** section, and click on the payment method; the ID is listed in the ID field. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -406,7 +410,7 @@ Detaches a payment method from a Stripe customer.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Payment Method ID | The Stripe payment method ID (e.g., pm_xxxxx).<br/><br/>To get the payment method ID, go to the **Customers** page, and select the customer, in the Stripe dashboard. Scroll to the **Payment methods** section, and click on the payment method; the ID is listed in the ID field. | string | Required. |
+| Payment Method Id | The Stripe payment method ID (e.g., pm_xxxxx).<br/><br/>To get the payment method ID, go to the **Customers** page, and select the customer, in the Stripe dashboard. Scroll to the **Payment methods** section, and click on the payment method; the ID is listed in the ID field. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -426,7 +430,7 @@ Creates a meter event to record usage in Stripe.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Event Name | The event name configured for your meter in Stripe.<br/><br/>To get the event name, go to **Billing** > **Usage-based** > **Meters**, in the Stripe dashboard. The event name is listed in the **Event name** column. | string | Required. |
-| Customer ID | The Stripe customer ID (e.g., cus_xxxxx).<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Required. |
+| Customer Id | The Stripe customer ID (e.g., cus_xxxxx).<br/><br/>To get the customer ID, go to the customer page in the Stripe dashboard. The ID appears after `/customers/` in the URL (e.g., `https://dashboard.stripe.com/acctxxxx/test/customers/cus_UfjdzVYlGjM4Rg)`. Or to get this value programmatically, use [List Customers](/content/integrations/stripe-operations#list-customers) and copy the `id` from the response. | string | Required. |
 | Identifier | A unique idempotency key for the event. Re-submitting the same identifier will not double-count usage. | string | Optional. |
 | Value | The usage value to record (e.g., 1, 10). Required for sum, max, or average meters. Defaults to 1 for count meters. | string | Optional. |
 | Timestamp | The Unix timestamp of the event. Defaults to the current time if not provided. | integer | Optional. |
@@ -434,7 +438,7 @@ Creates a meter event to record usage in Stripe.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the created meter event object, including the event name, identifier, timestamp, and livemode status.
+Returns the created meter event object, including the identifier, event name, timestamp, created time, and livemode status.
 
 </TabItem>
 </Tabs>

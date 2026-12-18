@@ -1,0 +1,170 @@
+---
+slug: "/integrations/aws-sns-operations"
+description: "Look up the input and output parameters for each operation available in the AWS SNS integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# AWS SNS Operations Reference
+
+Orkes Conductor integrates with AWS Simple Notification Service (SNS) to let you manage topics, publish messages, and handle subscriptions directly from your workflows. Once you configure the AWS SNS integration, you can use the following operations to interact with SNS without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [AWS SNS integration](/content/integrations/aws-sns).
+
+## Create Topic
+
+Creates an SNS topic.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SNS account, for example `us-east-1`. | string | Required. |
+| Service Endpoint | A custom SNS endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.sns.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Name | The name of the topic to create. | string | Required. |
+| Topic Type | The type of topic, either `standard` or `fifo`. Defaults to `standard`. | string | Optional. |
+| Display Name | A display name for the topic. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `topicArn`, `topicName`, and `topicType`.
+
+</TabItem>
+</Tabs>
+
+## Delete Topic
+
+Deletes an SNS topic.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SNS account, for example `us-east-1`. | string | Required. |
+| Service Endpoint | A custom SNS endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.sns.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Topic | The name of the topic to delete. To get it, run [List Topics](/content/integrations/aws-sns-operations#list-topics) and copy the name from the end of the topic ARN, after the last colon. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `topicArn`.
+
+</TabItem>
+</Tabs>
+
+## Get Topic Attributes
+
+Retrieves the attributes of an SNS topic.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SNS account, for example `us-east-1`. | string | Required. |
+| Service Endpoint | A custom SNS endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.sns.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Topic | The name of the topic. To get it, run [List Topics](/content/integrations/aws-sns-operations#list-topics) and copy the name from the end of the topic ARN, after the last colon. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `topicArn` and `attributes`, an object of the topic's attributes such as `DisplayName`, `Owner`, `SubscriptionsConfirmed`, and `SubscriptionsPending`.
+
+</TabItem>
+</Tabs>
+
+## List Topics
+
+Lists the SNS topics in a region.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SNS account, for example `us-east-1`. | string | Required. |
+| Service Endpoint | A custom SNS endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.sns.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Next Token | The pagination token from a previous List Topics response. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `topics` (an array of objects, each with `topicArn`) and `nextToken` for pagination.
+
+</TabItem>
+</Tabs>
+
+## Publish Message
+
+Publishes a message to an SNS topic.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SNS account, for example `us-east-1`. | string | Required. |
+| Service Endpoint | A custom SNS endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.sns.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Topic | The name of the topic to publish to. To get it, run [List Topics](/content/integrations/aws-sns-operations#list-topics) and copy the name from the end of the topic ARN, after the last colon. | string | Required. |
+| Message | The content of the message. | string | Required. |
+| Subject | The subject of the message. Used as the subject line for email subscribers. | string | Optional. |
+| Message Attributes JSON | A JSON string of message attribute names and values, for example `{"priority": "high"}`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messageId`, the ID assigned to the published message by SNS.
+
+</TabItem>
+</Tabs>
+
+## Subscribe
+
+Subscribes an endpoint to an SNS topic.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SNS account, for example `us-east-1`. | string | Required. |
+| Service Endpoint | A custom SNS endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.sns.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Topic | The name of the topic to subscribe to. To get it, run [List Topics](/content/integrations/aws-sns-operations#list-topics) and copy the name from the end of the topic ARN, after the last colon. | string | Required. |
+| Protocol | The protocol of the endpoint, for example `email`, `email-json`, `sms`, `sqs`, `lambda`, `http`, or `https`. | string | Required. |
+| Endpoint | The endpoint that receives the notifications. Its format depends on the protocol, for example an email address, a phone number, a queue ARN, or a URL. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `topicArn` and `subscriptionArn`.
+
+- For `email`, `email-json`, `http`, and `https` endpoints, the subscription stays pending until the endpoint confirms it, and `subscriptionArn` is returned as `pending confirmation`.
+- For an `sqs` endpoint in the same AWS account, the subscription is confirmed automatically and `subscriptionArn` is returned. The queue's access policy must allow the topic to send messages to it.
+
+</TabItem>
+</Tabs>
+
+## Unsubscribe
+
+Removes a subscription from an SNS topic.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region | The AWS region of your SNS account, for example `us-east-1`. | string | Required. |
+| Service Endpoint | A custom SNS endpoint URL for connecting through a VPC endpoint instead of the public internet, for example `https://vpce-xxxxx.sns.us-east-1.vpce.amazonaws.com`. | string | Optional. |
+| Subscription ARN | The ARN of the subscription to remove. [Subscribe](/content/integrations/aws-sns-operations#subscribe) returns it for subscriptions that are confirmed right away. For subscriptions that need confirmation, get it after the endpoint confirms the subscription: in the AWS console, open **SNS** > **Subscriptions**, select the subscription, and copy its **ARN** from the **Details** section. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `subscriptionArn`.
+
+</TabItem>
+</Tabs>

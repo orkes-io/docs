@@ -5,8 +5,8 @@ description: "Learn how to integrate AWS S3 with Orkes Conductor to automate you
 
 # AWS S3 Integration with Orkes Conductor
 
-:::info Available since
-- v5.3.0 and later
+:::info Available since:
+- v5.6.3 and later
 :::
 
 Integrating AWS S3 with Orkes Conductor lets you build workflows that interact with your AWS S3 using the following operations:
@@ -25,7 +25,7 @@ Integrating AWS S3 with Orkes Conductor lets you build workflows that interact w
 - List Folders
 - Delete Folder
 
-This guide explains how to set up and use the integration. Here’s an overview:
+This guide explains how to set up and use the integration. Here's an overview:
 
 1. Get the required credentials from AWS.
 2. Configure a new AWS S3 integration in Orkes Conductor.
@@ -33,12 +33,16 @@ This guide explains how to set up and use the integration. Here’s an overview:
 
 ## Step 1: Get the AWS credentials
 
-To integrate AWS S3 with Orkes Conductor, create an IAM user in AWS and generate access keys with the required S3 permissions.
+Orkes Conductor supports three authentication types for AWS S3: access keys, assume role, and the Conductor role. Get the credentials for the type you want to use.
+
+### Using access keys
+
+For authenticating using access keys, get the Access Key ID and Secret Access Key of an IAM user. Optionally, also get a Session Token for temporary credentials.
 
 **To create an IAM user and generate access keys:**
 
-1. Log in to the [AWS Console](https://console.aws.amazon.com) and search for IAM in the top search bar.
-2. In the left navigation, go to **Access Management** > **IAM Users**. 
+1. Log in to the [AWS Console](https://console.aws.amazon.com) and search for **IAM** in the top search bar.
+2. In the left navigation, go to **Access Management** > **IAM Users**.
 3. Select an existing user or select **Create user** to create a new one.
 4. Select the user, go to the **Security credentials** tab, scroll to **Access keys**, and select **Create access key**.
 5. For **Use case**, select **Application running outside AWS** and complete the creation flow.
@@ -46,35 +50,162 @@ To integrate AWS S3 with Orkes Conductor, create an IAM user in AWS and generate
 
 **To attach IAM policy to the user:**
 
-1. Go to **Access Management** > **IAM Users** and select your user. 
+1. Go to **Access Management** > **IAM Users** and select your user.
 2. Go to the **Permissions** tab, and select **Add permissions** > **Create inline policy**.
-3. Switch to the **JSON** tab, and paste a policy granting at minimum: `s3:ListBucket`, `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:CreateBucket`, `s3:DeleteBucket`, `s3:ListAllMyBuckets`.  For example:
+3. Switch to the **JSON** tab, and paste a policy granting at minimum: `s3:ListBucket`, `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:CreateBucket`, `s3:DeleteBucket`, and `s3:ListAllMyBuckets`. For example:
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": [
+            "s3:ListAllMyBuckets"
+          ],
+          "Resource": "*"
+        },
+        {
+          "Effect": "Allow",
+          "Action": [
+            "s3:CreateBucket",
+            "s3:DeleteBucket",
+            "s3:ListBucket"
+          ],
+          "Resource": "arn:aws:s3:::*"
+        },
+        {
+          "Effect": "Allow",
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject"
+          ],
+          "Resource": "arn:aws:s3:::*/*"
+        }
+      ]
+    }
+    ```
+
+4. Give the policy a name and select **Create policy**.
+
+### Using assume role
+
+For authenticating using the assumed role, get the ARN of an IAM role that Conductor can assume, and the external ID set in that role's trust policy.
+
+**To create the role and get its ARN and external ID:**
+
+1. In the AWS Console, go to **IAM** > **Policies** and select **Create policy**.
+2. Switch to the **JSON** tab, and paste a policy granting at minimum: `s3:ListBucket`, `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:CreateBucket`, `s3:DeleteBucket`, and `s3:ListAllMyBuckets`. For example:
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": [
+            "s3:ListAllMyBuckets"
+          ],
+          "Resource": "*"
+        },
+        {
+          "Effect": "Allow",
+          "Action": [
+            "s3:CreateBucket",
+            "s3:DeleteBucket",
+            "s3:ListBucket"
+          ],
+          "Resource": "arn:aws:s3:::*"
+        },
+        {
+          "Effect": "Allow",
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject"
+          ],
+          "Resource": "arn:aws:s3:::*/*"
+        }
+      ]
+    }
+    ```
+
+3. Give the policy a name and select **Create policy**.
+4. Go to **IAM** > **Roles** and select **Create role**.
+5. For **Trusted entity type**, select **Custom trust policy**.
+6. In the **Custom trust policy** editor, paste a trust policy that allows the Conductor worker role to assume this role, with an `sts:ExternalId` condition. In the policy, replace `<worker role ARN>` with the ARN of the worker role:
+
+    - **Orkes Hosted clusters**: The ARN is `arn:aws:iam::<AWS account ID>:role/<Cloud Environment Tag>-worker-role`. Copy the **Cloud Environment Tag** from the **Network** tab of your cluster in the Orkes Cloud portal, and contact your Orkes representative for the AWS account ID.
+    - **Customer Hosted clusters**: Use the ARN of the IAM role set in the `eks.amazonaws.com/role-arn` annotation on the Conductor workers' Kubernetes service account.
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {
+            "AWS": "<worker role ARN>"
+          },
+          "Action": "sts:AssumeRole",
+          "Condition": {
+            "StringEquals": {
+              "sts:ExternalId": "<external ID>"
+            }
+          }
+        }
+      ]
+    }
+    ```
+
+    The external ID is a value you choose. Use the same value in [Step 2](/content/integrations/aws-s3#step-2-add-an-integration-for-aws-s3). Select **Next**.
+
+7. On **Add permissions**, select the policy created in step 3 and select **Next**.
+8. Give the role a name and select **Create role**.
+9. Open the role and copy its **ARN** from the summary page.
+
+### Using the Conductor role
+
+The Conductor role authenticates with the AWS IAM role that the Conductor workers run as. You don't need an access key, a session token, a role ARN, or an external ID. The integration doesn't store any credentials.
+
+To give the workers access to AWS S3, attach the following policy to the worker role:
+
+- **Orkes Hosted clusters**: Contact your Orkes representative to have the policy attached to your cluster's worker role.
+- **Customer Hosted clusters**: Attach the policy to the IAM role set in the `eks.amazonaws.com/role-arn` annotation on the Conductor workers' Kubernetes service account.
 
 ```json
 {
-	"Version": "2012-10-17",
-	"Statement": [
-		{
-			"Effect": "Allow",
-			"Action": [
-				"s3:ListBucket",
-				"s3:GetObject",
-				"s3:PutObject",
-				"s3:DeleteObject",
-				"s3:CreateBucket",
-				"s3:DeleteBucket",
-				"s3:ListAllMyBuckets"
-			],
-			"Resource": [
-				"arn:aws:s3:::*",
-				"arn:aws:s3:::*/*"
-			]
-		}
-	]
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListAllMyBuckets"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:DeleteBucket",
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::*/*"
+    }
+  ]
 }
 ```
-
-4. Give the policy a name and select **Create policy**.
 
 ## Step 2: Add an integration for AWS S3
 
@@ -91,11 +222,14 @@ After obtaining the credentials, add an AWS S3 integration to your Conductor clu
 
 | Parameter | Description | Required/Optional |
 | --------- | ----------- | ----------------- |
-| Integration name | A name for the integration. | Required. | 
-| Access Key ID | The AWS Access Key ID generated from [Step 1](/content/integrations/aws-s3#step-1-get-the-aws-credentials).<br/>If left empty, it uses any AWS credentials already configured in the environment (environment variables, credentials file, or IAM role). | Required. | 
-| Secret Access Key | The Secret Access Key generated from [Step 1](/content/integrations/aws-s3#step-1-get-the-aws-credentials).<br/>If left empty, it uses any AWS credentials already configured in the environment (environment variables, credentials file, or IAM role). | Required. | 
-| Region | The AWS region of your S3 bucket. For example `us-east-1`. | Required. | 
-| Description | A description of the integration. | Required. | 
+| Integration name | A name for the integration. | Required. |
+| Authentication | The authentication mode. Supported types:<ul><li>**Access Key** to authenticate with an AWS access key.</li><li>**Conductor Role (worker identity)** to authenticate with the identity of the Orkes Conductor worker.</li><li>**Assume Role (from worker identity)** to assume an IAM role, using the worker identity as the source.</li></ul> | Required. |
+| Access Key ID | The AWS Access Key ID generated from [Step 1](/content/integrations/aws-s3#using-access-keys). | Required if Authentication is *Access Key*. |
+| Secret Access Key | The Secret Access Key generated from [Step 1](/content/integrations/aws-s3#using-access-keys). | Required if Authentication is *Access Key*. |
+| Session Token | The AWS session token for temporary credentials.<br/><br/>If you use temporary credentials, enter the Access Key ID, Secret Access Key, and Session Token from the same output. To get them, run `aws sts get-session-token --duration-seconds 43200` in the AWS CLI and copy `AccessKeyId`, `SecretAccessKey`, and `SessionToken`.<br/><br/>If you use long-lived access keys, leave this field empty. | Optional. |
+| Role ARN | The ARN of the IAM role you created in [Step 1](/content/integrations/aws-s3#using-assume-role) for Conductor to assume. | Required if Authentication is *Assume Role*. |
+| External ID | The external ID required to assume the role, from [Step 1](/content/integrations/aws-s3#using-assume-role). | Required if Authentication is *Assume Role*. |
+| Description | A description of the integration. | Required. |
 
 <ol start="5">
 <li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
@@ -106,39 +240,38 @@ The integration is created successfully.
 
 ## Step 3: Use AWS S3 integration in workflows
 
-Once the integration is ready, this can be used directly within the workflows. 
+Once the integration is ready, this can be used directly within the workflows.
 
 **To use AWS S3 integration in a workflow:**
 
 <ol>
 <li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
 <li>Select <strong>+ Define workflow</strong>.</li>
-<li>In your workflow, select the (<strong>+</strong>) icon and select <strong>Connected Apps</strong>.</li>
-<li>In <strong>Add Task</strong> panel on the right, search for <strong>AWS S3</strong>, and select the integration created in <a href="/content/integrations/aws-s3#step-2-add-an-integration-for-aws-s3">Step 2</a>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>AWS S3</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/aws-s3#step-2-add-an-integration-for-aws-s3">Step 2</a>.</li>
 </ol>
 
 The following operations are available for use with this integration.
 
-| Operation | Description | 
-| --------- | ----------- | 
-| [Create Bucket](/content/integrations/aws-s3-operations#create-bucket) | Creates a new S3 bucket. | 
-| [List Buckets](/content/integrations/aws-s3-operations#list-buckets) | Lists all S3 buckets in the AWS account. | 
-| [Search Buckets](/content/integrations/aws-s3-operations#search-buckets) | Searches for S3 buckets by partial name match. | 
-| [Delete Bucket](/content/integrations/aws-s3-operations#delete-bucket) | Deletes an empty S3 bucket. | 
-| [Upload Object](/content/integrations/aws-s3-operations#upload-object) | Uploads content as an S3 object to a specified bucket. | 
-| [List Objects](/content/integrations/aws-s3-operations#list-objects) | Lists objects in an S3 bucket, optionally filtered by prefix. | 
-| [Download Object](/content/integrations/aws-s3-operations#download-object) | Downloads an S3 object and returns its content as a string. | 
-| [Get Object Metadata](/content/integrations/aws-s3-operations#get-object-metadata) | Retrieves metadata about an S3 object, including size, last modified date, and content type. | 
-| [Copy Object](/content/integrations/aws-s3-operations#copy-object) | Copies an S3 object to a destination bucket in the same AWS region. | 
-| [Delete Object](/content/integrations/aws-s3-operations#delete-object) | Deletes an object from an S3 bucket. | 
-| [Create Folder](/content/integrations/aws-s3-operations#create-folder) | Creates an empty folder in an S3 bucket. | 
-| [List Folders](/content/integrations/aws-s3-operations#list-folders) | Lists folders in an S3 bucket. | 
-| [Delete Folder](/content/integrations/aws-s3-operations#delete-folder) | Deletes a folder and all objects within it.  | 
+| Operation | Description |
+| --------- | ----------- |
+| [Create Bucket](/content/integrations/aws-s3-operations#create-bucket) | Creates a new S3 bucket. |
+| [List Buckets](/content/integrations/aws-s3-operations#list-buckets) | Lists all S3 buckets in the AWS account. |
+| [Search Buckets](/content/integrations/aws-s3-operations#search-buckets) | Searches for S3 buckets by partial name match. |
+| [Delete Bucket](/content/integrations/aws-s3-operations#delete-bucket) | Deletes an empty S3 bucket. |
+| [Upload Object](/content/integrations/aws-s3-operations#upload-object) | Uploads content as an S3 object to a specified bucket. |
+| [List Objects](/content/integrations/aws-s3-operations#list-objects) | Lists objects in an S3 bucket, optionally filtered by prefix. |
+| [Download Object](/content/integrations/aws-s3-operations#download-object) | Downloads an S3 object and returns its content as a string. |
+| [Get Object Metadata](/content/integrations/aws-s3-operations#get-object-metadata) | Retrieves metadata about an S3 object, including size, last modified date, and content type. |
+| [Copy Object](/content/integrations/aws-s3-operations#copy-object) | Copies an S3 object to a destination bucket. |
+| [Delete Object](/content/integrations/aws-s3-operations#delete-object) | Deletes an object from an S3 bucket. |
+| [Create Folder](/content/integrations/aws-s3-operations#create-folder) | Creates an empty folder in an S3 bucket. |
+| [List Folders](/content/integrations/aws-s3-operations#list-folders) | Lists folders in an S3 bucket. |
+| [Delete Folder](/content/integrations/aws-s3-operations#delete-folder) | Deletes a folder and all objects within it. |
 
 <ol start="5">
 <li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
 <li>Select <strong>Execute</strong> to run the workflow.</li>
 </ol>
 
-
-For the complete operations parameters and output reference, see [AWS S3 Operation Reference](/content/integrations/aws-s3-operations).
+For the complete operations parameters and output reference, see [AWS S3 Operations Reference](/content/integrations/aws-s3-operations).

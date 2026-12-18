@@ -1,0 +1,722 @@
+---
+slug: "/integrations/gitlab-operations"
+description: "Look up the input and output parameters for each operation available in the GitLab integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# GitLab Operations Reference
+
+Orkes Conductor integrates with GitLab to let you manage projects, issues, merge requests, branches, files, releases, and pipelines directly from your workflows. Once you configure the GitLab integration, you can use the following operations to interact with your GitLab resources without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [GitLab integration](/content/integrations/gitlab).
+
+## List Projects
+
+Lists the projects accessible to the authenticated user.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Per Page | Maximum number of results. Defaults to 20. The maximum value is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of projects, where each entry includes `id`, `name`, `path`, `pathWithNamespace`, `description`, `visibility`, `defaultBranch`, and `webUrl`.
+
+</TabItem>
+</Tabs>
+
+## Get Project
+
+Retrieves the details of a project by its project ID or path.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the project details, including `id`, `name`, `path`, `pathWithNamespace`, `description`, `visibility`, `defaultBranch`, and `webUrl`.
+
+</TabItem>
+</Tabs>
+
+## Create Project
+
+Creates a new project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The project name. | string | Required. |
+| Namespace Id | The ID of the target group namespace. To find it, see GitLab’s [Find the Group ID](https://docs.gitlab.com/user/group/#find-the-group-id). The group token must allow project creation. | integer | Required. |
+| Description | A description of the project. | string | Optional. |
+| Visibility | The project visibility. Supported values:<ul><li>private</li><li>internal</li><li>public</li></ul>Defaults to `private`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the project details, including `id`, `name`, `path`, `pathWithNamespace`, `description`, `visibility`, `defaultBranch`, and `webUrl`.
+
+</TabItem>
+</Tabs>
+
+## Get User Projects
+
+Lists all projects owned by a specific user.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| User Id | The user ID or username. | string | Required. |
+| Per Page | Maximum number of results. Defaults to 20. The maximum value is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of projects owned by the user, where each entry includes `id`, `name`, `path`, `pathWithNamespace`, `description`, `visibility`, `defaultBranch`, and `webUrl`.
+
+</TabItem>
+</Tabs>
+
+## List Issues
+
+Lists the issues in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| State | The issue state to filter by. Supported values:<ul><li>opened</li><li>closed</li><li>all</li></ul>Defaults to `opened`. | string | Optional. |
+| Per Page | Maximum number of results. Defaults to 20. The maximum value is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of issues, where each entry includes `id`, `iid`, `projectId`, `title`, `description`, `state`, `webUrl`, `author` (with `id`, `username`, `name`, and `webUrl`), `assignees`, `labels`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Create Issue
+
+Creates a new issue in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Title | The issue title. | string | Required. |
+| Description | The issue description. | string | Optional. |
+| Assignee Id | The user ID of the assignee. | integer | Optional. |
+| Labels | The labels for the issue, as a comma-separated list. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created issue, including `id`, `iid`, `projectId`, `title`, `description`, `state`, `webUrl`, `author` (with `id`, `username`, `name`, and `webUrl`), `assignees`, `labels`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Update Issue
+
+Updates an issue by its IID (the project-scoped internal ID).
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Issue Iid | The issue IID (the project-scoped internal ID). This is the number at the end of the issue’s URL and the number after # on the issue page. [Create Issue](/content/integrations/gitlab-operations#create-issue) and [List Issues](/content/integrations/gitlab-operations#list-issues) also return it as `iid`. | integer | Required. |
+| Title | The new issue title. | string | Optional. |
+| Description | The new issue description. | string | Optional. |
+| State Event | The state change to apply. Supported values:<ul><li>close</li><li>reopen</li></ul> | string | Optional. |
+| Labels | The labels for the issue, as a comma-separated list. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated issue, including `id`, `iid`, `projectId`, `title`, `description`, `state`, `webUrl`, `author` (with `id`, `username`, `name`, and `webUrl`), `assignees`, `labels`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Close Issue
+
+Closes an issue by its IID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Issue Iid | The issue IID (the project-scoped internal ID). This is the number at the end of the issue’s URL and the number after # on the issue page. [Create Issue](/content/integrations/gitlab-operations#create-issue) and [List Issues](/content/integrations/gitlab-operations#list-issues) also return it as `iid`. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the closed issue, including `id`, `iid`, `projectId`, `title`, `description`, `state`, `webUrl`, `author` (with `id`, `username`, `name`, and `webUrl`), `assignees`, `labels`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Get Issue
+
+Retrieves a single issue by its IID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Issue Iid | The issue IID (the project-scoped internal ID). This is the number at the end of the issue’s URL and the number after # on the issue page. [Create Issue](/content/integrations/gitlab-operations#create-issue) and [List Issues](/content/integrations/gitlab-operations#list-issues) also return it as `iid`. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the issue details, including `id`, `iid`, `projectId`, `title`, `description`, `state`, `webUrl`, `author` (with `id`, `username`, `name`, and `webUrl`), `assignees`, `labels`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Create Issue Comment
+
+Adds a comment (note) to an issue.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Issue Iid | The issue IID (the project-scoped internal ID). This is the number at the end of the issue’s URL and the number after # on the issue page. [Create Issue](/content/integrations/gitlab-operations#create-issue) and [List Issues](/content/integrations/gitlab-operations#list-issues) also return it as `iid`. | integer | Required. |
+| Body | The comment text. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created comment, including `id`, `body`, `system`, `author`, `createdAt`, `updatedAt`, `resolvable`, `resolved`, `noteableType`, and `noteableIid`.
+
+</TabItem>
+</Tabs>
+
+## Lock Issue
+
+Locks or unlocks the discussion on an issue.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Issue Iid | The issue IID (the project-scoped internal ID). This is the number at the end of the issue’s URL and the number after # on the issue page. [Create Issue](/content/integrations/gitlab-operations#create-issue) and [List Issues](/content/integrations/gitlab-operations#list-issues) also return it as `iid`. | integer | Required. |
+| Discussion Locked | Set to `true` to lock the discussion or `false` to unlock it. | boolean | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the issue, including `id`, `iid`, `projectId`, `title`, `description`, `state`, `webUrl`, `author` (with `id`, `username`, `name`, and `webUrl`), `assignees`, `labels`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## List Releases
+
+Lists all releases in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Per Page | Maximum number of results. Defaults to 20. The maximum value is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of releases, where each entry includes `tagName`, `name`, `description`, `createdAt`, `releasedAt`, `author`, `commit`, `upcomingRelease`, `milestones`, and `assets`.
+
+</TabItem>
+</Tabs>
+
+## Get Release
+
+Retrieves a single release by its tag name.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Tag Name | The tag name of the release. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the release details, including `tagName`, `name`, `description`, `createdAt`, `releasedAt`, `author`, `commit`, `upcomingRelease`, `milestones`, and `assets`.
+
+</TabItem>
+</Tabs>
+
+## Create Release
+
+Creates a new release.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Tag Name | The tag name for the release. | string | Required. |
+| Name | The release name. | string | Optional. |
+| Description | The release description. | string | Optional. |
+| Ref | The branch, tag, or commit SHA to create the tag from. Required if the tag does not exist. | string | Optional. |
+| Released At | The release date in ISO 8601 format. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created release, including `tagName`, `name`, `description`, `createdAt`, `releasedAt`, `author`, `commit`, `upcomingRelease`, `milestones`, and `assets`.
+
+</TabItem>
+</Tabs>
+
+## Update Release
+
+Updates an existing release. If the release does not exist, GitLab returns a 403 Forbidden error.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Tag Name | The tag name of the release to update. | string | Required. |
+| Name | The new release name. | string | Optional. |
+| Description | The new release description. | string | Optional. |
+| Released At | The release date in ISO 8601 format. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated release, including `tagName`, `name`, `description`, `createdAt`, `releasedAt`, `author`, `commit`, `upcomingRelease`, `milestones`, and `assets`.
+
+</TabItem>
+</Tabs>
+
+## Delete Release
+
+Deletes a release. If the release does not exist, GitLab returns a 403 Forbidden error.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Tag Name | The tag name of the release to delete. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` set to `success`.
+
+</TabItem>
+</Tabs>
+
+## List Merge Requests
+
+Lists the merge requests in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| State | The merge request state to filter by. Supported values:<ul><li>opened</li><li>closed</li><li>merged</li><li>all</li></ul>Defaults to `opened`. | string | Optional. |
+| Per Page | Maximum number of results. Defaults to 20. The maximum value is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of merge requests, where each entry includes `id`, `iid`, `projectId`, `title`, `description`, `state`, `webUrl`, `sourceBranch`, `targetBranch`, `author` (with `id`, `username`, `name`, and `webUrl`), `assignee`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Create Merge Request
+
+Creates a new merge request.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Source Branch | The source branch name. | string | Required. |
+| Target Branch | The target branch name. | string | Required. |
+| Title | The merge request title. | string | Required. |
+| Description | The merge request description. | string | Optional. |
+| Assignee Id | The user ID of the assignee. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created merge request, including `id`, `iid`, `projectId`, `title`, `description`, `state`, `webUrl`, `sourceBranch`, `targetBranch`, `author` (with `id`, `username`, `name`, and `webUrl`), `assignee`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Update Merge Request
+
+Updates a merge request by its IID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Mr Iid | The merge request IID. [Create Merge Request](/content/integrations/gitlab-operations#create-merge-request) and [List Merge Requests](/content/integrations/gitlab-operations#list-merge-requests) return it as `iid`. | integer | Required. |
+| Title | The new merge request title. | string | Optional. |
+| Description | The new merge request description. | string | Optional. |
+| State Event | The state change to apply. Supported values:<ul><li>close</li><li>reopen</li></ul> | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated merge request, including `id`, `iid`, `projectId`, `title`, `description`, `state`, `webUrl`, `sourceBranch`, `targetBranch`, `author` (with `id`, `username`, `name`, and `webUrl`), `assignee`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Merge Merge Request
+
+Merges a merge request by its IID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Mr Iid | The merge request IID. [Create Merge Request](/content/integrations/gitlab-operations#create-merge-request) and [List Merge Requests](/content/integrations/gitlab-operations#list-merge-requests) return it as `iid`. | integer | Required. |
+| Merge Commit Message | The merge commit message. | string | Optional. |
+| Should Remove Source Branch | Whether to remove the source branch after the merge. Defaults to `false`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the merged merge request, including `id`, `iid`, `projectId`, `title`, `description`, `state`, `webUrl`, `sourceBranch`, `targetBranch`, `author` (with `id`, `username`, `name`, and `webUrl`), `assignee`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## List Commits
+
+Lists the commits in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Ref Name | The branch name. Defaults to `main`. If the branch does not exist, the operation returns an empty list. | string | Optional. |
+| Per Page | Maximum number of results. Defaults to 20. The maximum value is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of commits, where each entry includes `id`, `shortId`, `title`, `message`, `authorName`, `authorEmail`, `webUrl`, and `createdAt`.
+
+</TabItem>
+</Tabs>
+
+## Get Commit
+
+Retrieves a specific commit by its SHA.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Sha | The commit SHA. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the commit details, including `id`, `shortId`, `title`, `message`, `authorName`, `authorEmail`, `webUrl`, and `createdAt`.
+
+</TabItem>
+</Tabs>
+
+## List Branches
+
+Lists the branches in a repository.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Search | A search term to filter branches by name. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of branches, where each entry includes `name`, `merged`, `isProtected`, `isDefault`, and `commit` (with `id`, `shortId`, `title`, `message`, `authorName`, `authorEmail`, `webUrl`, and `createdAt`).
+
+</TabItem>
+</Tabs>
+
+## Create Branch
+
+Creates a new branch.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Branch Name | The name of the new branch. | string | Required. |
+| Ref | The branch or commit SHA to create the branch from. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created branch, including `name`, `merged`, `isProtected`, `isDefault`, and `commit`.
+
+</TabItem>
+</Tabs>
+
+## Delete Branch
+
+Deletes a branch.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Branch Name | The name of the branch to delete. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` set to `success`.
+
+</TabItem>
+</Tabs>
+
+## List Pipelines
+
+Lists the CI/CD pipelines in a project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Scope | The pipeline scope to filter by. Supported values:<ul><li>running</li><li>pending</li><li>finished</li><li>branches</li><li>tags</li></ul> | string | Optional. |
+| Per Page | Maximum number of results. Defaults to 20. The maximum value is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of pipelines, where each entry includes `id`, `status`, `ref`, `sha`, `webUrl`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Get Pipeline
+
+Retrieves the details of a pipeline.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Pipeline Id | The pipeline ID. [List Pipelines](/content/integrations/gitlab-operations#list-pipelines) returns it as `id`. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the pipeline details, including `id`, `status`, `ref`, `sha`, `webUrl`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Trigger Pipeline
+
+Triggers a new pipeline on a branch or tag.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Ref | The branch or tag name to trigger the pipeline on. | string | Required. |
+| Variables | The pipeline variables, as JSON. | object | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the triggered pipeline, including `id`, `status`, `ref`, `sha`, `webUrl`, `createdAt`, and `updatedAt`.
+
+</TabItem>
+</Tabs>
+
+## Get File Contents
+
+Retrieves the contents of a file from a repository. To list the files and directories in a repository, use List Files.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| File Path | The path of the file in the repository. | string | Required. |
+| Ref | The branch, tag, or commit SHA to read the file from. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the file details, including `fileName`, `filePath`, `size`, `encoding`, `content`, `contentSha256`, `ref`, `blobId`, `commitId`, and `lastCommitId`. The content is returned as base64-encoded.
+
+</TabItem>
+</Tabs>
+
+## List Files
+
+Lists the files and directories in a repository.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Path | The subdirectory path within the repository. | string | Optional. |
+| Ref | The branch, tag, or commit SHA to list from. | string | Optional. |
+| Recursive | Whether to list the tree recursively. | boolean | Optional. |
+| Per Page | Maximum number of results. Defaults to 20. The maximum value is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns a list of entries, where each entry includes `id`, `name`, `type`, `path`, and `mode`.
+
+</TabItem>
+</Tabs>
+
+## Create or Update File
+
+Creates or updates a file in a repository.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| File Path | The path of the file in the repository. | string | Required. |
+| Branch | The branch name. | string | Required. |
+| Commit Message | The commit message. | string | Required. |
+| Content | The file content, as plain text. | string | Required. |
+| Encoding | The encoding type. Supported values:<ul><li>text</li><li>base64</li></ul>Defaults to `text`. | string | Optional. |
+| Author Email | The email address of the commit author. | string | Optional. |
+| Author Name | The name of the commit author. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the `filePath` and `branch` of the file. The `commitId` and `contentSha256` fields are returned as null.
+
+</TabItem>
+</Tabs>
+
+## Delete File
+
+Deletes a file from a repository.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| File Path | The path of the file to delete. | string | Required. |
+| Branch | The branch name. | string | Required. |
+| Commit Message | The commit message. | string | Required. |
+| Author Email | The email address of the commit author. | string | Optional. |
+| Author Name | The name of the commit author. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` set to `success`.
+
+</TabItem>
+</Tabs>
+
+## Push Files
+
+Pushes multiple file changes to a repository in a single commit.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Project Id | The project ID or path, for example, `group/project`. To find the project ID, see GitLab’s [Find the Project ID](https://docs.gitlab.com/user/project/working_with_projects/#find-the-project-id). | string | Required. |
+| Branch | The branch name. | string | Required. |
+| Commit Message | The commit message. | string | Required. |
+| Files Json | A JSON array of file changes. Each entry has `action` (`create`, `update`, or `delete`; defaults to `create`), `filePath`, and `content`. | string | Required. |
+| Author Email | The email address of the commit author. | string | Optional. |
+| Author Name | The name of the commit author. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created commit, including `id`, `shortId`, `title`, `message`, and `webUrl`.
+
+</TabItem>
+</Tabs>
