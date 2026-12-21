@@ -1286,6 +1286,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'WordPress.org (Self-Hosted)',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/cms/wordpress-org' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/cms/wordpress-org-operations',
+                                            label: 'WordPress.org (Self-Hosted) Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {

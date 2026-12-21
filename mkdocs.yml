@@ -289,6 +289,9 @@ nav:
             - WordPress:
               - WordPress: integrations/wordpress.md
               - WordPress Operations Reference: integrations/wordpress-operations.md
+            - WordPress.org (Self-Hosted):
+              - WordPress.org (Self-Hosted): integrations/wordpress-org.md
+              - WordPress.org (Self-Hosted) Operations Reference: integrations/wordpress-org-operations.md
           - Cloud:
             - Cloud: category/integrations/cloud.md
             - Azure Storage:
