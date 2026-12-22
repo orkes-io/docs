@@ -55,7 +55,7 @@ To integrate Ollama with Orkes Conductor, first download and run Ollama.
 
 The default local API endpoint for Ollama is `http://localhost:11434`. Open this URL in a browser to confirm that it displays "Ollama is running".
 
-If your Conductor cluster runs in the cloud, make Ollama reachable from the cluster by [setting `OLLAMA_HOST`](https://docs.ollama.com/faq). Use the server’s address as the **API Endpoint** in Step 2.
+If your Conductor cluster runs in the cloud, it can’t use `localhost` to reach Ollama. Run Ollama on a server that the cluster can reach ([set `OLLAMA_HOST`](https://docs.ollama.com/faq) to allow this), and enter that server’s URL as the **API Endpoint** in Step 2.
 
 ## Step 2: Add an integration for Ollama
 
