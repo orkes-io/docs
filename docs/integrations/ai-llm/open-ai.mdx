@@ -75,12 +75,21 @@ Once you’ve integrated OpenAI, the next step is to configure specific models. 
 
 **To add a model to the OpenAI integration:**
 
-1. Go to **Integrations** and select the **+** button next to the integration created.
-2. Select **+ New model**.
-3. Enter the **Model name**. The name must exactly match the OpenAI model name. For a complete list, see the [OpenAI documentation](https://platform.openai.com/docs/models).
-4. Provide a **Description**. 
-5. (Optional) Toggle the **Active** button off if you don’t want to activate the model instantly.
-6. Select **Save**.
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connections and Resources</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>In the <strong>Resources</strong> column of the OpenAI integration, select <strong>Models</strong>.</li>
+<li>Select <strong>Add Model</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameters | Description | Required/Optional |
+| ---------- | ----------- | ----------------- |
+| Model | The OpenAI model name. The name must exactly match the OpenAI model name. For a complete list, see the [OpenAI documentation](https://platform.openai.com/docs/models). | Required. |
+| Description | A description of the model. | Required. |
+
+<ol start="4">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don’t want to activate the model instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
 
 This saves the model for future use in AI tasks within Orkes Conductor.
 
