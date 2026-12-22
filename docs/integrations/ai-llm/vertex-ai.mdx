@@ -43,6 +43,17 @@ To use [system AI tasks](/content/glossary#ai-tasks) in Orkes Conductor, you mus
 3. In the **Keys** tab, select **Add key** > **Create new key**.
 4. Select **JSON** as the key type, and then select **Create** to download the file.
 
+### Grant the service account IAM access
+
+A valid credentials JSON alone is not sufficient, the service account also needs an IAM role bound at the project level.
+
+**To grant the service account IAM access:**
+
+1. Go to **IAM & Admin** > **IAM** from the left menu on your GCP console.
+2. Find the service account, and select the **Edit** icon.
+3. Select **+ Add another role**, and choose **Agent Platform User**.
+4. Select **Save**.
+
 ## Step 2: Add an integration for Google Vertex AI
 
 After obtaining the credentials, add a Google Vertex AI integration to your Conductor cluster.
