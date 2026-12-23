@@ -1,0 +1,128 @@
+---
+slug: "/integrations/mixpanel"
+description: "Learn how to integrate Mixpanel with Orkes Conductor to track events, manage user profiles, and retrieve analytics data. Covers setup, configuration, and workflow usage."
+---
+
+# Mixpanel Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Mixpanel with Orkes Conductor lets you build workflows that send events, manage user profiles, and retrieve analytics data from your Mixpanel project using the following operations:
+
+- Track Event
+- Import Events
+- Track Events Batch
+- Set Profile
+- Update Profile
+- Delete Profile
+- List Cohorts
+- Get Cohort
+- Query Insights
+- Get Funnel
+- Get Retention
+- Get Recent Events
+- Get Top Events Today
+- Create Annotation
+- List Annotations
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Mixpanel.
+2. Configure a new Mixpanel integration in Orkes Conductor.
+3. Use the Mixpanel integration in workflows.
+
+## Step 1: Get the Mixpanel credentials
+
+To integrate Mixpanel with Orkes Conductor, you need the following credentials:
+
+- **Project Token**: The token of your Mixpanel project.
+- **Service Account Username** and **Service Account Secret**: The credentials of a Mixpanel service account with access to the project.
+- **Project ID**: The ID of your Mixpanel project.
+- **Data Residency**: The region where your project data is stored.
+
+**To get the project token, project ID, and data residency:**
+
+1. Log in to [Mixpanel](https://mixpanel.com/).
+2. Select the gear icon and go to **Settings** > **Project Settings** > **Overview**.
+3. Copy the **Project Token** from the **Access Keys** table.
+4. Note the **Project ID** and **Data Residency**.
+
+**To create a service account:**
+
+1. In **Project Settings**, go to **Service Accounts**.
+2. Select **Add Service Account**.
+3. Enter a name and set **Project Role** to **Admin**.
+4. Select **Add**.
+5. Copy the username and secret. The secret is shown only once.
+
+For more details, see [Service Accounts](https://docs.mixpanel.com/reference/service-accounts) in the Mixpanel documentation.
+
+## Step 2: Add an integration for Mixpanel
+
+After obtaining the credentials, add a Mixpanel integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Analytics</strong> section, choose <strong>Mixpanel</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Project Token | The Mixpanel project token. | Required. |
+| Service Account Username | The username of the Mixpanel service account. | Required. |
+| Service Account Secret | The secret of the Mixpanel service account. | Required. |
+| Project ID | The numeric ID of the Mixpanel project. Required for the cohort, insights, funnel, retention, recent events, top events, and annotation operations. | Optional. |
+| Data Residency | The region where the project data is stored. Supported values:<ul><li>US (default)</li><li>EU</li><li>India</li></ul>India data residency must be enabled by Mixpanel. For more details, see [Data residency in India](https://docs.mixpanel.com/docs/privacy/in-residency). | Optional. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Mixpanel integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use Mixpanel integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Mixpanel</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/mixpanel#step-2-add-an-integration-for-mixpanel">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Track Event](/content/integrations/mixpanel-operations#track-event) | Track a single event in real time. |
+| [Import Events](/content/integrations/mixpanel-operations#import-events) | Import historical events with custom timestamps. |
+| [Track Events Batch](/content/integrations/mixpanel-operations#track-events-batch) | Track multiple events in a single batch. |
+| [Set Profile](/content/integrations/mixpanel-operations#set-profile) | Set user profile properties. |
+| [Update Profile](/content/integrations/mixpanel-operations#update-profile) | Update user profile properties incrementally. |
+| [Delete Profile](/content/integrations/mixpanel-operations#delete-profile) | Delete a user profile. |
+| [List Cohorts](/content/integrations/mixpanel-operations#list-cohorts) | List all cohorts in the project. |
+| [Get Cohort](/content/integrations/mixpanel-operations#get-cohort) | Get the details of a specific cohort by ID. |
+| [Query Insights](/content/integrations/mixpanel-operations#query-insights) | Query data from a saved Insights report. |
+| [Get Funnel](/content/integrations/mixpanel-operations#get-funnel) | Query data from a saved funnel report. |
+| [Get Retention](/content/integrations/mixpanel-operations#get-retention) | Query data from a saved retention report. |
+| [Get Recent Events](/content/integrations/mixpanel-operations#get-recent-events) | Get recent events with aggregate counts. |
+| [Get Top Events Today](/content/integrations/mixpanel-operations#get-top-events-today) | Get today's top events by volume. |
+| [Create Annotation](/content/integrations/mixpanel-operations#create-annotation) | Create an annotation to mark important events on charts. |
+| [List Annotations](/content/integrations/mixpanel-operations#list-annotations) | List the annotations in the project for a date range. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Mixpanel Operations Reference](/content/integrations/mixpanel-operations).

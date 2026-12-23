@@ -284,6 +284,11 @@ nav:
             - Azure DevOps:
               - Azure DevOps: integrations/azure-devops.md
               - Azure DevOps Operations Reference: integrations/azure-devops-operations.md
+          - Analytics:
+            - Analytics: category/integrations/analytics.md
+            - Mixpanel:
+              - Mixpanel: integrations/mixpanel.md
+              - Mixpanel Operations Reference: integrations/mixpanel-operations.md
           - CMS:
             - CMS: category/integrations/cms.md
             - WordPress:

@@ -1,0 +1,312 @@
+---
+slug: "/integrations/mixpanel-operations"
+description: "Look up the input and output parameters for each operation available in the Mixpanel integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Mixpanel Operations Reference
+
+Orkes Conductor integrates with Mixpanel to let you track events, manage user profiles, and retrieve analytics data directly from your workflows. Once you configure the Mixpanel integration, you can use the following operations to send data to Mixpanel, query saved reports, and manage annotations, without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Mixpanel integration](/content/integrations/mixpanel).
+
+## Track Event
+
+Track a single event in Mixpanel in real time.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Event Name | The name of the event to track. To get it, go to **Data** > **Lexicon** in Mixpanel and copy the event name. | string | Required. |
+| Distinct Id | The unique identifier of the user who performed the event. To get it, go to **Data** > **Users** in Mixpanel and copy the **Distinct ID** of the user. | string | Required. |
+| Properties (JSON) | The event properties as a JSON object. For example, `{"plan":"pro","amount":49.5}`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `code` and `status`.
+
+</TabItem>
+</Tabs>
+
+## Import Events
+
+Import historical events to Mixpanel with custom timestamps.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Events (JSON) | A JSON array of 1 to 2000 events. Each event must have an `event` name and a `properties` object with `distinct_id`. Use `""` as the `distinct_id` for events without a user. Set `time` in Unix seconds; it defaults to the current time.<br/><br/>For example, `[{"event":"Purchase","properties":{"distinct_id":"user-123","time":1767225600}}]`. | string | Required. |
+| Project Id | The numeric ID of the Mixpanel project. To get it, go to **Settings** > **Project Settings** > **Overview** in Mixpanel. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `code`, `num_records_imported`, and `status`.
+
+</TabItem>
+</Tabs>
+
+## Track Events Batch
+
+Track multiple events in Mixpanel in a single batch.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Events (JSON) | A JSON array of 1 to 2000 events. Each event must have an `event` name and can include a `properties` object. Set `time` in Unix seconds in `properties`; it defaults to the current time.<br/><br/>For example, `[{"event":"Signed Up","properties":{"distinct_id":"user-123","plan":"pro"}}]`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `code` and `status`.
+
+</TabItem>
+</Tabs>
+
+## Set Profile
+
+Set user profile properties in Mixpanel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Distinct Id | The unique identifier of the user. To get it, go to **Data** > **Users** in Mixpanel and copy the **Distinct ID** of the user. | string | Required. |
+| Properties (JSON) | The profile properties to set, as a JSON object. For example, `{"$email":"jane@example.com","$name":"Jane Doe","plan":"pro"}`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `code` and `status`.
+
+</TabItem>
+</Tabs>
+
+## Update Profile
+
+Update user profile properties incrementally in Mixpanel. In addition to **Distinct Id**, provide at least one of **Set Properties (JSON)**, **Add Properties (JSON)**, or **Append Properties (JSON)**.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Distinct Id | The unique identifier of the user whose profile is updated. To get it, go to **Data** > **Users** in Mixpanel and copy the **Distinct ID** of the user. | string | Required. |
+| Set Properties (JSON) | The properties to add or overwrite, as a JSON object. For example, `{"plan":"pro","company":"Acme"}`. | string | Optional. |
+| Add Properties (JSON) | The numeric properties to increment, as a JSON object. Use a negative number to decrement. For example, `{"login_count":1,"credits":-5}`. | string | Optional. |
+| Append Properties (JSON) | The list properties to append a value to, as a JSON object. For example, `{"purchases":"order-1001"}`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `code` and `status`.
+
+</TabItem>
+</Tabs>
+
+## Delete Profile
+
+Delete a user profile from Mixpanel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Distinct Id | The unique identifier of the user whose profile is deleted. To get it, go to **Data** > **Users** in Mixpanel and copy the **Distinct ID** of the user. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `code` and `status`.
+
+</TabItem>
+</Tabs>
+
+## List Cohorts
+
+List all cohorts in the project.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `cohorts`. Each object in `cohorts` has the following fields: `id`, `name`, `description`, `count`, `created`, `is_visible`, and `project_id`.
+
+</TabItem>
+</Tabs>
+
+## Get Cohort
+
+Get the details of a specific cohort by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Cohort Id | The ID of the cohort. To get it, run the [List Cohorts](#list-cohorts) operation and copy the `id` of the cohort from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `description`, `count`, `created`, `is_visible`, and `project_id`.
+
+</TabItem>
+</Tabs>
+
+## Query Insights
+
+Query data from a saved Insights report.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Bookmark Id | The ID of the saved Insights report. To get it, open the report from its board in Mixpanel and copy the number after `report-` in the URL. | string | Required. |
+| From Date | The start date in YYYY-MM-DD format. | string | Required. |
+| To Date | The end date in YYYY-MM-DD format. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `computed_at`, `date_range`, `headers`, and `series`. The `date_range` object has `from_date` and `to_date`. The `series` object has the counts for each event by date.
+
+</TabItem>
+</Tabs>
+
+## Get Funnel
+
+Query data from a saved funnel report.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Funnel Id | The ID of the saved funnel report. To get it, open the report from its board in Mixpanel and copy the number after `report-` in the URL. | string | Required. |
+| From Date | The start date in YYYY-MM-DD format. | string | Required. |
+| To Date | The end date in YYYY-MM-DD format. | string | Required. |
+| Unit | The time unit. Supported values:<ul><li>`day` (default)</li><li>`week`</li><li>`month`</li></ul> | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `meta` and `data`. The `meta` object has `dates`. The `data` object has an entry for each date, with `steps` and `analysis`.
+
+</TabItem>
+</Tabs>
+
+## Get Retention
+
+Query data from a saved retention report.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Bookmark Id | The ID of the saved retention report. To get it, open the report from its board in Mixpanel and copy the number after `report-` in the URL. | string | Required. |
+| From Date | The start date in YYYY-MM-DD format. | string | Required. |
+| To Date | The end date in YYYY-MM-DD format. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns an entry for each date, with `counts` and `first`.
+
+</TabItem>
+</Tabs>
+
+## Get Recent Events
+
+Get recent events with aggregate counts.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Days | The number of days to look back. Maximum value is 30. Default is 7. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data` and `legend_size`. The `data` object has `series`, which lists the dates, and `values`, which has the counts for each event by date.
+
+</TabItem>
+</Tabs>
+
+## Get Top Events Today
+
+Get today's top events by volume.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Limit | The maximum number of events to return. Default is 10. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `events` and `type`. Each object in `events` has the following fields: `amount`, `event`, and `percent_change`.
+
+</TabItem>
+</Tabs>
+
+## Create Annotation
+
+Create an annotation to mark important events on charts.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Description | The text of the annotation. | string | Required. |
+| Date | The date of the annotation in YYYY-MM-DD format. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `date`, `description`, `id`, `project_id`, `tags`, and `user`. The `user` object has `id`, `first_name`, and `last_name`.
+
+</TabItem>
+</Tabs>
+
+## List Annotations
+
+List the annotations in the project for a date range.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| From Date | The start date in YYYY-MM-DD format. | string | Required. |
+| To Date | The end date in YYYY-MM-DD format. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `annotations`. Each object in `annotations` has the following fields: `date`, `description`, `id`, `project_id`, `tags`, and `user`. The `user` object has `id`, `first_name`, and `last_name`.
+
+</TabItem>
+</Tabs>

@@ -1262,6 +1262,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Mixpanel',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/analytics/mixpanel' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/analytics/mixpanel-operations',
+                                            label: 'Mixpanel Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {
