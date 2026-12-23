@@ -1554,6 +1554,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Social Media',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Social Media',
+                                slug: '/category/integrations/social-media',
+                                description: 'Learn how to connect social media platforms to manage content from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'YouTube',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/social-media/youtube' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/social-media/youtube-operations',
+                                            label: 'YouTube Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'CI/CD',
                             link: {
                                 type: 'generated-index',

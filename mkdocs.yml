@@ -327,6 +327,11 @@ nav:
             - Common Room:
               - Common Room: integrations/common-room.md
               - Common Room Operations Reference: integrations/common-room-operations.md
+          - Social Media:
+            - Social Media: category/integrations/social-media.md
+            - YouTube:
+              - YouTube: integrations/youtube.md
+              - YouTube Operations Reference: integrations/youtube-operations.md
           - CRM:
             - CRM: category/integrations/crm.md
             - HubSpot:

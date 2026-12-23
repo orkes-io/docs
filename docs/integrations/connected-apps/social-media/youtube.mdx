@@ -1,0 +1,140 @@
+---
+slug: "/integrations/youtube"
+description: "Learn how to integrate YouTube with Orkes Conductor to manage playlists and videos from your workflows."
+---
+
+# YouTube Integration with Orkes Conductor
+
+:::info Available since:
+- v5.7.0 and later
+:::
+
+Integrating YouTube with Orkes Conductor lets you build workflows that work with your channel, playlists, and videos using the following operations:
+
+- Get Channel
+- List My Channels
+- Create Playlist
+- Get Playlist
+- List Playlists
+- Update Playlist
+- Delete Playlist
+- Add Video To Playlist
+- Get Playlist Item
+- List Playlist Items
+- Delete Playlist Item
+- Get Video
+- List Channel Videos
+- Upload Video From URL
+- Update Video
+- Delete Video
+- List Video Categories
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the required credentials from Google Cloud Console.
+2. Configure a new YouTube integration in Orkes Conductor.
+3. Use YouTube integration in workflows.
+
+## Step 1: Get the Google Cloud credentials
+
+To integrate YouTube with Orkes Conductor, you need the following from a Google Cloud project with the YouTube Data API v3 enabled:
+
+- OAuth Client ID
+- OAuth Client Secret
+
+**To enable the YouTube Data API v3:**
+
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
+2. Go to **APIs & Services** > **Library**.
+3. Search for **YouTube Data API v3** and select **Enable**.
+
+**To configure the consent screen:**
+
+1. Go to **Google Auth Platform** > [**Branding**](https://console.cloud.google.com/auth/branding) and select **Get started**.
+2. Enter the app name and user support email.
+3. For **Audience**, choose **External**.
+4. Enter the contact email, accept the user data policy, and select **Create**.
+5. Go to [**Audience**](https://console.cloud.google.com/auth/audience) and add the Google account of your YouTube channel under **Test users**.
+6. Go to [**Data Access**](https://console.cloud.google.com/auth/scopes) > **Add or remove scopes**, add the following scopes, and save:
+    - `https://www.googleapis.com/auth/youtube.readonly`
+    - `https://www.googleapis.com/auth/youtube`
+    - `https://www.googleapis.com/auth/youtube.upload`
+
+**To create the OAuth client:**
+
+1. Go to **Google Auth Platform** > [**Clients**](https://console.cloud.google.com/auth/clients) and select **Create client**.
+2. For **Application type**, choose **Web application**, and enter a name.
+3. Under **Authorized redirect URIs**, add `https://<YOUR-CONDUCTOR-CLUSTER>/integrations/oauth/callback`.
+4. Select **Create**, and copy the client ID and client secret. The full secret is shown only once.
+
+:::note
+While the app's publishing status is **Testing**, the authorization [expires after seven days](https://support.google.com/cloud/answer/15549945), and you need to authorize the integration again.
+:::
+
+## Step 2: Add an integration for YouTube
+
+After obtaining the credentials, add a YouTube integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Social Media</strong> section, choose <strong>YouTube</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameters | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Scope | The access granted to the integration:<br/>- **Read Only**: the get and list operations.<br/>- **Read & Write**: all operations except Upload Video From URL.<br/>- **Upload**: all operations. | Required. |
+| OAuth Client ID | The client ID copied in [Step 1](/content/integrations/youtube#step-1-get-the-google-cloud-credentials). | Required. |
+| OAuth Client Secret | The client secret copied in [Step 1](/content/integrations/youtube#step-1-get-the-google-cloud-credentials). | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Authorize</strong>, sign in with the Google account of your YouTube channel, and allow the requested access.</li>
+</ol>
+
+## Step 3: Use YouTube integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use YouTube integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>YouTube</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/youtube#step-2-add-an-integration-for-youtube">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operations | Description |
+| --------- | ----------- |
+| [Get Channel](/content/integrations/youtube-operations#get-channel) | Retrieve a channel by its ID or handle. |
+| [List My Channels](/content/integrations/youtube-operations#list-my-channels) | List the channels of the authorized account. |
+| [Create Playlist](/content/integrations/youtube-operations#create-playlist) | Create a playlist on your channel. |
+| [Get Playlist](/content/integrations/youtube-operations#get-playlist) | Retrieve a playlist by its ID. |
+| [List Playlists](/content/integrations/youtube-operations#list-playlists) | List the playlists of your channel or the public playlists of another YouTube channel. |
+| [Update Playlist](/content/integrations/youtube-operations#update-playlist) | Update the title and description of a playlist. |
+| [Delete Playlist](/content/integrations/youtube-operations#delete-playlist) | Permanently delete a playlist. |
+| [Add Video To Playlist](/content/integrations/youtube-operations#add-video-to-playlist) | Add a video to a playlist. |
+| [Get Playlist Item](/content/integrations/youtube-operations#get-playlist-item) | Retrieve a playlist item by its ID. |
+| [List Playlist Items](/content/integrations/youtube-operations#list-playlist-items) | List the videos in a playlist. |
+| [Delete Playlist Item](/content/integrations/youtube-operations#delete-playlist-item) | Remove a video from a playlist. |
+| [Get Video](/content/integrations/youtube-operations#get-video) | Retrieve the details and statistics of a video by its ID. |
+| [List Channel Videos](/content/integrations/youtube-operations#list-channel-videos) | List the videos uploaded to a channel. |
+| [Upload Video From URL](/content/integrations/youtube-operations#upload-video-from-url) | Upload a video to your channel from a URL. |
+| [Update Video](/content/integrations/youtube-operations#update-video) | Update the title, description, tags, and category of a video. |
+| [Delete Video](/content/integrations/youtube-operations#delete-video) | Permanently delete a video. |
+| [List Video Categories](/content/integrations/youtube-operations#list-video-categories) | List the video categories, such as Music and Education, and their IDs. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operation parameters and output reference, see [YouTube Operations Reference](/content/integrations/youtube-operations).
