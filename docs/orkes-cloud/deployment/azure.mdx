@@ -138,26 +138,6 @@ If the script fails partway through, note any credentials already displayed. The
 
 You can track provisioning status from the cluster listing page.
 
-## Post-deployment tasks
-
-Once the infrastructure is provisioned, you'll typically go through the following.
-
-### Switch to private access
-
-Before switching to private access, make sure connectivity is established to the VNet running the Conductor cluster. This is typically done by peering the VNet with the VNets hosting the services that need Conductor connectivity.
-
-Before you can switch to private connectivity, you'll need to:
-
-- Configure the required VNet peerings, and verify the private IP of the Conductor cluster is reachable from the source VNets.
-- Configure VPN access to reach the Conductor server (for UI access).
-- Optional: Use a custom AzureDNS domain instead of the default Orkes-provided one.
-
-Once private access is established, reach out to the Orkes team to remove the public load balancer and switch to a private one.
-
-### Switch the authentication mechanism
-
-Orkes Cloud supports multiple authentication mechanisms. By default, a cluster uses Default Orkes Authentication. You can change this to your own identity provider through the Orkes Cloud portal. See [Single Sign-On for Conductor Clusters](/content/orkes-cloud/sso).
-
 ## Next Steps
 
 Once your cluster is up and running, see [Managing Your Cluster](/content/orkes-cloud/managing-your-cluster) to see what you can do with it from the portal.
