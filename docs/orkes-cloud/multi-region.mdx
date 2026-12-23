@@ -95,7 +95,6 @@ Orkes continuously checks the health of both clusters in a pair. When automatic 
 
 **Keep these limits in mind:**
 
-- After a cluster becomes primary, either through a promotion or when the pair is first peered, automatic failover will not promote the other cluster for 15 minutes. During the cooldown you can still promote a replica yourself.
 - With the setting off, Orkes does not promote the replica even if the primary is down. Promote it yourself using the [Promote to Primary](/orkes-cloud/manage-multi-region-pairs#promote-a-replica-to-primary) action.
 
 ### Recovery time and data loss
