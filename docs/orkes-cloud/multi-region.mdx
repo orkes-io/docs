@@ -93,9 +93,7 @@ Automatic failover lets Orkes promote the replica without anyone starting it. It
 
 Orkes continuously checks the health of both clusters in a pair. When automatic failover is on and the checks show that the primary is down, the replica is promoted with no human involved. The promoted cluster goes through a rolling restart, and some in-flight tasks may be retried.
 
-**Keep these limits in mind:**
-
-- With the setting off, Orkes does not promote the replica even if the primary is down. Promote it yourself using the [Promote to Primary](/orkes-cloud/manage-multi-region-pairs#promote-a-replica-to-primary) action.
+With automatic failover off, Orkes does not promote the replica even if the primary is down. Promote it yourself using the [Promote to Primary](/orkes-cloud/manage-multi-region-pairs#promote-a-replica-to-primary) action.
 
 ### Recovery time and data loss
 
