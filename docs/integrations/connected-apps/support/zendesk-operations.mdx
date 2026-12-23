@@ -1,0 +1,312 @@
+---
+slug: "/integrations/zendesk-operations"
+description: "Look up the input and output parameters for each operation available in the Zendesk integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Zendesk Operations Reference
+
+Orkes Conductor integrates with Zendesk to let you manage tickets, ticket comments, users, and organizations directly from your workflows. Once you configure the Zendesk integration, you can use the following operations to create, retrieve, update, and search support data without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Zendesk integration](/content/integrations/zendesk).
+
+## Create Ticket
+
+Creates a new ticket.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Subject | The subject of the ticket. | string | Required. |
+| Comment | The description of the ticket, added as its first comment. | string | Required. |
+| Priority | The priority of the ticket: `low`, `normal`, `high`, or `urgent`. | string | Optional. |
+| Requester Email | The email address of the requester. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the created ticket: `id`, `subject`, `status`, `priority`, `requesterId`, `assigneeId`, `createdAt`, `updatedAt`, and `tags`.
+
+</TabItem>
+</Tabs>
+
+## Get Ticket
+
+Retrieves the details of a ticket by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/zendesk-operations#create-ticket) or [List Tickets](/content/integrations/zendesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the ticket details: `id`, `subject`, `status`, `priority`, `requesterId`, `assigneeId`, `createdAt`, `updatedAt`, and `tags`.
+
+</TabItem>
+</Tabs>
+
+## Update Ticket
+
+Updates the status, priority, or assignee of a ticket, and can add a comment to it.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/zendesk-operations#create-ticket) or [List Tickets](/content/integrations/zendesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+| Status | The new status of the ticket: `new`, `open`, `pending`, `hold`, `solved`, or `closed`. | string | Optional. |
+| Priority | The new priority of the ticket: `low`, `normal`, `high`, or `urgent`. | string | Optional. |
+| Assignee Id | The ID of the user to assign the ticket to. To find the user ID, run [Search Users](/content/integrations/zendesk-operations#search-users) or [List Users](/content/integrations/zendesk-operations#list-users) and copy the `id` of an agent or admin from the output. | integer | Optional. |
+| Comment | A comment to add to the ticket. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the updated ticket: `id`, `subject`, `status`, `priority`, `requesterId`, `assigneeId`, `createdAt`, `updatedAt`, and `tags`.
+
+</TabItem>
+</Tabs>
+
+## List Tickets
+
+Lists the tickets.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Per Page | The maximum number of tickets to return, from `1` to `100`. The default is `100`. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `tickets`, `count`, and `nextPage`. Each ticket in `tickets` has the following fields: `allow_attachments`, `allow_channelback`, `assignee_id`, `brand_id`, `collaborator_ids`, `created_at`, `custom_fields`, `custom_status_id`, `description`, `due_at`, `email_cc_ids`, `encoded_id`, `external_id`, `fields`, `follower_ids`, `followup_ids`, `forum_topic_id`, `from_messaging_channel`, `generated_timestamp`, `group_id`, `has_incidents`, `id`, `is_public`, `organization_id`, `priority`, `problem_id`, `raw_subject`, `recipient`, `requester_id`, `satisfaction_rating`, `sharing_agreement_ids`, `status`, `subject`, `submitter_id`, `support_type`, `tags`, `ticket_form_id`, `type`, `updated_at`, `url`, and `via`.
+
+</TabItem>
+</Tabs>
+
+## Delete Ticket
+
+Deletes a ticket by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket to delete. To find the ticket ID, run [Create Ticket](/content/integrations/zendesk-operations#create-ticket) or [List Tickets](/content/integrations/zendesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` and `message`.
+
+</TabItem>
+</Tabs>
+
+## Add Comment to Ticket
+
+Adds a public comment or an internal note to a ticket.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/zendesk-operations#create-ticket) or [List Tickets](/content/integrations/zendesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+| Comment | The text of the comment. | string | Required. |
+| Public Comment | Turn on for a public comment, or off for an internal note. If not set, the comment is public. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the ticket: `id`, `subject`, `status`, `priority`, `requesterId`, `assigneeId`, `createdAt`, `updatedAt`, and `tags`.
+
+</TabItem>
+</Tabs>
+
+## Search Tickets
+
+Searches tickets using the Zendesk search syntax.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | The search query, such as `status:open priority:high`. Leave empty to return all tickets. | string | Optional. |
+| Sort By | The field to sort the results by: `relevance`, `updated_at`, `created_at`, `priority`, or `status`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `results`, `count`, and `nextPage`. Each ticket in `results` has the following fields: `allow_attachments`, `allow_channelback`, `assignee_id`, `brand_id`, `collaborator_ids`, `created_at`, `custom_fields`, `custom_status_id`, `description`, `due_at`, `email_cc_ids`, `encoded_id`, `external_id`, `fields`, `follower_ids`, `followup_ids`, `forum_topic_id`, `from_messaging_channel`, `generated_timestamp`, `group_id`, `has_incidents`, `id`, `is_public`, `organization_id`, `priority`, `problem_id`, `raw_subject`, `recipient`, `requester_id`, `satisfaction_rating`, `sharing_agreement_ids`, `status`, `subject`, `submitter_id`, `support_type`, `tags`, `ticket_form_id`, `type`, `updated_at`, `url`, `via`, and `result_type`.
+
+</TabItem>
+</Tabs>
+
+## Add Tags to Ticket
+
+Adds tags to a ticket.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/zendesk-operations#create-ticket) or [List Tickets](/content/integrations/zendesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+| Tags | The tags to add, separated by commas. For example, `urgent,billing`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the ticket: `id`, `subject`, `status`, `priority`, `requesterId`, `assigneeId`, `createdAt`, `updatedAt`, and `tags`.
+
+</TabItem>
+</Tabs>
+
+## Search Users
+
+Searches users by name, email address, or phone number.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | The text to search for. Leave empty to return all users. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `users`, `count`, and `nextPage`. Each user in `users` has the following fields: `active`, `alias`, `created_at`, `custom_role_id`, `default_group_id`, `details`, `email`, `external_id`, `iana_time_zone`, `id`, `is_billing_admin`, `last_login_at`, `locale`, `locale_id`, `moderator`, `name`, `notes`, `only_private_comments`, `organization_id`, `phone`, `photo`, `report_csv`, `restricted_agent`, `role`, `role_type`, `shared`, `shared_agent`, `shared_phone_number`, `signature`, `suspended`, `suspension_details`, `tags`, `ticket_restriction`, `time_zone`, `two_factor_auth_enabled`, `updated_at`, `url`, `user_fields`, and `verified`.
+
+</TabItem>
+</Tabs>
+
+## Get User
+
+Retrieves the details of a user by their ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| User Id | The ID of the user. To find the user ID, run [Search Users](/content/integrations/zendesk-operations#search-users) or [List Users](/content/integrations/zendesk-operations#list-users) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the user details: `id`, `name`, `email`, `role`, and `createdAt`.
+
+</TabItem>
+</Tabs>
+
+## Create User
+
+Creates a new user.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the user. | string | Required. |
+| Email | The email address of the user. It must not belong to an existing user. | string | Required. |
+| Role | The role of the user: `end-user`, `agent`, or `admin`. The default is `end-user`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the created user: `id`, `name`, `email`, `role`, and `createdAt`.
+
+</TabItem>
+</Tabs>
+
+## List Users
+
+Lists the users.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Per Page | The maximum number of users to return, from `1` to `100`. The default is `100`. | integer | Optional. |
+| Role | Lists only the users with this role: `end-user`, `agent`, or `admin`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `users`, `count`, and `nextPage`. Each user in `users` has the following fields: `active`, `alias`, `created_at`, `custom_role_id`, `default_group_id`, `details`, `email`, `external_id`, `iana_time_zone`, `id`, `is_billing_admin`, `last_login_at`, `locale`, `locale_id`, `moderator`, `name`, `notes`, `only_private_comments`, `organization_id`, `phone`, `photo`, `report_csv`, `restricted_agent`, `role`, `role_type`, `shared`, `shared_agent`, `shared_phone_number`, `signature`, `suspended`, `suspension_details`, `tags`, `ticket_restriction`, `time_zone`, `two_factor_auth_enabled`, `updated_at`, `url`, `user_fields`, and `verified`.
+
+</TabItem>
+</Tabs>
+
+## List Organizations
+
+Lists the organizations.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Per Page | The maximum number of organizations to return, from `1` to `100`. The default is `100`. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `organizations`, `count`, and `nextPage`. Each organization in `organizations` has the following fields: `children_count`, `created_at`, `details`, `domain_names`, `external_id`, `group_id`, `id`, `name`, `notes`, `organization_fields`, `shared_comments`, `shared_tickets`, `tags`, `ticket_restriction`, `updated_at`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Get Organization
+
+Retrieves the details of an organization by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Organization Id | The ID of the organization. To find the organization ID, run [List Organizations](/content/integrations/zendesk-operations#list-organizations) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the organization details: `id`, `name`, and `createdAt`.
+
+</TabItem>
+</Tabs>
+
+## Get Ticket Comments
+
+Retrieves the comments of a ticket.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/zendesk-operations#create-ticket) or [List Tickets](/content/integrations/zendesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `comments`, `count`, and `nextPage`. Each comment in `comments` has the following fields: `attachments`, `audit_id`, `author_id`, `body`, `created_at`, `html_body`, `id`, `metadata`, `plain_body`, `public`, `type`, and `via`.
+
+</TabItem>
+</Tabs>

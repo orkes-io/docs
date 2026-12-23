@@ -1802,6 +1802,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Zendesk',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/support/zendesk' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/support/zendesk-operations',
+                                            label: 'Zendesk Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {
