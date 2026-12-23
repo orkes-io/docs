@@ -1,6 +1,6 @@
 ---
 slug: "/orkes-cloud/managing-your-cluster/upgrade-rollback-restart"
-description: "Learn how to upgrade, roll back, and restart the cluster components, and pull pod logs to troubleshoot issues."
+description: "Learn how to upgrade, roll back, and restart the cluster components."
 ---
 
 # Upgrade, Roll Back, and Restart Deployments
@@ -12,7 +12,7 @@ Your cluster runs several **components**, each at its own version: Conductor, Wo
 - **Agent**: The component that polls the Orkes control plane for updates, without needing any inbound access to your cluster.
 - **Metrics Proxy**: The component that routes monitoring requests to Prometheus and Grafana.
 
-You can move any of these components to a newer version, revert one to a previous version if an upgrade causes issues, restart a component without changing its version, or pull logs from a pod to troubleshoot an issue.
+You can move any of these components to a newer version, revert one to a previous version if an upgrade causes issues, or restart a component without changing its version.
 
 ## Upgrade deployment
 
@@ -69,20 +69,3 @@ Restarting a component doesn't change its version or configuration. The Pods tab
 ### What happens after an upgrade, rollback, or restart
 
 Orkes triggers the change to apply it to your cluster's components in the background. You can track the status of any upgrade, rollback, or restart from the **Actions History** tab on your cluster's detail view, which lists each action's ID, operation, execution status, when it was created, and who triggered it. Select **Refresh** to pull the latest entries.
-
-## Troubleshooting: Pull Pod Logs
-
-If a component isn't behaving as expected after a change, you can pull log output directly from one of its pods.
-
-1. From your cluster's detail view, open **Select an Action** and choose **Pull Pod Logs**.
-2. Enter the **Pod Name**. You can find pod names on the **Pods** tab.
-3. Choose a **Fetching** mode:
-    - **Last (tail)**: Returns the most recent lines.
-    - **First (head)**: Returns lines starting from the beginning, or from a line you specify with Skipping.
-4. Set **Lines (up to 1000)** to how many lines you want returned.
-5. If you chose **First (head)**, optionally set **Skipping** to the number of lines to skip before fetching starts.
-6. Optionally, enter a **Grep** value to filter the output to lines matching that text.
-7. If you entered a **Grep** value, optionally choose **With context** to include surrounding lines: Before, After, or Context (both directions), and set **Context Length** to how many surrounding lines to include.
-8. Select **Confirm**.
-
-Orkes schedules the log pull and takes you to that action's entry on the **Actions History** tab. Once it completes, select the ID field to copy or download logs.
