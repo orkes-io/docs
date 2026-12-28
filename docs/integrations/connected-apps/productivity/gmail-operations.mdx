@@ -1,0 +1,502 @@
+---
+slug: "/integrations/gmail-operations"
+description: "Look up the input and output parameters for each operation available in the Gmail V3 integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Gmail V3 Operations Reference
+
+Orkes Conductor integrates with Gmail V3 to let you send and read emails, manage drafts, and organize messages, threads, and labels directly from your workflows. Once you configure the Gmail V3 integration, you can use the following operations to automate your mailbox without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Gmail V3 integration](/content/integrations/gmail).
+
+## Send Email
+
+Sends an email from the authorized account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| To | The email addresses of the recipients, separated by commas. | string | Required. |
+| Subject | The subject of the email. | string | Required. |
+| Body | The body of the email, as plain text. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the sent message: `id`, `labelIds`, and `threadId`.
+
+</TabItem>
+</Tabs>
+
+## Create Draft
+
+Creates a draft email without sending it.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| To | The email addresses of the recipients, separated by commas. | string | Required. |
+| Subject | The subject of the email. | string | Required. |
+| Body | The body of the email, as plain text. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, the ID of the draft, and `message`, which has `id`, `labelIds`, and `threadId`.
+
+</TabItem>
+</Tabs>
+
+## Get Draft
+
+Retrieves a draft by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Draft Id | The ID of the draft. To find the draft ID, run [Create Draft](/content/integrations/gmail-operations#create-draft) and copy the `id` from the output, or run [Get Many Drafts](/content/integrations/gmail-operations#get-many-drafts) and copy an ID from `draftIds`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `draftId`, `messageId`, and `threadId`.
+
+</TabItem>
+</Tabs>
+
+## Get Many Drafts
+
+Lists the drafts.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Max Results | The maximum number of drafts to return. If not set, up to 100 drafts are returned. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `draftIds`, a list of draft IDs, and `resultSizeEstimate`.
+
+</TabItem>
+</Tabs>
+
+## Delete Draft
+
+Permanently deletes a draft.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Draft Id | The ID of the draft. To find the draft ID, run [Create Draft](/content/integrations/gmail-operations#create-draft) and copy the `id` from the output, or run [Get Many Drafts](/content/integrations/gmail-operations#get-many-drafts) and copy an ID from `draftIds`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `draftId` and `deleted` status.
+
+</TabItem>
+</Tabs>
+
+## List Messages
+
+Lists the IDs of the messages that match an optional search query.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | A Gmail search query, for example `from:alice has:attachment`. If empty, all messages match. | string | Optional. |
+| Max Results | The maximum number of messages to return. Gmail returns at most 500. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messages`, a list of messages with their `id` and `threadId`, `resultSizeEstimate`, and `nextPageToken` when more results exist.
+
+</TabItem>
+</Tabs>
+
+## Get Message
+
+Retrieves a message by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To find the message ID, run [List Messages](/content/integrations/gmail-operations#list-messages) or [Send Email](/content/integrations/gmail-operations#send-email) and copy the `id` from the output. | string | Required. |
+| Format | The format of the returned message: `FULL`, `METADATA`, `MINIMAL`, or `RAW`. If not set, `FULL` is used. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the message: `historyId`, `id`, `internalDate`, `labelIds`, `payload`, `sizeEstimate`, `snippet`, and `threadId`. With the `METADATA` format, `payload` contains only the headers. With `MINIMAL`, there is no `payload`. With `RAW`, `raw` is returned instead of `payload`.
+
+</TabItem>
+</Tabs>
+
+## Trash Message
+
+Moves a message to the trash.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To find the message ID, run [List Messages](/content/integrations/gmail-operations#list-messages) or [Send Email](/content/integrations/gmail-operations#send-email) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the message: `id`, `labelIds`, and `threadId`.
+
+</TabItem>
+</Tabs>
+
+## Delete Message
+
+Permanently deletes a message. This cannot be undone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To find the message ID, run [List Messages](/content/integrations/gmail-operations#list-messages) or [Send Email](/content/integrations/gmail-operations#send-email) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messageId` and `deleted`.
+
+</TabItem>
+</Tabs>
+
+## Add Label to Message
+
+Adds labels to a message.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To find the message ID, run [List Messages](/content/integrations/gmail-operations#list-messages) or [Send Email](/content/integrations/gmail-operations#send-email) and copy the `id` from the output. | string | Required. |
+| Label Ids | The IDs of the labels to add, as a list. To find the label IDs, run [List Labels](/content/integrations/gmail-operations#list-labels) and copy the `id` of each label. | array | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messageId` and `labelIds`, the labels now on the message.
+
+</TabItem>
+</Tabs>
+
+## Remove Label from Message
+
+Removes labels from a message.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To find the message ID, run [List Messages](/content/integrations/gmail-operations#list-messages) or [Send Email](/content/integrations/gmail-operations#send-email) and copy the `id` from the output. | string | Required. |
+| Label Ids | The IDs of the labels to remove, as a list. To find the label IDs, run [List Labels](/content/integrations/gmail-operations#list-labels) and copy the `id` of each label. | array | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messageId` and `labelIds`, the labels now on the message.
+
+</TabItem>
+</Tabs>
+
+## Mark as Read
+
+Marks a message as read by removing its `UNREAD` label.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To find the message ID, run [List Messages](/content/integrations/gmail-operations#list-messages) or [Send Email](/content/integrations/gmail-operations#send-email) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messageId` and `labelIds`, the labels now on the message.
+
+</TabItem>
+</Tabs>
+
+## Mark as Unread
+
+Marks a message as unread by adding the `UNREAD` label.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To find the message ID, run [List Messages](/content/integrations/gmail-operations#list-messages) or [Send Email](/content/integrations/gmail-operations#send-email) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messageId` and `labelIds`, the labels now on the message.
+
+</TabItem>
+</Tabs>
+
+## Reply to Message
+
+Sends a reply to a message, in the same thread.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message to reply to. To find the message ID, run [List Messages](/content/integrations/gmail-operations#list-messages) and copy the `id` from the output. | string | Required. |
+| Body | The body of the reply, as plain text. | string | Required. |
+| To | The recipient of the reply. If not set, the reply goes to the `Reply-To` address of the original message, or to its `From` address if there is no `Reply-To`. | string | Optional. |
+| Subject | The subject of the reply. If not set, the subject of the original message is used, with `Re:` added. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messageId` and `threadId` of the reply.
+
+</TabItem>
+</Tabs>
+
+## List Labels
+
+Lists all the labels, both system and user labels.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `labels`, a list of labels. Each label has `id`, `name`, and `type`. Some labels also have `labelListVisibility` and `messageListVisibility`.
+
+</TabItem>
+</Tabs>
+
+## Create Label
+
+Creates a label.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the label. | string | Required. |
+| Label List Visibility | Whether the label appears in the label list: `labelShow` or `labelHide`. If not set, `labelShow` is used. | string | Optional. |
+| Message List Visibility | Whether the label appears on messages in the message list: `show` or `hide`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created label: `labelId`, `labelListVisibility`, `messageListVisibility`, `name`, and `type`.
+
+</TabItem>
+</Tabs>
+
+## Get Label
+
+Retrieves a label by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Label Id | The ID of the label. To find the label ID, run [List Labels](/content/integrations/gmail-operations#list-labels) and copy the `id` of the label, or run [Create Label](/content/integrations/gmail-operations#create-label) and copy the `labelId` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the label: `labelId`, `labelListVisibility`, `messageListVisibility`, `name`, and `type`.
+
+</TabItem>
+</Tabs>
+
+## Delete Label
+
+Deletes a label.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Label Id | The ID of the label. To find the label ID, run [List Labels](/content/integrations/gmail-operations#list-labels) and copy the `id` of the label, or run [Create Label](/content/integrations/gmail-operations#create-label) and copy the `labelId` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `labelId` and `deleted`.
+
+</TabItem>
+</Tabs>
+
+## Get Thread
+
+Retrieves a thread by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Thread Id | The ID of the thread. To find the thread ID, run [Get Many Threads](/content/integrations/gmail-operations#get-many-threads) and copy an ID from `threadIds`, or run [Send Email](/content/integrations/gmail-operations#send-email) and copy the `threadId` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `threadId` and `messageIds`, the IDs of the messages in the thread.
+
+</TabItem>
+</Tabs>
+
+## Get Many Threads
+
+Lists the threads that match an optional search query.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | A Gmail search query, for example `from:alice`. If empty, all threads match. | string | Optional. |
+| Max Results | The maximum number of threads to return. If not set, up to 100 threads are returned. Gmail returns at most 500. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `threadIds`, a list of thread IDs, and `resultSizeEstimate`.
+
+</TabItem>
+</Tabs>
+
+## Add Label to Thread
+
+Adds labels to a thread.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Thread Id | The ID of the thread. To find the thread ID, run [Get Many Threads](/content/integrations/gmail-operations#get-many-threads) and copy an ID from `threadIds`, or run [Send Email](/content/integrations/gmail-operations#send-email) and copy the `threadId` from the output. | string | Required. |
+| Label Ids | The IDs of the labels to add, as a list. To find the label IDs, run [List Labels](/content/integrations/gmail-operations#list-labels) and copy the `id` of each label. | array | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `threadId` and `labelIds`.
+
+</TabItem>
+</Tabs>
+
+## Remove Label from Thread
+
+Removes labels from a thread.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Thread Id | The ID of the thread. To find the thread ID, run [Get Many Threads](/content/integrations/gmail-operations#get-many-threads) and copy an ID from `threadIds`, or run [Send Email](/content/integrations/gmail-operations#send-email) and copy the `threadId` from the output. | string | Required. |
+| Label Ids | The IDs of the labels to remove, as a list. To find the label IDs, run [List Labels](/content/integrations/gmail-operations#list-labels) and copy the `id` of each label. | array | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `threadId` and `labelIds`.
+
+</TabItem>
+</Tabs>
+
+## Trash Thread
+
+Moves a thread to the trash.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Thread Id | The ID of the thread. To find the thread ID, run [Get Many Threads](/content/integrations/gmail-operations#get-many-threads) and copy an ID from `threadIds`, or run [Send Email](/content/integrations/gmail-operations#send-email) and copy the `threadId` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `threadId` and `trashed`, which is `true`.
+
+</TabItem>
+</Tabs>
+
+## Untrash Thread
+
+Restores a thread from the trash.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Thread Id | The ID of the thread. To find the thread ID, run [Get Many Threads](/content/integrations/gmail-operations#get-many-threads) and copy an ID from `threadIds`, or run [Send Email](/content/integrations/gmail-operations#send-email) and copy the `threadId` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `threadId` and `trashed`, which is `false`.
+
+</TabItem>
+</Tabs>
+
+## Delete Thread
+
+Permanently deletes a thread. This cannot be undone.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Thread Id | The ID of the thread. To find the thread ID, run [Get Many Threads](/content/integrations/gmail-operations#get-many-threads) and copy an ID from `threadIds`, or run [Send Email](/content/integrations/gmail-operations#send-email) and copy the `threadId` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `threadId` and `deleted`.
+
+</TabItem>
+</Tabs>

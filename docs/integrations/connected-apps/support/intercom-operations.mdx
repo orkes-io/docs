@@ -1,0 +1,319 @@
+---
+slug: "/integrations/intercom-operations"
+description: "Look up the input and output parameters for each operation available in the Intercom integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Intercom Operations Reference
+
+Orkes Conductor integrates with Intercom to let you manage contacts, companies, conversations, messages, tags, and notes directly from your workflows. Once you configure the Intercom integration, you can use the following operations to create, retrieve, and update data in Intercom without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Intercom integration](/content/integrations/intercom).
+
+## Get Contact
+
+Retrieves the details of a contact by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Contact Id | The ID of the contact. To find the contact ID, open the contact in Intercom and copy the ID in the URL, after `/users/`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the contact details: `type`, `workspace_id`, `external_id`, `role`, `email`, `phone`, `name`, `avatar`, `owner_id`, `social_profiles`, `has_hard_bounced`, `marked_email_as_spam`, `unsubscribed_from_emails`, `created_at`, `updated_at`, `signed_up_at`, `last_seen_at`, `last_replied_at`, `last_contacted_at`, `last_email_opened_at`, `last_email_clicked_at`, `language_override`, `browser`, `browser_version`, `browser_language`, `os`, `location`, `android_app_name`, `android_app_version`, `android_device`, `android_os_version`, `android_sdk_version`, `android_last_seen_at`, `ios_app_name`, `ios_app_version`, `ios_device`, `ios_os_version`, `ios_sdk_version`, `ios_last_seen_at`, `custom_attributes`, `tags`, `notes`, `companies`, `opted_out_subscription_types`, `opted_in_subscription_types`, `utm_campaign`, `utm_content`, `utm_medium`, `utm_source`, `utm_term`, `referrer`, `sms_consent`, and `unsubscribed_from_sms`.
+
+</TabItem>
+</Tabs>
+
+## Create Contact
+
+Creates a new contact.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Email | The email address of the contact. | string | Required. |
+| External Id | An ID of your own that identifies the contact. | string | Optional. |
+| Name | The name of the contact. | string | Optional. |
+| Phone | The phone number of the contact. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the created contact: `type`, `workspace_id`, `external_id`, `role`, `email`, `phone`, `name`, `avatar`, `owner_id`, `social_profiles`, `has_hard_bounced`, `marked_email_as_spam`, `unsubscribed_from_emails`, `created_at`, `updated_at`, `signed_up_at`, `last_seen_at`, `last_replied_at`, `last_contacted_at`, `last_email_opened_at`, `last_email_clicked_at`, `language_override`, `browser`, `browser_version`, `browser_language`, `os`, `location`, `android_app_name`, `android_app_version`, `android_device`, `android_os_version`, `android_sdk_version`, `android_last_seen_at`, `ios_app_name`, `ios_app_version`, `ios_device`, `ios_os_version`, `ios_sdk_version`, `ios_last_seen_at`, `custom_attributes`, `tags`, `notes`, `companies`, `opted_out_subscription_types`, `opted_in_subscription_types`, `utm_campaign`, `utm_content`, `utm_medium`, `utm_source`, `utm_term`, `referrer`, `sms_consent`, and `unsubscribed_from_sms`.
+
+</TabItem>
+</Tabs>
+
+## Update Contact
+
+Updates the email, name, or phone number of a contact.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Contact Id | The ID of the contact. To find the contact ID, open the contact in Intercom and copy the ID in the URL, after `/users/`. | string | Required. |
+| Email | The new email address of the contact. | string | Optional. |
+| Name | The new name of the contact. | string | Optional. |
+| Phone | The new phone number of the contact. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the updated contact: `type`, `workspace_id`, `external_id`, `role`, `email`, `phone`, `name`, `avatar`, `owner_id`, `social_profiles`, `has_hard_bounced`, `marked_email_as_spam`, `unsubscribed_from_emails`, `created_at`, `updated_at`, `signed_up_at`, `last_seen_at`, `last_replied_at`, `last_contacted_at`, `last_email_opened_at`, `last_email_clicked_at`, `language_override`, `browser`, `browser_version`, `browser_language`, `os`, `location`, `android_app_name`, `android_app_version`, `android_device`, `android_os_version`, `android_sdk_version`, `android_last_seen_at`, `ios_app_name`, `ios_app_version`, `ios_device`, `ios_os_version`, `ios_sdk_version`, `ios_last_seen_at`, `custom_attributes`, `tags`, `notes`, `companies`, `opted_out_subscription_types`, `opted_in_subscription_types`, `utm_campaign`, `utm_content`, `utm_medium`, `utm_source`, `utm_term`, `referrer`, `sms_consent`, and `unsubscribed_from_sms`.
+
+</TabItem>
+</Tabs>
+
+## Search Contacts
+
+Searches the contacts by a field and value.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Field Name | The field to search, such as `email` or `name`. Defaults to `email`. | string | Optional. |
+| Per Page | The number of results to return per page. | integer | Optional. |
+| Value | The value to match in the field. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, a list of the matching contacts, `total_count`, and `pages` with `page`, `per_page`, and `total_pages`. Each contact in `data` has: `type`, `workspace_id`, `external_id`, `role`, `email`, `phone`, `name`, `avatar`, `owner_id`, `social_profiles`, `has_hard_bounced`, `marked_email_as_spam`, `unsubscribed_from_emails`, `created_at`, `updated_at`, `signed_up_at`, `last_seen_at`, `last_replied_at`, `last_contacted_at`, `last_email_opened_at`, `last_email_clicked_at`, `language_override`, `browser`, `browser_version`, `browser_language`, `os`, `location`, `android_app_name`, `android_app_version`, `android_device`, `android_os_version`, `android_sdk_version`, `android_last_seen_at`, `ios_app_name`, `ios_app_version`, `ios_device`, `ios_os_version`, `ios_sdk_version`, `ios_last_seen_at`, `custom_attributes`, `tags`, `notes`, `companies`, `opted_out_subscription_types`, `opted_in_subscription_types`, `utm_campaign`, `utm_content`, `utm_medium`, `utm_source`, `utm_term`, `referrer`, `sms_consent`, and `unsubscribed_from_sms`.
+
+</TabItem>
+</Tabs>
+
+## Get Conversation
+
+Retrieves the details of a conversation by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Conversation Id | The ID of the conversation. To find the conversation ID, use the `conversation_id` value from the output of the [Create Conversation](/content/integrations/intercom-operations#create-conversation) operation. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the conversation details: `admin_assignee_id`, `ai_agent`, `ai_agent_participated`, `contacts`, `conversation_parts`, `conversation_rating`, `created_at`, `custom_attributes`, `first_contact_reply`, `linked_objects`, `open`, `priority`, `read`, `sla_applied`, `snoozed_until`, `source`, `state`, `statistics`, `tags`, `team_assignee_id`, `teammates`, `ticket`, `title`, `topics`, `type`, `updated_at`, and `waiting_since`.
+
+</TabItem>
+</Tabs>
+
+## Create Conversation
+
+Starts a new conversation from a user or lead.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Body | The text of the first message in the conversation. | string | Required. |
+| From Type | The type of the contact that starts the conversation: `user` or `lead`. | string | Required. |
+| User Id | The user ID or lead ID to start the conversation with. To find the ID, open the user or lead in Intercom and copy the ID in the URL, after `/users/`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `conversation_id`, `message_type`, `type`, and `body`.
+
+</TabItem>
+</Tabs>
+
+## Reply To Conversation
+
+Replies to a conversation as an admin, either as a comment visible to the contact or as an internal note.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Admin Id | The ID of the admin that replies to the conversation. To find the admin ID, go to **Settings** > **Teammates**, select the admin, and copy the ID in the URL, after `/admins/`. | string | Required. |
+| Conversation Id | The ID of the conversation. To find the conversation ID, use the `conversation_id` value from the output of the [Create Conversation](/content/integrations/intercom-operations#create-conversation) operation. | string | Required. |
+| Message Body | The text of the reply. | string | Required. |
+| Message Type | The type of the reply: `comment`, which is visible to the contact, or `note`, which is internal and not visible to the contact. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the updated conversation: `admin_assignee_id`, `ai_agent`, `ai_agent_participated`, `contacts`, `conversation_parts`, `conversation_rating`, `created_at`, `custom_attributes`, `first_contact_reply`, `linked_objects`, `open`, `priority`, `read`, `sla_applied`, `snoozed_until`, `source`, `state`, `statistics`, `tags`, `team_assignee_id`, `teammates`, `ticket`, `title`, `topics`, `type`, `updated_at`, and `waiting_since`.
+
+</TabItem>
+</Tabs>
+
+## Send Message
+
+Sends an in-app or email message to a contact from an admin.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Body | The text of the message. | string | Required. |
+| From Admin Id | The ID of the admin that sends the message. To find the admin ID, go to **Settings** > **Teammates**, select the admin, and copy the ID in the URL, after `/admins/`. | string | Required. |
+| Message Type | The type of the message: `in_app` or `email`. | string | Required. |
+| Subject | The subject line of the message. Required when Message Type is `email`. | string | Optional. |
+| User Id | The ID of the contact that receives the message. To find the ID, open the contact in Intercom and copy the ID in the URL, after `/users/`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `type`, `message_type`, and `body`.
+
+</TabItem>
+</Tabs>
+
+## Get Company
+
+Retrieves the details of a company by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Company Id | The ID that Intercom assigns to the company. To find the company ID, open the company in Intercom (**Contacts** > **Companies**) and copy the ID in the URL, after `/companies/`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the company details, including `name`, `company_id`, `plan`, `size`, `website`, `user_count`, `session_count`, `monthly_spend`, `segments`, `tags`, `created_at`, and `updated_at`.
+
+</TabItem>
+</Tabs>
+
+## Create Company
+
+Creates a new company, or updates the company that has the same company ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Company Id | A unique ID of your own that identifies the company. If a company with this ID already exists, it is updated instead of creating a new one. | string | Required. |
+| Name | The name of the company. | string | Required. |
+| Plan | The plan of the company. | string | Optional. |
+| Size | The number of employees in the company. | integer | Optional. |
+| Website | The website of the company. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the company `company_id`, `name`, `plan`, `size`, `website`, and `tags`.
+
+</TabItem>
+</Tabs>
+
+## Tag Contact
+
+Adds a tag to a contact.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Contact Id | The ID of the contact. To find the contact ID, open the contact in Intercom and copy the ID in the URL, after `/users/`. | string | Required. |
+| Tag Id | The ID of the tag. To find the tag ID, use the [List Tags](/content/integrations/intercom-operations#list-tags) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the `type` and `name` of the tag.
+
+</TabItem>
+</Tabs>
+
+## Untag Contact
+
+Removes a tag from a contact.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Contact Id | The ID of the contact. To find the contact ID, open the contact in Intercom and copy the ID in the URL, after `/users/`. | string | Required. |
+| Tag Id | The ID of the tag. To find the tag ID, use the [List Tags](/content/integrations/intercom-operations#list-tags) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the `type` and `name` of the tag.
+
+</TabItem>
+</Tabs>
+
+## Create Note On Contact
+
+Adds a note to a contact.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Admin Id | The ID of the admin that creates the note. To find the admin ID, go to **Settings** > **Teammates**, select the admin, and copy the ID in the URL, after `/admins/`. | string | Required. |
+| Body | The text of the note. | string | Required. |
+| Contact Id | The ID of the contact. To find the contact ID, open the contact in Intercom and copy the ID in the URL, after `/users/`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the created note.
+
+</TabItem>
+</Tabs>
+
+## List Tags
+
+Lists all the tags in the workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, a list of tags, each with `id`, `name`, and `type`.
+
+</TabItem>
+</Tabs>
+
+## List Admins
+
+Lists all the admins in the workspace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `admins`, a list of admins, each with `name`, `email`, `has_inbox_seat`, `away_mode_enabled`, `away_mode_reassign`, and `team_ids`.
+
+</TabItem>
+</Tabs>

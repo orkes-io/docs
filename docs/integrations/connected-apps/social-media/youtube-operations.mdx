@@ -1,0 +1,353 @@
+---
+slug: "/integrations/youtube-operations"
+description: "Look up the input and output parameters for each operation available in the YouTube integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# YouTube Operations Reference
+
+Orkes Conductor integrates with YouTube to let you work with your channel, playlists, and videos directly from your workflows. Once you configure the YouTube integration, you can use the following operations to read channel and video details, manage playlists, and upload, update, and delete videos, without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [YouTube integration](/content/integrations/youtube).
+
+## Get Channel
+
+Retrieve a channel by its ID or handle. Use this to read channel details and statistics. Both parameters are marked optional, but you must fill in one of them.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel, or `mine` for your own channel.<br/>To get your channel ID, run the [List My Channels](/content/integrations/youtube-operations#list-my-channels) operation and copy the `id` from the output. | string | Optional. |
+| For Handle | The handle of the channel, such as `@<HANDLE>`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `title`, `description`, `customUrl`, `publishedAt`, `country`, `thumbnails`, `statistics`, and `contentDetails`. `statistics` has `viewCount`, `subscriberCount`, `hiddenSubscriberCount`, `videoCount`, and `commentCount`, and `contentDetails` has `likesPlaylistId`, `favoritesPlaylistId`, and `uploadsPlaylistId`.
+
+</TabItem>
+</Tabs>
+
+## List My Channels
+
+List the channels of the authorized account.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+This operation has no input parameters.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `channels`, `count`, and `pageInfo`. Each object in `channels` has the following fields: `id`, `title`, `description`, `customUrl`, `publishedAt`, `country`, `thumbnails`, `statistics`, and `contentDetails`. `statistics` has `viewCount`, `subscriberCount`, `hiddenSubscriberCount`, `videoCount`, and `commentCount`, and `contentDetails` has `likesPlaylistId`, `favoritesPlaylistId`, and `uploadsPlaylistId`. `pageInfo` has `nextPageToken`, `prevPageToken`, `resultsPerPage`, and `totalResults`.
+
+</TabItem>
+</Tabs>
+
+## Create Playlist
+
+Create a playlist on your channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Title | The title of the playlist. | string | Required. |
+| Description | The description of the playlist. | string | Optional. |
+| Privacy Status | The privacy of the playlist: `public`, `private`, or `unlisted`. A playlist is private if this is empty. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `playlistId`, `title`, `status`, and `privacyStatus`.
+
+</TabItem>
+</Tabs>
+
+## Get Playlist
+
+Retrieve a playlist by its ID. A newly created playlist can take a few seconds to become available.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Playlist Id | The ID of the playlist.<br/>To get it, run the [List Playlists](/content/integrations/youtube-operations#list-playlists) operation and copy the `id` of the playlist in `playlists` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `title`, `description`, `channelId`, `channelTitle`, `publishedAt`, `privacyStatus`, `thumbnails`, and `contentDetails`. `contentDetails` has `itemCount`.
+
+</TabItem>
+</Tabs>
+
+## List Playlists
+
+List the playlists of your channel or the public playlists of another YouTube channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel whose playlists you want. Leave it empty for your own playlists. | string | Optional. |
+| Max Results | The number of playlists to return per page, from 1 to 50. | integer | Optional. |
+| Page Token | The token of the page to return. Use `nextPageToken` or `prevPageToken` from a previous response. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `playlists`, `count`, and `pageInfo`. Each object in `playlists` has the following fields: `id`, `title`, `description`, `channelId`, `channelTitle`, `publishedAt`, `privacyStatus`, `thumbnails`, and `contentDetails`. `contentDetails` has `itemCount`. `pageInfo` has `nextPageToken`, `prevPageToken`, `resultsPerPage`, and `totalResults`.
+
+</TabItem>
+</Tabs>
+
+## Update Playlist
+
+Update the title and description of a playlist.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Playlist Id | The ID of the playlist to update.<br/>To get it, run the [List Playlists](/content/integrations/youtube-operations#list-playlists) operation and copy the `id` of the playlist in `playlists` from the output. | string | Required. |
+| Title | The new title of the playlist. | string | Required. |
+| Description | The new description of the playlist. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `playlistId`, `title`, and `status`.
+
+</TabItem>
+</Tabs>
+
+## Delete Playlist
+
+Permanently delete a playlist.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Playlist Id | The ID of the playlist to delete.<br/>To get it, run the [List Playlists](/content/integrations/youtube-operations#list-playlists) operation and copy the `id` of the playlist in `playlists` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` and `resourceId`.
+
+</TabItem>
+</Tabs>
+
+## Add Video To Playlist
+
+Add a video to a playlist.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Playlist Id | The ID of the playlist.<br/>To get it, run the [List Playlists](/content/integrations/youtube-operations#list-playlists) operation and copy the `id` of the playlist in `playlists` from the output. | string | Required. |
+| Video Id | The ID of the video to add.<br/>It is the value after `v=` in the video URL: `https://www.youtube.com/watch?v=<VIDEO-ID>`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `playlistItemId`, `playlistId`, `videoId`, and `status`.
+
+</TabItem>
+</Tabs>
+
+## Get Playlist Item
+
+Retrieve a playlist item by its ID. A newly added item can take a few seconds to become available.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Playlist Item Id | The ID of the playlist item.<br/>To get it, run the [List Playlist Items](/content/integrations/youtube-operations#list-playlist-items) operation and copy the `id` of the item in `items` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `title`, `description`, `channelId`, `channelTitle`, `publishedAt`, `playlistId`, `position`, `videoId`, `thumbnails`, and `contentDetails`. `contentDetails` has `videoId` and `videoPublishedAt`.
+
+</TabItem>
+</Tabs>
+
+## List Playlist Items
+
+List the videos in a playlist.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Playlist Id | The ID of the playlist.<br/>To get it, run the [List Playlists](/content/integrations/youtube-operations#list-playlists) operation and copy the `id` of the playlist in `playlists` from the output. | string | Required. |
+| Max Results | The number of items to return per page, from 1 to 50. | integer | Optional. |
+| Page Token | The token of the page to return. Use `nextPageToken` or `prevPageToken` from a previous response. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items`, `count`, and `pageInfo`. Each object in `items` has the following fields: `id`, `title`, `description`, `channelId`, `channelTitle`, `publishedAt`, `playlistId`, `position`, `videoId`, `thumbnails`, and `contentDetails`. `contentDetails` has `videoId` and `videoPublishedAt`. `pageInfo` has `nextPageToken`, `prevPageToken`, `resultsPerPage`, and `totalResults`.
+
+</TabItem>
+</Tabs>
+
+## Delete Playlist Item
+
+Remove a video from a playlist. The video itself is not deleted.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Playlist Item Id | The ID of the playlist item to remove.<br/>To get it, run the [List Playlist Items](/content/integrations/youtube-operations#list-playlist-items) operation and copy the `id` of the item in `items` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` and `resourceId`.
+
+</TabItem>
+</Tabs>
+
+## Get Video
+
+Retrieve the details and statistics of a video by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Video Id | The ID of the video.<br/>It is the value after `v=` in the video URL: `https://www.youtube.com/watch?v=<VIDEO-ID>`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `title`, `description`, `channelId`, `channelTitle`, `publishedAt`, `categoryId`, `tags`, `thumbnails`, `statistics`, `contentDetails`, and `privacyStatus`. `statistics` has `viewCount`, `likeCount`, `dislikeCount`, `commentCount`, and `favoriteCount`, and `contentDetails` has `duration`, `dimension`, `definition`, `licensedContent`, and `hasCustomThumbnail`.
+
+</TabItem>
+</Tabs>
+
+## List Channel Videos
+
+List the videos uploaded to a channel.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Channel Id | The ID of the channel, or `mine` for your own channel.<br/>To get your channel ID, run the [List My Channels](/content/integrations/youtube-operations#list-my-channels) operation and copy the `id` from the output. | string | Required. |
+| Max Results | The number of videos to return per page, from 1 to 50. | integer | Optional. |
+| Page Token | The token of the page to return. Use `nextPageToken` or `prevPageToken` from a previous response. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `videos`, `count`, and `pageInfo`. Each object in `videos` has the following fields: `id`, `title`, `description`, `channelId`, `channelTitle`, `publishedAt`, `categoryId`, `tags`, `thumbnails`, `statistics`, `contentDetails`, and `privacyStatus`. `statistics` has `viewCount`, `likeCount`, `dislikeCount`, `commentCount`, and `favoriteCount`, and `contentDetails` has `duration`, `dimension`, `definition`, `licensedContent`, and `hasCustomThumbnail`. `pageInfo` has `nextPageToken`, `prevPageToken`, `resultsPerPage`, and `totalResults`.
+
+</TabItem>
+</Tabs>
+
+## Upload Video From URL
+
+Upload a video to your channel from a URL. The video is uploaded as private.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Title | The title of the video. | string | Required. |
+| Description | The description of the video. | string | Optional. |
+| Video Url | The HTTPS URL of the video file. The URL must be publicly accessible, and the file can be up to 200 MB. | string | Required. |
+| Category Id | The ID of the video category. The default is `22` (People & Blogs).<br/>To get category IDs, run the [List Video Categories](/content/integrations/youtube-operations#list-video-categories) operation and copy the `id` from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `videoId`, `title`, `status`, and `privacyStatus`.
+
+</TabItem>
+</Tabs>
+
+## Update Video
+
+Update the title, description, tags, and category of a video. If Tags is empty, the existing tags are removed.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Video Id | The ID of the video to update.<br/>It is the value after `v=` in the video URL: `https://www.youtube.com/watch?v=<VIDEO-ID>`. | string | Required. |
+| Title | The new title of the video. | string | Required. |
+| Description | The new description of the video. | string | Required. |
+| Tags | Comma-separated tags for the video. | string | Optional. |
+| Category Id | The ID of the video category, such as `22` (People & Blogs).<br/>To get category IDs, run the [List Video Categories](/content/integrations/youtube-operations#list-video-categories) operation and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `videoId`, `title`, and `status`.
+
+</TabItem>
+</Tabs>
+
+## Delete Video
+
+Permanently delete a video.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Video Id | The ID of the video to delete.<br/>It is the value after `v=` in the video URL: `https://www.youtube.com/watch?v=<VIDEO-ID>`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` and `resourceId`.
+
+</TabItem>
+</Tabs>
+
+## List Video Categories
+
+List the video categories, such as Music and Education, and their IDs.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Region Code | The two-letter country code, such as `US` or `GB`. The default is `US`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `categories` and `count`. Each object in `categories` has the following fields: `id`, `title`, and `assignable`.
+
+</TabItem>
+</Tabs>

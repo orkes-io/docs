@@ -1,0 +1,360 @@
+---
+slug: "/integrations/onedrive-operations"
+description: "Look up the input and output parameters for each operation available in the OneDrive integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# OneDrive Operations Reference
+
+Orkes Conductor integrates with Microsoft OneDrive to let you work with files, folders, and SharePoint document libraries directly from workflows. Once you configure the OneDrive integration, you can use the following operations to upload, download, search, organize, share, and delete content, without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [OneDrive integration](/content/integrations/onedrive).
+
+## Upload File
+
+Create or overwrite a file in OneDrive or a SharePoint document library from text or base64 content. Use this to save reports, exports, or AI-generated documents. Large files automatically use a resumable upload session.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| File Name | The file name including the extension, for example `summary.md`. It must not contain `/`. | string | Required. |
+| Text Content | The file content as plain text. Use either Text Content or Content Base 64. | string | Optional. |
+| Content Base 64 | The file content as base64. Use this for binary files such as `.xlsx`, `.pdf`, or images. | string | Optional. |
+| Parent Folder Path | The destination folder path relative to the drive root. Leave empty for the root. | string | Optional. |
+| Parent Folder Id | The ID of the destination folder. Takes precedence over Parent Folder Path. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files) and copy the `id` of the folder from the output. | string | Optional. |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Targets the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+| Conflict Behavior | What to do if a file with the same name exists. Default is `replace`. Supported values:<ul><li>`replace`</li><li>`rename`</li><li>`fail`</li></ul> | string | Optional. |
+| Content Type | The MIME type of the content, for example `text/csv`. Defaults to `text/plain` for text content and `application/octet-stream` for base64 content. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the item object with the following fields: `id`, `name`, `folder`, `size`, `mimeType`, `childCount`, `webUrl`, `createdDateTime`, `lastModifiedDateTime`, `createdBy`, `lastModifiedBy`, `driveId`, `parentId`, `parentPath`, and `downloadUrl`.
+
+</TabItem>
+</Tabs>
+
+## Download File
+
+Download the content of a OneDrive or SharePoint file, returned as UTF-8 text or base64. Use this when a workflow needs to read, analyze, or forward a file. The file size limit is 25 MB. Download Office documents as base64.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Item Id | The ID of the file or folder. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files), [Search Files](/content/integrations/onedrive-operations#search-files), or [Get File Metadata](/content/integrations/onedrive-operations#get-file-metadata) and copy the `id` from the output. | string | Optional. Provide either Item Id or Path. |
+| Path | The path of the item relative to the drive root, for example `Reports/summary.docx`. Used when Item Id is empty. | string | Optional. Provide either Item Id or Path. |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Targets the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+| As Text | Set to `true` to return the content as UTF-8 text, for example for `.txt`, `.csv`, `.json`, or `.md` files. Set to `false` to return base64. Default is `false`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `item`, `encoding`, `content`, and `byteLength`. The `item` object has the following fields: `id`, `name`, `folder`, `size`, `mimeType`, `childCount`, `webUrl`, `createdDateTime`, `lastModifiedDateTime`, `createdBy`, `lastModifiedBy`, `driveId`, `parentId`, `parentPath`, and `downloadUrl`.
+
+</TabItem>
+</Tabs>
+
+## List Files
+
+List the files and folders inside a OneDrive or SharePoint folder. Use this to browse a directory, find a file to process, or check what a folder contains. Defaults to the root of the signed-in user's OneDrive.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Folder Path | The folder path relative to the drive root, for example `Reports/2025`. Leave empty for the root. | string | Optional. |
+| Folder Id | The ID of the folder. Takes precedence over Folder Path. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files) and copy the `id` of the folder from the output. | string | Optional. |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Targets the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+| Order By | The sort order, for example `name` or `lastModifiedDateTime desc`. | string | Optional. |
+| Max Results | The maximum number of items to return. Default is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items`, `count`, and `hasMore`. Each object in `items` has the following fields: `id`, `name`, `folder`, `size`, `mimeType`, `childCount`, `webUrl`, `createdDateTime`, `lastModifiedDateTime`, `createdBy`, `lastModifiedBy`, `driveId`, `parentId`, `parentPath`, and `downloadUrl`.
+
+</TabItem>
+</Tabs>
+
+## Search Files
+
+Search a single OneDrive or SharePoint document library for files and folders whose name, metadata, or content match a query. Use this when you know roughly what a file is called or contains but not where it is.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | The search text, for example `quarterly report`. | string | Required. |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Searches the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+| Max Results | The maximum number of items to return. Default is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `items`, `count`, and `hasMore`. Each object in `items` has the following fields: `id`, `name`, `folder`, `size`, `mimeType`, `childCount`, `webUrl`, `createdDateTime`, `lastModifiedDateTime`, `createdBy`, `lastModifiedBy`, `driveId`, `parentId`, `parentPath`, and `downloadUrl`.
+
+</TabItem>
+</Tabs>
+
+## Search Microsoft 365 Files
+
+Search across every OneDrive and SharePoint location the signed-in user can access, including files other people shared with them, using the Microsoft Search API. Use this to find documents when you do not know which drive they are in. Supports KQL, for example `budget filetype:xlsx`.
+
+Not supported on personal Microsoft accounts.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | The search query. KQL is supported, for example `contoso filetype:docx` or `roadmap author:"Megan Bowen"`. | string | Required. |
+| From | The zero-based offset of the first result. Default is 0. | integer | Optional. |
+| Size | The number of results to return. Default is 25. Maximum is 500. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `hits`, `total`, and `moreResultsAvailable`. Each object in `hits` has `item`, `summary`, and `rank`. The `item` object has the following fields: `id`, `name`, `folder`, `size`, `mimeType`, `childCount`, `webUrl`, `createdDateTime`, `lastModifiedDateTime`, `createdBy`, `lastModifiedBy`, `driveId`, `parentId`, `parentPath`, and `downloadUrl`.
+
+</TabItem>
+</Tabs>
+
+## Get File Metadata
+
+Get the metadata of a OneDrive or SharePoint file or folder: size, type, owner, timestamps, web URL, and parent folder. Use this to confirm that a file exists or to look up its ID before acting on it.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Item Id | The ID of the file or folder. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files), [Search Files](/content/integrations/onedrive-operations#search-files), or [Get File Metadata](/content/integrations/onedrive-operations#get-file-metadata) and copy the `id` from the output. | string | Optional. Provide either Item Id or Path. |
+| Path | The path of the item relative to the drive root, for example `Reports/summary.docx`. Used when Item Id is empty. | string | Optional. Provide either Item Id or Path. |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Targets the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the item object with the following fields: `id`, `name`, `folder`, `size`, `mimeType`, `childCount`, `webUrl`, `createdDateTime`, `lastModifiedDateTime`, `createdBy`, `lastModifiedBy`, `driveId`, `parentId`, `parentPath`, and `downloadUrl`.
+
+</TabItem>
+</Tabs>
+
+## Get Drive Info
+
+Get the details of a OneDrive drive or a SharePoint document library, including the owner and storage quota. Use this to check the remaining space before uploading or to find a drive's web URL.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Returns the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `driveType`, `description`, `webUrl`, `owner`, `quotaUsed`, `quotaRemaining`, `quotaTotal`, and `quotaState`.
+
+</TabItem>
+</Tabs>
+
+## Create Folder
+
+Create a folder in OneDrive or a SharePoint document library. Use this to set up a place for workflow outputs or to organize files by project, customer, or date.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the folder. | string | Required. |
+| Parent Folder Path | The parent folder path relative to the drive root. Leave empty for the root. | string | Optional. |
+| Parent Folder Id | The ID of the parent folder. Takes precedence over Parent Folder Path. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files) and copy the `id` of the folder from the output. | string | Optional. |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Targets the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+| Conflict Behavior | What to do if the folder exists. Default is `rename`. Supported values:<ul><li>`rename`</li><li>`replace`</li><li>`fail`</li></ul> | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the item object with the following fields: `id`, `name`, `folder`, `size`, `mimeType`, `childCount`, `webUrl`, `createdDateTime`, `lastModifiedDateTime`, `createdBy`, `lastModifiedBy`, `driveId`, `parentId`, `parentPath`, and `downloadUrl`.
+
+</TabItem>
+</Tabs>
+
+## Move or Rename File
+
+Move a file or folder to another folder, rename it, or do both within the same drive. Use this to file processed documents into an archive folder or to apply a naming convention.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Item Id | The ID of the file or folder. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files), [Search Files](/content/integrations/onedrive-operations#search-files), or [Get File Metadata](/content/integrations/onedrive-operations#get-file-metadata) and copy the `id` from the output. | string | Optional. Provide either Item Id or Path. |
+| Path | The path of the item relative to the drive root, for example `Reports/summary.docx`. Used when Item Id is empty. | string | Optional. Provide either Item Id or Path. |
+| New Name | The new name. Leave empty to keep the current name. | string | Optional. |
+| Destination Folder Id | The ID of the destination folder. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files) and copy the `id` of the folder from the output. | string | Optional. |
+| Destination Folder Path | The destination folder path relative to the drive root. Used when Destination Folder Id is empty. Use `/` for the root. | string | Optional. |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Targets the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the item object with the following fields: `id`, `name`, `folder`, `size`, `mimeType`, `childCount`, `webUrl`, `createdDateTime`, `lastModifiedDateTime`, `createdBy`, `lastModifiedBy`, `driveId`, `parentId`, `parentPath`, and `downloadUrl`.
+
+</TabItem>
+</Tabs>
+
+## Copy File
+
+Copy a file or folder to another folder, optionally in a different drive or SharePoint library. Use this to duplicate templates or hand off a copy without moving the original. Copying runs asynchronously, and the output includes a monitor URL.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Item Id | The ID of the file or folder. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files), [Search Files](/content/integrations/onedrive-operations#search-files), or [Get File Metadata](/content/integrations/onedrive-operations#get-file-metadata) and copy the `id` from the output. | string | Optional. Provide either Item Id or Path. |
+| Path | The path of the item relative to the drive root, for example `Reports/summary.docx`. Used when Item Id is empty. | string | Optional. Provide either Item Id or Path. |
+| Destination Folder Id | The ID of the destination folder. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files) and copy the `id` of the folder from the output. | string | Required. |
+| Destination Drive Id | The ID of the destination drive. Defaults to the source drive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| New Name | The name for the copy. If you leave it empty, the copy keeps the original name. Set a New Name if the destination folder already has a file with that name, otherwise the copy fails with a 409 error. | string | Optional. |
+| Drive Id | The ID of the source drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of the source SharePoint site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `accepted`, `monitorUrl`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Delete File
+
+Delete a file or folder from OneDrive or SharePoint. The item goes to the recycle bin. Use this to clean up temporary files after a workflow finishes.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Item Id | The ID of the file or folder. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files), [Search Files](/content/integrations/onedrive-operations#search-files), or [Get File Metadata](/content/integrations/onedrive-operations#get-file-metadata) and copy the `id` from the output. | string | Optional. Provide either Item Id or Path. |
+| Path | The path of the item relative to the drive root, for example `Reports/summary.docx`. Used when Item Id is empty. | string | Optional. Provide either Item Id or Path. |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Targets the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id` and `deleted`.
+
+</TabItem>
+</Tabs>
+
+## Create Sharing Link
+
+Create a view or edit sharing link for a OneDrive or SharePoint file or folder. Use this when a workflow needs to send someone a link to a document.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Item Id | The ID of the file or folder. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files), [Search Files](/content/integrations/onedrive-operations#search-files), or [Get File Metadata](/content/integrations/onedrive-operations#get-file-metadata) and copy the `id` from the output. | string | Optional. Provide either Item Id or Path. |
+| Path | The path of the item relative to the drive root, for example `Reports/summary.docx`. Used when Item Id is empty. | string | Optional. Provide either Item Id or Path. |
+| Type | The link type. Default is `view`. Supported values:<ul><li>`view`</li><li>`edit`</li><li>`embed` (OneDrive personal only)</li></ul> | string | Optional. |
+| Scope | The link scope. Default is `organization`. Supported values:<ul><li>`organization`: People in your tenant.</li><li>`anonymous`: Anyone with the link, if allowed by policy.</li></ul> | string | Optional. |
+| Expiration Date Time | The expiration time of the link in ISO-8601 format, for example `2026-12-31T00:00:00Z`. | string | Optional. |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Targets the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `permissionId`, `type`, `scope`, `webUrl`, `roles`, and `expirationDateTime`.
+
+</TabItem>
+</Tabs>
+
+## List Permissions
+
+List who has access to a OneDrive or SharePoint file or folder, including sharing links. Use this to audit sharing before sending a document externally.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Item Id | The ID of the file or folder. To get the ID, run [List Files](/content/integrations/onedrive-operations#list-files), [Search Files](/content/integrations/onedrive-operations#search-files), or [Get File Metadata](/content/integrations/onedrive-operations#get-file-metadata) and copy the `id` from the output. | string | Optional. Provide either Item Id or Path. |
+| Path | The path of the item relative to the drive root, for example `Reports/summary.docx`. Used when Item Id is empty. | string | Optional. Provide either Item Id or Path. |
+| Drive Id | The ID of the drive. Defaults to the signed-in user's OneDrive. To get the ID, run [Get Drive Info](/content/integrations/onedrive-operations#get-drive-info) and copy the `id` from the output. For a SharePoint document library, run [List Site Drives](/content/integrations/onedrive-operations#list-site-drives). | string | Optional. |
+| Site Id | The ID of a SharePoint site. Targets the default document library of that site. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `permissions` (a list, each with `id`, `roles`, `grantedTo`, `linkType`, `linkScope`, `linkWebUrl`, and `inherited`) and `count`.
+
+</TabItem>
+</Tabs>
+
+## List SharePoint Sites
+
+Find SharePoint sites by keyword. Use this to look up the site ID needed to work with a team's document library.
+
+Not supported on personal Microsoft accounts.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Search | The search keyword, for example `Marketing`. Use `*` to list the sites you can access. | string | Required. |
+| Max Results | The maximum number of sites to return. Default is 100. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `sites` (a list, each with `id`, `name`, `displayName`, `description`, and `webUrl`), `count`, and `hasMore`.
+
+</TabItem>
+</Tabs>
+
+## List Site Drives
+
+List the document libraries (drives) in a SharePoint site. Use this to get the drive ID of a specific library, such as `Documents` or `Shared Documents`.
+
+Not supported on personal Microsoft accounts.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Site Id | The ID of the SharePoint site, for example `contoso.sharepoint.com,{site-guid},{web-guid}`. To get the ID, run [List SharePoint Sites](/content/integrations/onedrive-operations#list-sharepoint-sites) and copy the `id` of the site from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `drives` and `count`. Each object in `drives` has the following fields: `id`, `name`, `driveType`, `description`, `webUrl`, `owner`, `quotaUsed`, `quotaRemaining`, `quotaTotal`, and `quotaState`.
+
+</TabItem>
+</Tabs>

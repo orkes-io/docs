@@ -1,0 +1,75 @@
+---
+slug: "/integrations/kubernetes-operations"
+description: "Look up the input and output parameters for each operation available in the Kubernetes integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Kubernetes Operations Reference
+
+Orkes Conductor integrates with Kubernetes to let you manage cluster resources directly from your workflows. Once you configure the Kubernetes integration, you can use the following operations to interact with your cluster without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Kubernetes integration](/content/integrations/kubernetes).
+
+## Apply Manifest
+
+Creates a resource from a manifest. If the resource already exists, it is replaced with a full update, not a merge. An existing Job cannot be updated.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Manifest | The manifest for one resource, in YAML or JSON. Multiple documents in one manifest are not supported. | string | Required. |
+| Namespace | The namespace to apply the manifest in. A `metadata.namespace` value in the manifest takes precedence. If neither is set, the integration's namespace is used. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `message`, and `resource`. The `resource` object contains `apiVersion`, `kind`, `metadata`, and, depending on the kind, `spec`, `status`, and `fields` (such as the `data` of a ConfigMap). `metadata` has the fields `name`, `namespace`, `uid`, `resourceVersion`, `generation`, `creationTimestamp`, `labels`, `annotations`, `ownerReferences`, and `finalizers`.
+
+</TabItem>
+</Tabs>
+
+## Get Resource
+
+Retrieves a resource by its API version, kind, and name.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Api Version | The API version of the resource, for example `v1`, `apps/v1`, or `batch/v1`. Defaults to `v1`. | string | Optional. |
+| Kind | The kind of the resource, for example `Pod`, `Deployment`, `Service`, or `ConfigMap`. | string | Required. |
+| Name | The name of the resource. | string | Required. |
+| Namespace | The namespace of the resource. If not set, the integration's namespace is used. Ignored for cluster-scoped resources. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `resource`. The `resource` object contains `apiVersion`, `kind`, `metadata`, and, depending on the kind, `spec`, `status`, and `fields` (such as the `data` of a ConfigMap). `metadata` has the fields `name`, `namespace`, `uid`, `resourceVersion`, `generation`, `creationTimestamp`, `labels`, `annotations`, `ownerReferences`, and `finalizers`.
+
+</TabItem>
+</Tabs>
+
+## List Pods
+
+Lists the pods in a namespace.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Namespace | The namespace to list pods from. If not set, the integration's namespace is used. | string | Optional. |
+| Label Selector | A label selector to filter the pods, for example `app=nginx,env=prod`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `pods` and `count`. Each object in `pods` has the fields `name`, `namespace`, `uid`, `labels`, `creationTimestamp`, `phase`, `podIP`, `hostIP`, `startTime`, `nodeName`, `serviceAccountName`, `restartPolicy`, and `qosClass`.
+
+</TabItem>
+</Tabs>

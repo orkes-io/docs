@@ -1,0 +1,109 @@
+---
+slug: "/integrations/zendesk"
+description: "Learn how to integrate Zendesk with Orkes Conductor to automate your workflows and manage your Zendesk tickets, users, and organizations directly from Conductor."
+---
+
+# Zendesk Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Zendesk with Orkes Conductor lets you build workflows that manage your Zendesk support data directly from Conductor. With the integration, you can create, retrieve, update, list, search, and delete tickets, add comments and tags to tickets, create, retrieve, search, and list users, and retrieve and list organizations.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Create an OAuth client in Zendesk.
+2. Configure a new Zendesk integration in Orkes Conductor.
+3. Use Zendesk integration in workflows.
+
+## Step 1: Create an OAuth client in Zendesk
+
+:::note
+[Zendesk is removing API tokens](https://support.zendesk.com/hc/en-us/articles/10840968198042-Announcing-the-removal-of-API-tokens-as-an-authentication-method-for-API-requests). New API tokens can no longer be created, and on April 30, 2027, all existing API tokens will be deactivated. We recommend using OAuth to connect Zendesk with Orkes Conductor.
+:::
+
+To integrate Zendesk with Orkes Conductor, you need your Zendesk subdomain and the identifier and secret of a Zendesk OAuth client.
+
+**To create an OAuth client:**
+
+<ol>
+<li>In Zendesk Admin Center, go to <strong>Apps and integrations</strong> &gt; <strong>APIs</strong> &gt; <strong>OAuth clients</strong> and add a new client.</li>
+<li>Enter a name for the client.</li>
+<li>In <strong>Client kind</strong>, select <strong>Confidential</strong>.</li>
+<li>In <strong>Redirect URLs</strong>, enter <code>https://&lt;YOUR-CLUSTER-URL&gt;/integrations/oauth/callback</code>.</li>
+<li>Leave the scopes empty to allow all scopes.</li>
+<li>Save the client, then copy the <strong>Identifier</strong> and the <strong>Secret</strong>. Zendesk shows the full secret only once.</li>
+<li>Note your Zendesk subdomain. It is the part of your Zendesk URL before <code>.zendesk.com</code>. For example, if your URL is <code>https://acme.zendesk.com</code>, the subdomain is <code>acme</code>.</li>
+</ol>
+
+For more details, see [Zendesk's OAuth guide](https://support.zendesk.com/hc/en-us/articles/4408845965210-Using-OAuth-authentication-with-your-application).
+
+## Step 2: Add an integration for Zendesk
+
+After creating the OAuth client, add a Zendesk integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Support</strong> section, choose <strong>Zendesk</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Authentication | Select **OAuth**. | Required. |
+| Zendesk Subdomain | The subdomain from [Step 1](/content/integrations/zendesk#step-1-create-an-oauth-client-in-zendesk), without `.zendesk.com`. | Required. |
+| Scope | The access to grant: **Read & Write** or **Read Only**. With **Read Only**, operations that create, update, or delete data fail. | Required. |
+| OAuth Client ID | The **Identifier** of the OAuth client from [Step 1](/content/integrations/zendesk#step-1-create-an-oauth-client-in-zendesk). | Required. |
+| OAuth Client Secret | The **Secret** of the OAuth client from [Step 1](/content/integrations/zendesk#step-1-create-an-oauth-client-in-zendesk). | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>Select <strong>Authorize</strong>, then sign in to Zendesk and allow access. The operations run as the Zendesk user who allows access.</li>
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Zendesk integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use Zendesk integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Zendesk</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/zendesk#step-2-add-an-integration-for-zendesk">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Create Ticket](/content/integrations/zendesk-operations#create-ticket) | Creates a new ticket. |
+| [Get Ticket](/content/integrations/zendesk-operations#get-ticket) | Retrieves the details of a ticket by its ID. |
+| [Update Ticket](/content/integrations/zendesk-operations#update-ticket) | Updates the status, priority, or assignee of a ticket, and can add a comment to it. |
+| [List Tickets](/content/integrations/zendesk-operations#list-tickets) | Lists the tickets. |
+| [Delete Ticket](/content/integrations/zendesk-operations#delete-ticket) | Deletes a ticket by its ID. |
+| [Add Comment to Ticket](/content/integrations/zendesk-operations#add-comment-to-ticket) | Adds a public comment or an internal note to a ticket. |
+| [Search Tickets](/content/integrations/zendesk-operations#search-tickets) | Searches tickets using the Zendesk search syntax. |
+| [Add Tags to Ticket](/content/integrations/zendesk-operations#add-tags-to-ticket) | Adds tags to a ticket. |
+| [Search Users](/content/integrations/zendesk-operations#search-users) | Searches users by name, email address, or phone number. |
+| [Get User](/content/integrations/zendesk-operations#get-user) | Retrieves the details of a user by their ID. |
+| [Create User](/content/integrations/zendesk-operations#create-user) | Creates a new user. |
+| [List Users](/content/integrations/zendesk-operations#list-users) | Lists the users. |
+| [List Organizations](/content/integrations/zendesk-operations#list-organizations) | Lists the organizations. |
+| [Get Organization](/content/integrations/zendesk-operations#get-organization) | Retrieves the details of an organization by its ID. |
+| [Get Ticket Comments](/content/integrations/zendesk-operations#get-ticket-comments) | Retrieves the comments of a ticket. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Zendesk Operations Reference](/content/integrations/zendesk-operations).

@@ -1,0 +1,247 @@
+---
+slug: "/integrations/mongodb-operations"
+description: "Look up the input and output parameters for each operation available in the MongoDB integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# MongoDB Operations Reference
+
+Orkes Conductor integrates with MongoDB to let you read, write, and search documents directly from your workflows. Once you configure the MongoDB integration, you can use the following operations to work with your collections and search indexes without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [MongoDB integration](/content/integrations/mongodb).
+
+## Find Documents
+
+Finds documents in a collection.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+| Filter Json | The query filter, such as `{"status": "active"}`. To match by ID, use `{"_id": {"$oid": "<id>"}}`. If left empty, all documents match. | string | Optional. |
+| Projection Json | The fields to include or exclude, such as `{"name": 1, "email": 1}`. | string | Optional. |
+| Sort Json | The sort order, such as `{"createdAt": -1}`. | string | Optional. |
+| Limit | The maximum number of documents to return. 0 means no limit. | integer | Optional. |
+| Skip | The number of documents to skip. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `results`, the matching documents, and `count`, the number of documents returned.
+
+</TabItem>
+</Tabs>
+
+## Insert Documents
+
+Inserts one or more documents into a collection.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+| Documents Json | A single document, such as `{"name": "John", "age": 30}`, or an array of documents. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `insertedIds`, the IDs of the new documents, and `insertedCount`, the number of documents inserted.
+
+</TabItem>
+</Tabs>
+
+## Update Documents
+
+Updates documents that match a filter.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+| Filter Json | The documents to update, such as `{"status": "inactive"}`. | string | Required. |
+| Update Json | The update operators to apply, such as `{"$set": {"status": "active"}}`. | string | Required. |
+| Update One | Set to true to update only the first matching document. By default, all matching documents are updated. | boolean | Optional. |
+| Upsert | Insert a document if none match. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `matchedCount`, `modifiedCount`, and `upsertedId`, the ID of the document inserted by an upsert.
+
+</TabItem>
+</Tabs>
+
+## Delete Documents
+
+Deletes documents that match a filter.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+| Filter Json | The documents to delete. `{}` matches every document in the collection. | string | Required. |
+| Delete One | Set to true to delete only the first matching document. By default, all matching documents are deleted. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `deletedCount`, the number of documents deleted.
+
+</TabItem>
+</Tabs>
+
+## Aggregate Documents
+
+Runs an aggregation pipeline on a collection, for example to group, join, or transform documents.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+| Pipeline Json | An array of pipeline stages, such as `[{"$match": {"status": "active"}}]`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `results`, the documents produced by the pipeline, and `count`, the number of documents returned.
+
+</TabItem>
+</Tabs>
+
+## Find and Update Document
+
+Updates the first document that matches a filter and returns it.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+| Filter Json | The document to update. | string | Required. |
+| Update Json | The update operators to apply, such as `{"$inc": {"count": 1}}`. | string | Required. |
+| Return Document | Return the document as it is after the change. By default, the document from before the change is returned. | boolean | Optional. |
+| Upsert | Insert a document if none match. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, the document, `message`, and `upserted`. If no document matches, `result` is empty and `message` says so. If an upsert inserts a document while **Return Document** is off, `result` is empty and `upserted` is true. When a document is found, `message` is null.
+
+</TabItem>
+</Tabs>
+
+## Find and Replace Document
+
+Replaces the first document that matches a filter and returns it.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+| Filter Json | The document to replace. | string | Required. |
+| Replacement Json | The new document. It replaces the whole document and cannot contain update operators such as `$set`. | string | Required. |
+| Return Document | Return the document as it is after the change. By default, the document from before the change is returned. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `result`, the document, and `message`. If no document matches, `result` is empty and `message` says so. Otherwise, `message` is null.
+
+</TabItem>
+</Tabs>
+
+## Create Search Index
+
+Creates a search index on a collection. Requires MongoDB Atlas or a local Atlas deployment.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+| Index Name | The name of the search index. | string | Required. |
+| Definition Json | The index definition, such as `{"mappings": {"dynamic": true}}`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `indexName`, `result`, and `message`. The index is built in the background. Use [List Search Indexes](#list-search-indexes) to check when it is ready.
+
+</TabItem>
+</Tabs>
+
+## List Search Indexes
+
+Lists the search indexes on a collection. Requires MongoDB Atlas or a local Atlas deployment.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `count` and `indexes`. Each index includes `name`, `type`, `fields`, `analyzer`, `status`, `id`, `queryable`, and `latestDefinition`.
+
+</TabItem>
+</Tabs>
+
+## Update Search Index
+
+Updates the definition of a search index. Requires MongoDB Atlas or a local Atlas deployment.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+| Index Name | The name of the index to update. Use [List Search Indexes](#list-search-indexes) to find it. | string | Required. |
+| Definition Json | The index definition, such as `{"mappings": {"dynamic": true}}`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `indexName`, `result`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Drop Search Index
+
+Removes a search index from a collection. Requires MongoDB Atlas or a local Atlas deployment.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Collection | The collection name. | string | Required. |
+| Index Name | The name of the index to remove. Use [List Search Indexes](#list-search-indexes) to find it. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `indexName` and `message`.
+
+</TabItem>
+</Tabs>

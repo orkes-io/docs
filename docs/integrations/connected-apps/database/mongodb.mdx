@@ -1,0 +1,119 @@
+---
+slug: "/integrations/mongodb"
+description: "Learn how to integrate MongoDB with Orkes Conductor to read, write, and search your documents directly from your workflows."
+---
+
+# MongoDB Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating MongoDB with Orkes Conductor lets you build workflows that read and write data in MongoDB using the following operations:
+
+- Find Documents
+- Insert Documents
+- Update Documents
+- Delete Documents
+- Aggregate Documents
+- Find and Update Document
+- Find and Replace Document
+- Create Search Index
+- List Search Indexes
+- Update Search Index
+- Drop Search Index
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from MongoDB.
+2. Configure a new MongoDB integration in Orkes Conductor.
+3. Use MongoDB integration in workflows.
+
+## Step 1: Get the MongoDB credentials
+
+To integrate MongoDB with Orkes Conductor, get the following details:
+
+- **Host**: MongoDB host address (e.g., `localhost` or `host:port`). For MongoDB Atlas, paste the SRV host from the Atlas connection string, e.g. `mongodb+srv://cluster0.example.mongodb.net`; Port is then ignored and SSL is always on.
+- **Port**: MongoDB port number (default: 27017, optional if included in Host).
+- **User**: MongoDB username. Leave User and Password both empty to connect without authentication. If you set one, set both.
+- **Password**: MongoDB password. Leave User and Password both empty to connect without authentication. If you set one, set both.
+- **Database**: Database that operations read and write (the database that holds your collections). On MongoDB Atlas do not use `admin`; Atlas manages that database.
+- **Auth Source**: Database where the user is defined (authSource). Use `admin` for MongoDB Atlas database users. Leave blank to authenticate against Database.
+- **SSL Enabled**: Enable SSL connection to MongoDB (`true`/`false`).
+- **CA Certificate**: Optional CA certificate in PEM format. With SSL enabled, blank uses the JVM trust store.
+
+For how to get these details, see the MongoDB documentation:
+
+- **MongoDB Atlas**: [Add database users](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/), [Configure IP access list entries](https://www.mongodb.com/docs/atlas/security/ip-access-list/), and [Connect to a cluster](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/).
+- **Self-managed MongoDB**: [Create a user](https://www.mongodb.com/docs/manual/tutorial/create-users/) and [Connection strings](https://www.mongodb.com/docs/manual/reference/connection-string/).
+
+For Atlas, allow your Conductor cluster's IP address in the IP access list, and enter only the `mongodb+srv://` address as **Host**, without the username and password from the connection string.
+
+Your Conductor cluster must be able to reach your MongoDB server.
+
+## Step 2: Add an integration for MongoDB
+
+After obtaining the credentials, add a MongoDB integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Database</strong> section, choose <strong>MongoDB</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Host | MongoDB host address (e.g., `localhost` or `host:port`). For MongoDB Atlas, paste the SRV host from the Atlas connection string, e.g. `mongodb+srv://cluster0.example.mongodb.net`; Port is then ignored and SSL is always on. | Required. |
+| Port | MongoDB port number (default: 27017, optional if included in Host). | Optional. |
+| User | MongoDB username. Leave User and Password both empty to connect without authentication. If you set one, set both. | Optional. |
+| Password | MongoDB password. Leave User and Password both empty to connect without authentication. If you set one, set both. | Optional. |
+| Database | Database that operations read and write (the database that holds your collections). On MongoDB Atlas do not use `admin`; Atlas manages that database. | Required. |
+| Auth Source | Database where the user is defined (authSource). Use `admin` for MongoDB Atlas database users. Leave blank to authenticate against Database. | Optional. |
+| SSL Enabled | Enable SSL connection to MongoDB (`true`/`false`). | Required. |
+| CA Certificate | Optional CA certificate in PEM format. With SSL enabled, blank uses the JVM trust store. | Optional. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use MongoDB integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use MongoDB integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>MongoDB</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/mongodb#step-2-add-an-integration-for-mongodb">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Find Documents](/content/integrations/mongodb-operations#find-documents) | Finds documents, with optional filter, projection, sort, limit, and skip. |
+| [Insert Documents](/content/integrations/mongodb-operations#insert-documents) | Inserts one or more documents into a collection. |
+| [Update Documents](/content/integrations/mongodb-operations#update-documents) | Updates one or all documents that match a filter. |
+| [Delete Documents](/content/integrations/mongodb-operations#delete-documents) | Deletes one or all documents that match a filter. |
+| [Aggregate Documents](/content/integrations/mongodb-operations#aggregate-documents) | Runs an aggregation pipeline on a collection. |
+| [Find and Update Document](/content/integrations/mongodb-operations#find-and-update-document) | Updates one document and returns it. |
+| [Find and Replace Document](/content/integrations/mongodb-operations#find-and-replace-document) | Replaces one document and returns it. |
+| [Create Search Index](/content/integrations/mongodb-operations#create-search-index) | Creates an Atlas Search index on a collection. |
+| [List Search Indexes](/content/integrations/mongodb-operations#list-search-indexes) | Lists the search indexes on a collection. |
+| [Update Search Index](/content/integrations/mongodb-operations#update-search-index) | Updates the definition of a search index. |
+| [Drop Search Index](/content/integrations/mongodb-operations#drop-search-index) | Removes a search index. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [MongoDB Operations Reference](/content/integrations/mongodb-operations).

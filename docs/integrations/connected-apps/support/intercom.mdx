@@ -1,0 +1,95 @@
+---
+slug: "/integrations/intercom"
+description: "Learn how to integrate Intercom with Orkes Conductor to automate your workflows and manage your Intercom contacts, companies, conversations, and messages directly from Conductor."
+---
+
+# Intercom Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Intercom with Orkes Conductor lets you build workflows that manage your Intercom workspace directly from Conductor. With the integration, you can create, retrieve, update, and search contacts, manage companies, tag contacts, create and reply to conversations, send messages, and add notes to contacts.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the access token from Intercom.
+2. Configure a new Intercom integration in Orkes Conductor.
+3. Use Intercom integration in workflows.
+
+## Step 1: Get the Intercom access token
+
+To integrate Intercom with Orkes Conductor, you need an access token from an app in your Intercom workspace. Intercom creates the access token as soon as you create the app.
+
+**To get the access token:**
+
+<ol>
+<li>In Intercom, open the <a href="https://app.intercom.com/a/apps/_/developer-hub/app-packages">Developer Hub</a> and create an app in your workspace.</li>
+<li>In the app, go to <strong>Configure</strong> &gt; <strong>Authentication</strong>.</li>
+<li>Under <strong>Access token</strong>, copy the token. Keep the token secret, as it gives access to your Intercom workspace data. For more details, see <a href="https://developers.intercom.com/docs/build-an-integration/learn-more/authentication">Intercom's authentication guide</a>.</li>
+<li>On the same page, under <strong>Permissions</strong>, leave the default permissions selected.</li>
+</ol>
+
+## Step 2: Add an integration for Intercom
+
+After obtaining the access token, add an Intercom integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Support</strong> section, choose <strong>Intercom</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| Access Token (API Key) | The access token from [Step 1](/content/integrations/intercom#step-1-get-the-intercom-access-token). | Required. | 
+| Description | A description of the integration. | Required. | 
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Intercom integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use Intercom integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Intercom</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/intercom#step-2-add-an-integration-for-intercom">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description | 
+| --------- | ----------- | 
+| [Get Contact](/content/integrations/intercom-operations#get-contact) | Retrieves the details of a contact by its ID. | 
+| [Create Contact](/content/integrations/intercom-operations#create-contact) | Creates a new contact. | 
+| [Update Contact](/content/integrations/intercom-operations#update-contact) | Updates the email, name, or phone number of a contact. | 
+| [Search Contacts](/content/integrations/intercom-operations#search-contacts) | Searches the contacts by a field and value. | 
+| [Get Conversation](/content/integrations/intercom-operations#get-conversation) | Retrieves the details of a conversation by its ID. | 
+| [Create Conversation](/content/integrations/intercom-operations#create-conversation) | Starts a new conversation from a user or lead. | 
+| [Reply To Conversation](/content/integrations/intercom-operations#reply-to-conversation) | Replies to a conversation as an admin, as a comment or an internal note. | 
+| [Send Message](/content/integrations/intercom-operations#send-message) | Sends an in-app or email message to a contact from an admin. | 
+| [Get Company](/content/integrations/intercom-operations#get-company) | Retrieves the details of a company by its ID. | 
+| [Create Company](/content/integrations/intercom-operations#create-company) | Creates a new company, or updates the company with the same company ID. | 
+| [Tag Contact](/content/integrations/intercom-operations#tag-contact) | Adds a tag to a contact. | 
+| [Untag Contact](/content/integrations/intercom-operations#untag-contact) | Removes a tag from a contact. | 
+| [Create Note On Contact](/content/integrations/intercom-operations#create-note-on-contact) | Adds a note to a contact. | 
+| [List Tags](/content/integrations/intercom-operations#list-tags) | Lists all the tags in the workspace. | 
+| [List Admins](/content/integrations/intercom-operations#list-admins) | Lists all the admins in the workspace. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Intercom Operations Reference](/content/integrations/intercom-operations).

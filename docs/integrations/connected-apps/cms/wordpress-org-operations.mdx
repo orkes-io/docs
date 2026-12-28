@@ -1,0 +1,337 @@
+---
+slug: "/integrations/wordpress-org-operations"
+description: "Look up the input and output parameters for each operation available in the WordPress.org (Self-Hosted) integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# WordPress.org (Self-Hosted) Operations Reference
+
+Orkes Conductor integrates with WordPress.org (Self-Hosted) to let you create and manage posts, pages, and users on your self-hosted WordPress site directly from your workflows. Once you configure the WordPress.org (Self-Hosted) integration, you can use the following operations to create, retrieve, update, and delete content in WordPress, without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [WordPress.org (Self-Hosted) integration](/content/integrations/wordpress-org).
+
+## Create Post
+
+Create a new post in WordPress.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Title | The title of the post. | string | Required. |
+| Content | The content of the post. HTML is supported. | string | Required. |
+| Status | The post status. Supported values:<ul><li>`draft` (default)</li><li>`publish`</li><li>`pending`</li><li>`private`</li></ul> | string | Optional. |
+| Excerpt | The post excerpt. | string | Optional. |
+| Categories | The category IDs, entered as comma-separated values or a JSON array. | string | Optional. |
+| Tags | The tag IDs, entered as comma-separated values or a JSON array. | string | Optional. |
+| Featured Media | The media ID of the featured image. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `link`, `status`, and `title`.
+
+</TabItem>
+</Tabs>
+
+## Update Post
+
+Update an existing post in WordPress. In addition to the mandatory field **Post Id**, at least one other field must also be provided for the operation to work.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Post Id | The ID of the post to update.<br/>To get the post ID, run the [List Posts](#list-posts) operation and copy the `id` of the post from the `data` output. | integer | Required. |
+| Title | The updated title of the post. | string | Optional. |
+| Content | The updated content of the post. HTML is supported. | string | Optional. |
+| Status | The updated post status. Supported values:<ul><li>`draft`</li><li>`publish`</li><li>`pending`</li><li>`private`</li></ul> | string | Optional. |
+| Excerpt | The updated post excerpt. | string | Optional. |
+| Categories | The updated category IDs, entered as comma-separated values or a JSON array. | string | Optional. |
+| Tags | The updated tag IDs, entered as comma-separated values or a JSON array. | string | Optional. |
+| Featured Media | The updated media ID of the featured image. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `link`, `status`, and `title`.
+
+</TabItem>
+</Tabs>
+
+## Delete Post
+
+Delete a post in WordPress.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Post Id | The ID of the post to delete.<br/>To get the post ID, run the [List Posts](#list-posts) operation and copy the `id` of the post from the `data` output. | integer | Required. |
+| Force | Whether to bypass the trash and delete the post permanently. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `deleted`, `id`, and `status`.
+
+</TabItem>
+</Tabs>
+
+## Get Post
+
+Get a specific post by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Post Id | The ID of the post to retrieve.<br/>To get the post ID, run the [List Posts](#list-posts) operation and copy the `id` of the post from the `data` output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `author`, `content`, `dateCreated`, `dateModified`, `excerpt`, `id`, `link`, `status`, and `title`.
+
+</TabItem>
+</Tabs>
+
+## List Posts
+
+List posts with optional filters.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Per Page | The number of posts to return per page. Maximum value is 100. Default is 10. | integer | Optional. |
+| Page | The page number for pagination. Default is 1. | integer | Optional. |
+| Status | The post status to filter by. Supported values:<ul><li>`publish`</li><li>`draft`</li><li>`pending`</li><li>`private`</li></ul> | string | Optional. |
+| Search | A search term to filter the posts. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, `page`, `perPage`, `total`, and `totalPages`.
+
+</TabItem>
+</Tabs>
+
+## Create Page
+
+Create a new page in WordPress.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Title | The title of the page. | string | Required. |
+| Content | The content of the page. HTML is supported. | string | Required. |
+| Status | The page status. Supported values:<ul><li>`draft` (default)</li><li>`publish`</li><li>`pending`</li><li>`private`</li></ul> | string | Optional. |
+| Parent | The ID of the parent page.<br/>To get the page ID, run the [List Pages](#list-pages) operation and copy the `id` of the page from the `data` output. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `link`, `status`, and `title`.
+
+</TabItem>
+</Tabs>
+
+## Update Page
+
+Update an existing page in WordPress. In addition to the mandatory field **Page Id**, at least one other field must also be provided for the operation to work.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Page Id | The ID of the page to update.<br/>To get the page ID, run the [List Pages](#list-pages) operation and copy the `id` of the page from the `data` output. | integer | Required. |
+| Title | The updated title of the page. | string | Optional. |
+| Content | The updated content of the page. HTML is supported. | string | Optional. |
+| Status | The updated page status. Supported values:<ul><li>`draft`</li><li>`publish`</li><li>`pending`</li><li>`private`</li></ul> | string | Optional. |
+| Parent | The ID of the parent page.<br/>To get the page ID, run the [List Pages](#list-pages) operation and copy the `id` of the page from the `data` output. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `link`, `status`, and `title`.
+
+</TabItem>
+</Tabs>
+
+## Delete Page
+
+Delete a page in WordPress.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Page Id | The ID of the page to delete.<br/>To get the page ID, run the [List Pages](#list-pages) operation and copy the `id` of the page from the `data` output. | integer | Required. |
+| Force | Whether to bypass the trash and delete the page permanently. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `deleted`, `id`, and `status`.
+
+</TabItem>
+</Tabs>
+
+## Get Page
+
+Get a specific page by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Page Id | The ID of the page to retrieve.<br/>To get the page ID, run the [List Pages](#list-pages) operation and copy the `id` of the page from the `data` output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `author`, `content`, `dateCreated`, `dateModified`, `id`, `link`, `parent`, `status`, and `title`.
+
+</TabItem>
+</Tabs>
+
+## List Pages
+
+List pages with optional filters.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Per Page | The number of pages to return per page. Maximum value is 100. Default is 10. | integer | Optional. |
+| Page | The page number for pagination. Default is 1. | integer | Optional. |
+| Status | The page status to filter by. Supported values:<ul><li>`publish`</li><li>`draft`</li><li>`pending`</li><li>`private`</li></ul> | string | Optional. |
+| Search | A search term to filter the pages. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, `page`, `perPage`, `total`, and `totalPages`.
+
+</TabItem>
+</Tabs>
+
+## Create User
+
+Create a new user in WordPress.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Username | The username for the new user. | string | Required. |
+| Email | The email address of the new user. | string | Required. |
+| Password | The password for the new user. | string | Required. |
+| Name | The display name of the new user. | string | Optional. |
+| Roles | The roles to assign to the user, entered as comma-separated values or a JSON array. Supported values depend on the roles defined on your WordPress site, such as `administrator`, `editor`, `author`, `contributor`, and `subscriber`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `email`, `id`, `name`, `status`, and `username`.
+
+</TabItem>
+</Tabs>
+
+## Update User
+
+Update an existing user in WordPress. In addition to the mandatory field **User Id**, at least one other field must also be provided for the operation to work.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| User Id | The ID of the user to update.<br/>To get the user ID, run the [List Users](#list-users) operation and copy the `id` of the user from the `data` output. | integer | Required. |
+| Email | The updated email address of the user. | string | Optional. |
+| Name | The updated display name of the user. | string | Optional. |
+| Roles | The updated roles of the user, entered as comma-separated values or a JSON array. Supported values depend on the roles defined on your WordPress site, such as `administrator`, `editor`, `author`, `contributor`, and `subscriber`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `email`, `id`, `name`, `status`, and `username`.
+
+</TabItem>
+</Tabs>
+
+## Delete User
+
+Delete a user in WordPress.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| User Id | The ID of the user to delete.<br/>To get the user ID, run the [List Users](#list-users) operation and copy the `id` of the user from the `data` output. | integer | Required. |
+| Reassign | The ID of the user to reassign the deleted user's posts to.<br/>To get the user ID, run the [List Users](#list-users) operation and copy the `id` of the user from the `data` output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `deleted`, `id`, and `status`.
+
+</TabItem>
+</Tabs>
+
+## Get User
+
+Get a specific user by ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| User Id | The ID of the user to retrieve.<br/>To get the user ID, run the [List Users](#list-users) operation and copy the `id` of the user from the `data` output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `description`, `email`, `id`, `link`, `name`, `roles`, and `username`.
+
+</TabItem>
+</Tabs>
+
+## List Users
+
+List users with optional filters.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Per Page | The number of users to return per page. Maximum value is 100. Default is 10. | integer | Optional. |
+| Page | The page number for pagination. Default is 1. | integer | Optional. |
+| Search | A search term to filter the users. | string | Optional. |
+| Roles | The user roles to filter by, entered as comma-separated values. Supported values depend on the roles defined on your WordPress site, such as `administrator`, `editor`, `author`, `contributor`, and `subscriber`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `data`, `page`, `perPage`, `total`, and `totalPages`.
+
+</TabItem>
+</Tabs>

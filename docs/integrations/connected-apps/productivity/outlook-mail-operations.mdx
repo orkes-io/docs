@@ -1,0 +1,364 @@
+---
+slug: "/integrations/outlook-mail-operations"
+description: "Look up the input and output parameters for each operation available in the Outlook Mail integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Outlook Mail Operations Reference
+
+Orkes Conductor integrates with Outlook Mail to let you read, send, and organize email in a Microsoft Outlook mailbox directly from workflows. Once you configure the Outlook Mail integration, you can use the following operations to find and read messages, send and reply, manage drafts, organize folders, and work with attachments, without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Outlook Mail integration](/content/integrations/outlook-mail).
+
+## List Messages
+
+List email messages from the signed-in user's Outlook mailbox, optionally limited to one folder and filtered with an OData filter or a keyword search. Use this to find recent, unread, or matching emails for further processing. Returns message summaries, newest first by default.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Folder Id | The ID or well-known name of the mail folder: `inbox`, `sentitems`, `drafts`, `deleteditems`, `archive`, or `junkemail`. Leave empty to list across all folders. To get the ID of another folder, run [List Mail Folders](/content/integrations/outlook-mail-operations#list-mail-folders) and copy the `id` from the output. | string | Optional. |
+| Filter | An OData `$filter` expression, for example `isRead eq false`, `receivedDateTime ge 2026-01-01T00:00:00Z`, or `from/emailAddress/address eq 'a@b.com'`. | string | Optional. |
+| Search | A keyword search (KQL), for example `invoice` or `from:alice subject:report`. Cannot be combined with Order By. | string | Optional. |
+| Order By | An OData `$orderby` expression. Default is `receivedDateTime desc`. Ignored when Search is set. When combined with Filter, each Order By property must also appear at the start of the filter. | string | Optional. |
+| Max Results | The maximum number of messages to return, from 1 to 1000. Default is 25. | integer | Optional. |
+| Skip | The number of messages to skip, for paging. Not supported together with Search. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messages` and `count`. Each message has the following fields: `id`, `conversationId`, `subject`, `from`, `toRecipients`, `ccRecipients`, `receivedDateTime`, `sentDateTime`, `bodyPreview`, `isRead`, `isDraft`, `hasAttachments`, `importance`, `parentFolderId`, `categories`, and `webLink`.
+
+</TabItem>
+</Tabs>
+
+## Search Messages
+
+Search all folders of the mailbox using a keyword query (KQL). Use this to locate emails by sender, subject, body text, or attachment names without knowing the folder.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Query | The search query, for example `quarterly report`, `from:bob@contoso.com`, or `subject:invoice hasAttachments:true`. | string | Required. |
+| Max Results | The maximum number of messages to return, from 1 to 1000. Default is 25. | integer | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `messages` and `count`. Each message has the following fields: `id`, `conversationId`, `subject`, `from`, `toRecipients`, `ccRecipients`, `receivedDateTime`, `sentDateTime`, `bodyPreview`, `isRead`, `isDraft`, `hasAttachments`, `importance`, `parentFolderId`, `categories`, and `webLink`.
+
+</TabItem>
+</Tabs>
+
+## Get Message
+
+Retrieve a single email by ID, including its full body, recipients, and metadata. Use this to read an email's content to extract information or decide the next workflow step.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To get the ID, run [List Messages](/content/integrations/outlook-mail-operations#list-messages) or [Search Messages](/content/integrations/outlook-mail-operations#search-messages) and copy the `id` from the output. | string | Required. |
+| Body Format | The format of the returned body: `text` (default, with the HTML removed) or `html`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the message with the following fields: `id`, `conversationId`, `internetMessageId`, `subject`, `from`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `replyTo`, `receivedDateTime`, `sentDateTime`, `bodyContentType`, `body`, `bodyPreview`, `isRead`, `isDraft`, `hasAttachments`, `importance`, `flagStatus`, `parentFolderId`, `categories`, and `webLink`.
+
+</TabItem>
+</Tabs>
+
+## Send Email
+
+Send an email from the signed-in user's mailbox to one or more recipients, optionally with CC, BCC, and small file attachments. Use this to deliver notifications, reports, or AI-generated messages by email.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| To | The recipient email addresses. The `Name <address>` form is accepted. | array | Required. |
+| Subject | The email subject. | string | Required. |
+| Body | The email body content. | string | Required. |
+| Body Type | The type of the body: `text` (default) or `html`. | string | Optional. |
+| Cc | The CC recipient email addresses. | array | Optional. |
+| Bcc | The BCC recipient email addresses. | array | Optional. |
+| Attachments | The file attachments. Each attachment has a `name`, a `contentType`, and `contentBase64`, all required. Keep the total under 3 MB. | array | Optional. |
+| Save To Sent Items | Set to `false` to skip saving a copy in Sent Items. Default is `true`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `id`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Create Draft
+
+Create a draft email in the Drafts folder without sending it. Use this when a message should be reviewed by a human before it is sent, or prepared now and sent later with [Send Draft](/content/integrations/outlook-mail-operations#send-draft).
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Subject | The email subject. | string | Required. |
+| Body | The email body content. | string | Required. |
+| Body Type | The type of the body: `text` (default) or `html`. | string | Optional. |
+| To | The recipient email addresses. | array | Optional. |
+| Cc | The CC recipient email addresses. | array | Optional. |
+| Bcc | The BCC recipient email addresses. | array | Optional. |
+| Attachments | The file attachments. Each attachment has a `name`, a `contentType`, and `contentBase64`, all required. Keep the total under 3 MB. | array | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the draft message with the following fields: `id`, `conversationId`, `internetMessageId`, `subject`, `from`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `replyTo`, `receivedDateTime`, `sentDateTime`, `bodyContentType`, `body`, `bodyPreview`, `isRead`, `isDraft`, `hasAttachments`, `importance`, `flagStatus`, `parentFolderId`, `categories`, and `webLink`.
+
+</TabItem>
+</Tabs>
+
+## Send Draft
+
+Send an existing draft by ID. Use this after a draft created with [Create Draft](/content/integrations/outlook-mail-operations#create-draft) has been reviewed or approved.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the draft. To get the ID, run [Create Draft](/content/integrations/outlook-mail-operations#create-draft) and copy the `id` from the output, or run [List Messages](/content/integrations/outlook-mail-operations#list-messages) with Folder Id `drafts`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `id`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Reply to Message
+
+Reply to the sender of an email with a comment. Use this to send an automated or AI-generated response in the same conversation.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message to reply to. To get the ID, run [List Messages](/content/integrations/outlook-mail-operations#list-messages) or [Search Messages](/content/integrations/outlook-mail-operations#search-messages) and copy the `id` from the output. | string | Required. |
+| Comment | The reply text, placed above the quoted original message. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `id`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Reply All to Message
+
+Reply to the sender and all recipients of an email. Use this when everyone on the thread needs to see the response.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message to reply to. To get the ID, run [List Messages](/content/integrations/outlook-mail-operations#list-messages) or [Search Messages](/content/integrations/outlook-mail-operations#search-messages) and copy the `id` from the output. | string | Required. |
+| Comment | The reply text, placed above the quoted original message. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `id`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Forward Message
+
+Forward an email, with its attachments, to other recipients with an optional comment. Use this to escalate or route an email to another person or team.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message to forward. To get the ID, run [List Messages](/content/integrations/outlook-mail-operations#list-messages) or [Search Messages](/content/integrations/outlook-mail-operations#search-messages) and copy the `id` from the output. | string | Required. |
+| To | The recipient email addresses. | array | Required. |
+| Comment | A comment placed above the forwarded message. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `id`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Move Message
+
+Move an email to another mail folder. Use this to file processed messages, archive them, or route them into a review folder. Returns the moved message, which has a new ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To get the ID, run [List Messages](/content/integrations/outlook-mail-operations#list-messages) or [Search Messages](/content/integrations/outlook-mail-operations#search-messages) and copy the `id` from the output. | string | Required. |
+| Destination Folder Id | The ID or well-known name of the destination folder: `inbox`, `archive`, `deleteditems`, `junkemail`, `drafts`, or `sentitems`. To get the ID of another folder, run [List Mail Folders](/content/integrations/outlook-mail-operations#list-mail-folders) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the moved message with the following fields: `id`, `conversationId`, `subject`, `from`, `toRecipients`, `ccRecipients`, `receivedDateTime`, `sentDateTime`, `bodyPreview`, `isRead`, `isDraft`, `hasAttachments`, `importance`, `parentFolderId`, `categories`, and `webLink`.
+
+</TabItem>
+</Tabs>
+
+## Mark as Read
+
+Mark an email as read. Use this after a workflow has processed a message so it no longer appears as unread.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To get the ID, run [List Messages](/content/integrations/outlook-mail-operations#list-messages) or [Search Messages](/content/integrations/outlook-mail-operations#search-messages) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `id`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Mark as Unread
+
+Mark an email as unread. Use this to flag a message for a human to look at again.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To get the ID, run [List Messages](/content/integrations/outlook-mail-operations#list-messages) or [Search Messages](/content/integrations/outlook-mail-operations#search-messages) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `id`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## Delete Message
+
+Delete an email by ID. The item is moved to Deleted Items and can be recovered. Use this to clean up processed or unwanted messages.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To get the ID, run [List Messages](/content/integrations/outlook-mail-operations#list-messages) or [Search Messages](/content/integrations/outlook-mail-operations#search-messages) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `id`, and `message`.
+
+</TabItem>
+</Tabs>
+
+## List Mail Folders
+
+List the signed-in user's mail folders, or the child folders of a folder, with unread and total counts. Use this to discover folder IDs before listing or moving messages.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Parent Folder Id | The ID or well-known name of the folder whose child folders to list. Leave empty to list the top-level folders. To get the ID, run [List Mail Folders](/content/integrations/outlook-mail-operations#list-mail-folders) and copy the `id` of the folder from the output. | string | Optional. |
+| Include Hidden | Set to `true` to include hidden folders. Default is `false`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `folders` and `count`. Each folder has the following fields: `id`, `displayName`, `parentFolderId`, `childFolderCount`, `unreadItemCount`, `totalItemCount`, and `isHidden`.
+
+</TabItem>
+</Tabs>
+
+## Create Mail Folder
+
+Create a new mail folder, optionally inside another folder. Use this when a workflow needs a dedicated folder to file categorized messages.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Display Name | The name of the folder. | string | Required. |
+| Parent Folder Id | The ID or well-known name of the parent folder. Leave empty to create a top-level folder. To get the ID, run [List Mail Folders](/content/integrations/outlook-mail-operations#list-mail-folders) and copy the `id` of the folder from the output. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the folder with the following fields: `id`, `displayName`, `parentFolderId`, `childFolderCount`, `unreadItemCount`, `totalItemCount`, and `isHidden`.
+
+</TabItem>
+</Tabs>
+
+## List Attachments
+
+List the attachments of an email (name, type, size) without downloading their content. Use this to decide which attachment to fetch with [Get Attachment](/content/integrations/outlook-mail-operations#get-attachment).
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To get the ID, run [List Messages](/content/integrations/outlook-mail-operations#list-messages) or [Search Messages](/content/integrations/outlook-mail-operations#search-messages) and copy the `id` from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `attachments` and `count`. Each attachment has the following fields: `id`, `name`, `contentType`, `size`, `isInline`, `attachmentType`, and `lastModifiedDateTime`.
+
+</TabItem>
+</Tabs>
+
+## Get Attachment
+
+Download one attachment of an email as base64 content. Use this when a workflow needs to process an attached file such as a PDF, CSV, or image.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Message Id | The ID of the message. To get the ID, run [List Messages](/content/integrations/outlook-mail-operations#list-messages) or [Search Messages](/content/integrations/outlook-mail-operations#search-messages) and copy the `id` from the output. | string | Required. |
+| Attachment Id | The ID of the attachment. To get the ID, run [List Attachments](/content/integrations/outlook-mail-operations#list-attachments) and copy the `id` of the attachment from the output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the attachment with the following fields: `id`, `name`, `contentType`, `size`, `isInline`, `attachmentType`, and `contentBase64`.
+
+</TabItem>
+</Tabs>

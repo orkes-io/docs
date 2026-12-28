@@ -1048,6 +1048,18 @@ const sidebars = {
                                 },
                                 {
                                     type: 'category',
+                                    label: 'Microsoft Excel',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/productivity/microsoft-excel' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/productivity/microsoft-excel-operations',
+                                            label: 'Microsoft Excel Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Notion',
                                     link: { type: 'doc', id: 'integrations/connected-apps/productivity/notion' },
                                     items: [
@@ -1055,6 +1067,30 @@ const sidebars = {
                                             type: 'doc',
                                             id: 'integrations/connected-apps/productivity/notion-operations',
                                             label: 'Notion Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
+                                    label: 'Outlook Calendar',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/productivity/outlook-calendar' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/productivity/outlook-calendar-operations',
+                                            label: 'Outlook Calendar Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
+                                    label: 'Outlook Mail',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/productivity/outlook-mail' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/productivity/outlook-mail-operations',
+                                            label: 'Outlook Mail Operations Reference',
                                         },
                                     ],
                                 },
@@ -1103,6 +1139,18 @@ const sidebars = {
                                             type: 'doc',
                                             id: 'integrations/connected-apps/productivity/google-docs-operations',
                                             label: 'Google Docs Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
+                                    label: 'Gmail V3',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/productivity/gmail' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/productivity/gmail-operations',
+                                            label: 'Gmail V3 Operations Reference',
                                         },
                                     ],
                                 },
@@ -1156,6 +1204,18 @@ const sidebars = {
                                 },
                                 {
                                     type: 'category',
+                                    label: 'Trello',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/project-management/trello' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/project-management/trello-operations',
+                                            label: 'Trello Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Asana',
                                     link: { type: 'doc', id: 'integrations/connected-apps/project-management/asana' },
                                     items: [
@@ -1202,6 +1262,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Mixpanel',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/analytics/mixpanel' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/analytics/mixpanel-operations',
+                                            label: 'Mixpanel Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {
@@ -1223,6 +1295,18 @@ const sidebars = {
                                             type: 'doc',
                                             id: 'integrations/connected-apps/cms/wordpress-operations',
                                             label: 'WordPress Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
+                                    label: 'WordPress.org (Self-Hosted)',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/cms/wordpress-org' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/cms/wordpress-org-operations',
+                                            label: 'WordPress.org (Self-Hosted) Operations Reference',
                                         },
                                     ],
                                 },
@@ -1470,6 +1554,54 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Social Media',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Social Media',
+                                slug: '/category/integrations/social-media',
+                                description: 'Learn how to connect social media platforms to manage content from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'YouTube',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/social-media/youtube' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/social-media/youtube-operations',
+                                            label: 'YouTube Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
+                            label: 'CI/CD',
+                            link: {
+                                type: 'generated-index',
+                                title: 'CI/CD',
+                                slug: '/category/integrations/cicd',
+                                description: 'Learn how to connect CI/CD platforms to manage pipelines, workflows, and jobs from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'CircleCI',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/cicd/circleci' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/cicd/circleci-operations',
+                                            label: 'CircleCI Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'CRM',
                             link: {
                                 type: 'generated-index',
@@ -1487,6 +1619,18 @@ const sidebars = {
                                             type: 'doc',
                                             id: 'integrations/connected-apps/crm/hubspot-operations',
                                             label: 'HubSpot Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
+                                    label: 'Pipedrive',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/crm/pipedrive' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/crm/pipedrive-operations',
+                                            label: 'Pipedrive Operations Reference',
                                         },
                                     ],
                                 },
@@ -1523,6 +1667,18 @@ const sidebars = {
                                             type: 'doc',
                                             id: 'integrations/connected-apps/database/clickhouse-operations',
                                             label: 'ClickHouse V2 Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
+                                    label: 'MongoDB',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/database/mongodb' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/database/mongodb-operations',
+                                            label: 'MongoDB Operations Reference',
                                         },
                                     ],
                                 },
@@ -1602,6 +1758,78 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Storage',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Storage',
+                                slug: '/category/integrations/storage',
+                                description: 'Learn how to connect file storage platforms to manage files and folders from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'OneDrive',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/storage/onedrive' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/storage/onedrive-operations',
+                                            label: 'OneDrive Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
+                            label: 'Support',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Support',
+                                slug: '/category/integrations/support',
+                                description: 'Learn how to connect customer support platforms to manage contacts, conversations, and messages from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'Intercom',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/support/intercom' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/support/intercom-operations',
+                                            label: 'Intercom Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
+                                    label: 'Freshdesk',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/support/freshdesk' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/support/freshdesk-operations',
+                                            label: 'Freshdesk Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
+                                    label: 'Zendesk',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/support/zendesk' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/support/zendesk-operations',
+                                            label: 'Zendesk Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Incident Management',
                             link: {
                                 type: 'generated-index',
@@ -1655,6 +1883,42 @@ const sidebars = {
                                             type: 'doc',
                                             id: 'integrations/connected-apps/infrastructure/docker-operations',
                                             label: 'Docker Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
+                                    label: 'Kubernetes',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/infrastructure/kubernetes' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/infrastructure/kubernetes-operations',
+                                            label: 'Kubernetes Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
+                            label: 'Marketing',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Marketing',
+                                slug: '/category/integrations/marketing',
+                                description: 'Learn how to connect marketing platforms to query ad data and manage campaigns from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'Google Ads',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/marketing/google-ads' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/marketing/google-ads-operations',
+                                            label: 'Google Ads Operations Reference',
                                         },
                                     ],
                                 },
