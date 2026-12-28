@@ -1672,6 +1672,18 @@ const sidebars = {
                                 },
                                 {
                                     type: 'category',
+                                    label: 'MongoDB',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/database/mongodb' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/database/mongodb-operations',
+                                            label: 'MongoDB Operations Reference',
+                                        },
+                                    ],
+                                },
+                                {
+                                    type: 'category',
                                     label: 'Redis',
                                     link: { type: 'doc', id: 'integrations/connected-apps/database/redis' },
                                     items: [
