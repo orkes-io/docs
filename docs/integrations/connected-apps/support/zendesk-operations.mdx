@@ -25,6 +25,7 @@ Creates a new ticket.
 | Comment | The description of the ticket, added as its first comment. | string | Required. |
 | Priority | The priority of the ticket: `low`, `normal`, `high`, or `urgent`. | string | Optional. |
 | Requester Email | The email address of the requester. | string | Optional. |
+| Requester Name | The name of the requester, used with Requester Email. Required if the email address doesn't belong to an existing Zendesk user. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -86,6 +87,7 @@ Lists the tickets.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Per Page | The maximum number of tickets to return, from `1` to `100`. The default is `100`. | integer | Optional. |
+| Page | The page number to return, starting at 1. The default is 1. Use it to read the next page while `nextPage` is set. Across all pages, you can retrieve up to 10,000 tickets. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -97,7 +99,7 @@ Returns `tickets`, `count`, and `nextPage`. Each ticket in `tickets` has the fol
 
 ## Delete Ticket
 
-Deletes a ticket by its ID.
+Deletes a ticket by its ID. Zendesk moves it to Deleted tickets, where an admin can restore it or delete it permanently.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -144,8 +146,8 @@ Searches tickets using the Zendesk search syntax.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Query | The search query, such as `status:open priority:high`. Leave empty to return all tickets. | string | Optional. |
-| Sort By | The field to sort the results by: `relevance`, `updated_at`, `created_at`, `priority`, or `status`. | string | Optional. |
+| Query | The search query, such as `status:open priority:high`. Leave empty to return all tickets. Returns up to 100 tickets. | string | Optional. |
+| Sort By | The field to sort the results by: `updated_at`, `created_at`, `priority`, `status`, or `ticket_type`. Leave empty to sort by relevance. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -157,7 +159,7 @@ Returns `results`, `count`, and `nextPage`. Each ticket in `results` has the fol
 
 ## Add Tags to Ticket
 
-Adds tags to a ticket.
+Adds tags to a ticket and keeps its existing tags. Zendesk doesn't allow this on closed tickets.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -184,7 +186,7 @@ Searches users by name, email address, or phone number.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Query | The text to search for. Leave empty to return all users. | string | Optional. |
+| Query | The text to search for. Leave empty to list users instead. Returns up to 100 users. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -223,7 +225,7 @@ Creates a new user.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Name | The name of the user. | string | Required. |
-| Email | The email address of the user. It must not belong to an existing user. | string | Required. |
+| Email | The email address of the user. It must not belong to an existing user. | string | Optional. |
 | Role | The role of the user: `end-user`, `agent`, or `admin`. The default is `end-user`. | string | Optional. |
 
 </TabItem>
@@ -245,6 +247,7 @@ Lists the users.
 | --------- | ----------- | ---- | ----------------- |
 | Per Page | The maximum number of users to return, from `1` to `100`. The default is `100`. | integer | Optional. |
 | Role | Lists only the users with this role: `end-user`, `agent`, or `admin`. | string | Optional. |
+| Page | The page number to return, starting at 1. The default is 1. Use it to read the next page while `nextPage` is set. Across all pages, you can retrieve up to 10,000 users. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -264,6 +267,7 @@ Lists the organizations.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Per Page | The maximum number of organizations to return, from `1` to `100`. The default is `100`. | integer | Optional. |
+| Page | The page number to return, starting at 1. The default is 1. Use it to read the next page while `nextPage` is set. Across all pages, you can retrieve up to 10,000 organizations. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -294,7 +298,7 @@ Returns the organization details: `id`, `name`, and `createdAt`.
 
 ## Get Ticket Comments
 
-Retrieves the comments of a ticket.
+Retrieves the comments of a ticket, oldest first. Returns up to 100 comments.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
