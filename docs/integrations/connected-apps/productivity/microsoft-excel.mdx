@@ -1,0 +1,136 @@
+---
+slug: "/integrations/microsoft-excel"
+description: "Learn how to integrate Microsoft Excel with Orkes Conductor to automate workflows that read, write, and organize data in Excel workbooks stored in OneDrive or SharePoint."
+---
+
+# Microsoft Excel Integration with Orkes Conductor
+
+:::info Available since:
+- v5.7.0 and later
+:::
+
+Integrating Microsoft Excel with Orkes Conductor lets you build workflows that read, write, and organize data in Excel workbooks stored in OneDrive or SharePoint using the following operations:
+
+- Create Workbook
+- List Worksheets
+- Add Worksheet
+- Delete Worksheet
+- Read Range
+- Get Used Range
+- Write Range
+- Append Rows
+- Clear Range
+- List Tables
+- Create Table
+- Get Table Rows
+- Append Table Rows
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Microsoft Entra.
+2. Configure a new Microsoft Excel integration in Orkes Conductor.
+3. Use Microsoft Excel integration in workflows.
+
+## Step 1: Get the Microsoft Entra credentials
+
+To integrate Microsoft Excel with Orkes Conductor, you need a Microsoft Entra app registration with delegated Microsoft Graph permissions, and an OAuth refresh token for the account the integration acts as.
+
+**To register the app:**
+
+1. Go to the [Microsoft Entra admin center](https://entra.microsoft.com/) and navigate to **Identity** > **Applications** > **App registrations**.
+2. Select **New registration**.
+3. Enter a name and select the supported account types:
+    - **Accounts in this organizational directory only (Single tenant)**: Only users in your organization can sign in.
+    - **Accounts in any organizational directory (Multitenant)**: Work and school accounts from any organization can sign in.
+    - **Accounts in any organizational directory and personal Microsoft accounts**: Work, school, and personal Microsoft accounts, such as an outlook.com account, can sign in.
+4. Under **Redirect URI**, choose **Web** and enter `https://<YOUR-CONDUCTOR-CLUSTER-URL>/integrations/oauth/callback`.
+5. Select **Register**.
+6. Copy the **Application (client) ID**. For a single-tenant app, also copy the **Directory (tenant) ID**.
+
+**To create a client secret:**
+
+1. In the app registration, go to **Certificates & secrets**.
+2. Select **New client secret**, add a description, and select **Add**.
+3. Copy the secret **Value**.
+
+**To add the Microsoft Graph permissions:**
+
+1. In the app registration, go to **API permissions** and select **Add a permission**.
+2. Select **Microsoft Graph** > **Delegated permissions**.
+3. Add the permissions for the scope option you plan to use, plus `offline_access` and `User.Read`.
+
+| Scope option | Permissions |
+| ------------ | ----------- |
+| Read Only (own files) | `offline_access User.Read Files.Read` |
+| Read & Write (own files) | `offline_access User.Read Files.ReadWrite` |
+| Read & Write (shared files + SharePoint) | `offline_access User.Read Files.ReadWrite.All Sites.ReadWrite.All` |
+
+Complete the OAuth authorization-code flow with the app to get the access token and the refresh token.
+
+## Step 2: Add an integration for Microsoft Excel
+
+After obtaining the credentials, add a Microsoft Excel integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Productivity</strong> section, choose <strong>Microsoft Excel</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameters | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Scope | The Microsoft Graph permissions the integration uses. Default is Read & Write (own files). Supported values:<ul><li>Read Only (own files)</li><li>Read & Write (own files)</li><li>Read & Write (shared files + SharePoint)</li></ul> | Optional. |
+| Tenant ID (Organization) | The Microsoft Entra tenant ID or domain. Default is `common`. Enter it based on the account types you selected in [Step 1](/content/integrations/microsoft-excel#step-1-get-the-microsoft-entra-credentials):<ul><li>Single tenant: The Directory (tenant) ID or your tenant domain.</li><li>Multitenant: `organizations`.</li><li>Multitenant and personal Microsoft accounts: `common`.</li></ul> | Optional. |
+| OAuth Client ID | The Application (client) ID of the Microsoft Entra app registration. | Required. |
+| OAuth Client Secret | The client secret value of the app registration, created in [Step 1](/content/integrations/microsoft-excel#step-1-get-the-microsoft-entra-credentials). | Optional. |
+| Access Token | The access token returned by the OAuth flow described in [Step 1](/content/integrations/microsoft-excel#step-1-get-the-microsoft-entra-credentials). | Optional. |
+| Refresh Token | The OAuth refresh token used to renew the access token, returned by the OAuth flow described in [Step 1](/content/integrations/microsoft-excel#step-1-get-the-microsoft-entra-credentials). Microsoft rotates it on every refresh. | Required. |
+| Token Expires At | When the access token expires, in ISO-8601 format or epoch milliseconds. | Optional. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Microsoft Excel integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use Microsoft Excel integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Microsoft Excel</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/microsoft-excel#step-2-add-an-integration-for-microsoft-excel">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operations | Description |
+| --------- | ----------- |
+| [Create Workbook](/content/integrations/microsoft-excel-operations#create-workbook) | Create a new, empty Excel workbook (.xlsx) in OneDrive or SharePoint. Use this when a workflow needs a fresh spreadsheet to hold tabular output before writing ranges or tables into it. |
+| [List Worksheets](/content/integrations/microsoft-excel-operations#list-worksheets) | List the worksheets (tabs) in a workbook. Use this to discover sheet names before reading or writing ranges. |
+| [Add Worksheet](/content/integrations/microsoft-excel-operations#add-worksheet) | Add a new worksheet (tab) to a workbook. Use this when you need a fresh tab for a new dataset or report section. |
+| [Delete Worksheet](/content/integrations/microsoft-excel-operations#delete-worksheet) | Delete a worksheet (tab) from a workbook. Use this when a tab is no longer needed. A workbook must keep at least one visible worksheet. |
+| [Read Range](/content/integrations/microsoft-excel-operations#read-range) | Read cell values from a worksheet range such as `A1:D20`. Use this when spreadsheet data is needed as input or context for downstream workflow steps. |
+| [Get Used Range](/content/integrations/microsoft-excel-operations#get-used-range) | Read every populated cell in a worksheet without knowing its size in advance. Use this to load an entire sheet or find where the data ends. |
+| [Write Range](/content/integrations/microsoft-excel-operations#write-range) | Write a 2D array of values into a worksheet, starting at a cell or covering a range. Use this to overwrite a block of cells with computed results. Values starting with `=` are entered as formulas. |
+| [Append Rows](/content/integrations/microsoft-excel-operations#append-rows) | Append rows below the last populated row of a worksheet. Use this to log events, metrics, or AI-generated outputs at the bottom of a sheet that is not formatted as a table. |
+| [Clear Range](/content/integrations/microsoft-excel-operations#clear-range) | Clear values, formatting, or both from a worksheet range. Use this to reset a region before writing fresh data. |
+| [List Tables](/content/integrations/microsoft-excel-operations#list-tables) | List the Excel tables in a workbook. Use this to find the table name to read from or append to. |
+| [Create Table](/content/integrations/microsoft-excel-operations#create-table) | Convert a worksheet range into an Excel table, optionally naming it. Use this to set up a structured table that rows can be appended to and read back as records. |
+| [Get Table Rows](/content/integrations/microsoft-excel-operations#get-table-rows) | Read the rows of an Excel table, returned both as raw arrays and as header-keyed records. Use this to load structured data, such as a list of customers or orders, for downstream steps. |
+| [Append Table Rows](/content/integrations/microsoft-excel-operations#append-table-rows) | Add one or more rows to the end of an Excel table. Use this to record new entries, such as orders, tickets, or survey responses, in a structured table. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the input and output parameters of each operation, refer to the [Microsoft Excel operations reference](/content/integrations/microsoft-excel-operations).

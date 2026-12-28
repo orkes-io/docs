@@ -1,0 +1,122 @@
+---
+slug: "/integrations/wordpress-org"
+description: "Learn how to integrate WordPress.org (Self-Hosted) with Orkes Conductor to automate your workflows and manage the posts, pages, and users of your self-hosted WordPress site directly from Conductor."
+---
+
+# WordPress.org (Self-Hosted) Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating WordPress.org (Self-Hosted) with Orkes Conductor lets you build workflows that interact with your self-hosted WordPress site using the following operations:
+
+- Create Post
+- Update Post
+- Delete Post
+- Get Post
+- List Posts
+- Create Page
+- Update Page
+- Delete Page
+- Get Page
+- List Pages
+- Create User
+- Update User
+- Delete User
+- Get User
+- List Users
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the required credentials from WordPress.
+2. Configure a new WordPress.org (Self-Hosted) integration in Orkes Conductor.
+3. Use the WordPress.org (Self-Hosted) integration in workflows.
+
+## Step 1: Get the WordPress credentials
+
+To integrate your self-hosted WordPress site with Orkes Conductor, you need the following credentials:
+
+- **Site URL**: The URL of your self-hosted WordPress site (for example, `https://mysite.com`).
+- **Username**: The username of the WordPress user that Conductor connects as.
+- **Application Password**: An application password generated for that user. Do not use your login password.
+
+Application passwords are available in WordPress 5.6 and later.
+
+**To create an application password:**
+
+1. Log in to your WordPress admin panel.
+2. Go to **Users** > **Profile**.
+3. Scroll to the **Application Passwords** section.
+4. Create a new application password.
+
+Note the generated application password and your WordPress username.
+
+For more details, see the [Authentication](https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/) page in the WordPress REST API Handbook.
+
+## Step 2: Add an integration for WordPress.org (Self-Hosted)
+
+After obtaining the credentials, add a WordPress.org (Self-Hosted) integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>CMS</strong> section, choose <strong>WordPress.org (Self-hosted)</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| Site URL | The URL of your self-hosted WordPress site (for example, `https://mysite.com`). | Required. | 
+| Username | The WordPress username. | Required. | 
+| Application Password | The WordPress application password. Do not use your login password. | Required. | 
+| Description | A description of the integration. | Required. | 
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don’t want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use WordPress.org (Self-Hosted) integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use WordPress.org (Self-Hosted) integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon and select <strong>Connected Apps</strong>.</li>
+<li>In <strong>Add Task</strong> panel on the right, search for <strong>WordPress.org</strong>, and select the integration created in <a href="/content/integrations/wordpress-org#step-2-add-an-integration-for-wordpressorg-self-hosted">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description | 
+| --------- | ----------- | 
+| [Create Post](/content/integrations/wordpress-org-operations#create-post) | Create a new post. | 
+| [Update Post](/content/integrations/wordpress-org-operations#update-post) | Update an existing post. | 
+| [Delete Post](/content/integrations/wordpress-org-operations#delete-post) | Delete a post. | 
+| [Get Post](/content/integrations/wordpress-org-operations#get-post) | Get a specific post by ID. | 
+| [List Posts](/content/integrations/wordpress-org-operations#list-posts) | List posts with optional filters. | 
+| [Create Page](/content/integrations/wordpress-org-operations#create-page) | Create a new page. | 
+| [Update Page](/content/integrations/wordpress-org-operations#update-page) | Update an existing page. | 
+| [Delete Page](/content/integrations/wordpress-org-operations#delete-page) | Delete a page. | 
+| [Get Page](/content/integrations/wordpress-org-operations#get-page) | Get a specific page by ID. | 
+| [List Pages](/content/integrations/wordpress-org-operations#list-pages) | List pages with optional filters. | 
+| [Create User](/content/integrations/wordpress-org-operations#create-user) | Create a new user. | 
+| [Update User](/content/integrations/wordpress-org-operations#update-user) | Update an existing user. | 
+| [Delete User](/content/integrations/wordpress-org-operations#delete-user) | Delete a user. | 
+| [Get User](/content/integrations/wordpress-org-operations#get-user) | Get a specific user by ID. | 
+| [List Users](/content/integrations/wordpress-org-operations#list-users) | List users with optional filters. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+
+For the complete operations parameters and output reference, see [WordPress.org (Self-Hosted) Operations Reference](/content/integrations/wordpress-org-operations).

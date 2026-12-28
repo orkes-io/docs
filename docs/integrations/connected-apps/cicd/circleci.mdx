@@ -1,0 +1,95 @@
+---
+slug: "/integrations/circleci"
+description: "Learn how to integrate CircleCI with Orkes Conductor to automate your workflows and manage your CircleCI pipelines, workflows, jobs, and insights directly from Conductor."
+---
+
+# CircleCI Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating CircleCI with Orkes Conductor lets you build workflows that manage your CircleCI pipelines directly from Conductor. With the integration, you can retrieve project details and environment variables, list, retrieve, and trigger pipelines, retrieve pipeline configuration, retrieve, cancel, and rerun workflows, list workflow jobs, retrieve jobs with their artifacts and test results, and retrieve workflow and job insights.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the API token from CircleCI.
+2. Configure a new CircleCI integration in Orkes Conductor.
+3. Use CircleCI integration in workflows.
+
+## Step 1: Get the CircleCI API token
+
+To integrate CircleCI with Orkes Conductor, you need a personal API token from CircleCI.
+
+**To get the API token:**
+
+<ol>
+<li>In CircleCI, open <strong>User Settings</strong> and select <strong>Personal API Tokens</strong>.</li>
+<li>Select <strong>Create New Token</strong>.</li>
+<li>Select the access level, enter a token name, choose an expiry date, and select <strong>Add API Token</strong>.</li>
+<li>Copy the token immediately. CircleCI does not show it again. For more details, see <a href="https://circleci.com/docs/guides/toolkit/api-developers-guide/">CircleCI's API developer's guide</a>.</li>
+</ol>
+
+## Step 2: Add an integration for CircleCI
+
+After obtaining the API token, add a CircleCI integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>CI/CD</strong> section, choose <strong>CircleCI</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| API Key | The API token from [Step 1](/content/integrations/circleci#step-1-get-the-circleci-api-token). | Required. | 
+| Description | A description of the integration. | Required. | 
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use CircleCI integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use CircleCI integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>CircleCI</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/circleci#step-2-add-an-integration-for-circleci">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description | 
+| --------- | ----------- | 
+| [Get Project](/content/integrations/circleci-operations#get-project) | Retrieves the details of a project. | 
+| [List Project Environment Variables](/content/integrations/circleci-operations#list-project-environment-variables) | Lists the environment variables of a project. | 
+| [List Pipelines](/content/integrations/circleci-operations#list-pipelines) | Lists the recent pipelines of a project. | 
+| [Get Pipeline](/content/integrations/circleci-operations#get-pipeline) | Retrieves the details of a pipeline by its ID. | 
+| [Get Pipeline Config](/content/integrations/circleci-operations#get-pipeline-config) | Retrieves the configuration of a pipeline. | 
+| [Trigger Pipeline](/content/integrations/circleci-operations#trigger-pipeline) | Triggers a new pipeline for a project. | 
+| [Get Workflow](/content/integrations/circleci-operations#get-workflow) | Retrieves the details of a workflow by its ID. | 
+| [List Workflow Jobs](/content/integrations/circleci-operations#list-workflow-jobs) | Lists the jobs of a workflow. | 
+| [Cancel Workflow](/content/integrations/circleci-operations#cancel-workflow) | Cancels a running workflow. | 
+| [Rerun Workflow](/content/integrations/circleci-operations#rerun-workflow) | Reruns a workflow from the beginning. | 
+| [Get Job](/content/integrations/circleci-operations#get-job) | Retrieves the details of a job by its number. | 
+| [Get Job Artifacts](/content/integrations/circleci-operations#get-job-artifacts) | Lists the artifacts of a job. | 
+| [Get Job Tests](/content/integrations/circleci-operations#get-job-tests) | Retrieves the test results of a job. | 
+| [Get Workflow Insights](/content/integrations/circleci-operations#get-workflow-insights) | Retrieves the summary metrics of the workflows in a project. | 
+| [Get Job Insights](/content/integrations/circleci-operations#get-job-insights) | Retrieves the job metrics of a workflow in a project. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [CircleCI Operations Reference](/content/integrations/circleci-operations).

@@ -1,0 +1,922 @@
+---
+slug: "/integrations/trello-operations"
+description: "Look up the input and output parameters for each operation available in the Trello integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Trello Operations Reference
+
+Orkes Conductor integrates with Trello to let you manage boards, lists, cards, comments, checklists, attachments, and labels directly from your workflows. Once you configure the Trello integration, you can use the following operations to create, retrieve, and update data in Trello without leaving your workflow.
+
+This page covers the parameters and expected output for each operation available in the [Trello integration](/content/integrations/trello).
+
+## List Boards
+
+Lists the boards you can access.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Filter | Filters the boards by status: `open`, `closed`, or `all`. Defaults to `open`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `boards`, a list of boards, each with `id`, `name`, `desc`, `closed`, `idOrganization`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Get Board
+
+Retrieves the details of a specific board by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `desc`, `closed`, `idOrganization`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Create Board
+
+Creates a new board.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the board. | string | Required. |
+| Desc | The description of the board. | string | Optional. |
+| Default Lists | Whether to create the default lists (To Do, Doing, and Done) on the new board. Defaults to `true`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `desc`, `closed`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Update Board
+
+Updates the name, description, or archived status of a board.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+| Name | The new name of the board. | string | Optional. |
+| Desc | The new description of the board. | string | Optional. |
+| Closed | Set to `true` to close (archive) the board, or `false` to reopen it. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `desc`, `closed`, `idOrganization`, and `url`.
+
+</TabItem>
+</Tabs>
+
+## Delete Board
+
+Deletes a board.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Get Board Members
+
+Lists the members of a board.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `members`, a list of members, each with `id`, `username`, and `fullName`.
+
+</TabItem>
+</Tabs>
+
+## Add Member to Board
+
+Adds a member to a board, or changes their member type.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+| Member Id | The ID of the member to add. To find the member ID, use the [Get Board Members](/content/integrations/trello-operations#get-board-members) operation and copy the `id` value from its output. | string | Required. |
+| Type | The member type: `normal`, `admin`, or `observer`. Defaults to `normal`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Invite Member to Board
+
+Invites a person to a board by email.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+| Email | The email address of the person to invite. | string | Required. |
+| Full Name | The full name of the person to invite. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Remove Member from Board
+
+Removes a member from a board.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+| Member Id | The ID of the member to remove. To find the member ID, use the [Get Board Members](/content/integrations/trello-operations#get-board-members) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Get Lists
+
+Lists the lists on a board.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+| Filter | Filters the lists by status: `open`, `closed`, or `all`. Defaults to `open`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `lists`, a list of lists, each with `id`, `name`, `idBoard`, `pos`, and `closed`.
+
+</TabItem>
+</Tabs>
+
+## Get List
+
+Retrieves the details of a specific list by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| List Id | The ID of the list. To find the list ID, use the [Get Lists](/content/integrations/trello-operations#get-lists) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `idBoard`, `pos`, and `closed`.
+
+</TabItem>
+</Tabs>
+
+## Create List
+
+Creates a new list on a board.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+| Name | The name of the list. | string | Required. |
+| Pos | The position: `top`, `bottom`, or a positive number. Defaults to `bottom`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `idBoard`, `pos`, and `closed`.
+
+</TabItem>
+</Tabs>
+
+## Update List
+
+Updates the name, position, or archived status of a list.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| List Id | The ID of the list. To find the list ID, use the [Get Lists](/content/integrations/trello-operations#get-lists) operation and copy the `id` value from its output. | string | Required. |
+| Name | The new name of the list. | string | Optional. |
+| Closed | Set to `true` to archive the list, or `false` to unarchive it. | boolean | Optional. |
+| Pos | The new position: `top`, `bottom`, or a positive number. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `idBoard`, `pos`, and `closed`.
+
+</TabItem>
+</Tabs>
+
+## Move List
+
+Moves a list to a different position on the board.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| List Id | The ID of the list. To find the list ID, use the [Get Lists](/content/integrations/trello-operations#get-lists) operation and copy the `id` value from its output. | string | Required. |
+| Pos | The new position: `top`, `bottom`, or a positive number. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `idBoard`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Archive List
+
+Archives or unarchives a list.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| List Id | The ID of the list. To find the list ID, use the [Get Lists](/content/integrations/trello-operations#get-lists) operation and copy the `id` value from its output. | string | Required. |
+| Closed | Set to `true` to archive the list, or `false` to unarchive it. | boolean | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `idBoard`, `pos`, and `closed`.
+
+</TabItem>
+</Tabs>
+
+## Create Card
+
+Creates a new card on a list.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| List Id | The ID of the list to add the card to. To find the list ID, use the [Get Lists](/content/integrations/trello-operations#get-lists) operation and copy the `id` value from its output. | string | Required. |
+| Name | The name of the card. | string | Required. |
+| Desc | The description of the card. | string | Optional. |
+| Pos | The position: `top`, `bottom`, or a positive number. Defaults to `bottom`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `desc`, `idList`, `url`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Get Card
+
+Retrieves the details of a specific card by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `desc`, `idList`, `closed`, `url`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Get Cards in List
+
+Lists the cards in a list.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| List Id | The ID of the list. To find the list ID, use the [Get Lists](/content/integrations/trello-operations#get-lists) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `cards`, a list of cards, each with `id`, `name`, `desc`, `idList`, `closed`, `url`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Update Card
+
+Updates the name, description, or archived status of a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Name | The new name of the card. | string | Optional. |
+| Desc | The new description of the card. | string | Optional. |
+| Closed | Set to `true` to archive the card, or `false` to unarchive it. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `desc`, `idList`, and `closed`.
+
+</TabItem>
+</Tabs>
+
+## Move Card
+
+Moves a card to a different list.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| List Id | The ID of the list to move the card to. To find the list ID, use the [Get Lists](/content/integrations/trello-operations#get-lists) operation and copy the `id` value from its output. | string | Required. |
+| Pos | The position: `top`, `bottom`, or a positive number. Defaults to `bottom`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `idList`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Delete Card
+
+Deletes a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Add Member to Card
+
+Adds a member to a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Member Id | The ID of the member to add. To find the member ID, use the [Get Board Members](/content/integrations/trello-operations#get-board-members) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Remove Member from Card
+
+Removes a member from a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Member Id | The ID of the member to remove. To find the member ID, use the [Get Board Members](/content/integrations/trello-operations#get-board-members) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Create Comment
+
+Adds a comment to a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Text | The text of the comment. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `text`, `date`, and `idMemberCreator`.
+
+</TabItem>
+</Tabs>
+
+## Update Comment
+
+Updates an existing comment on a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Action Id | The ID of the comment. To get the comment ID, copy the `id` value from the output of the [Create Comment](/content/integrations/trello-operations#create-comment) operation. | string | Required. |
+| Text | The new text of the comment. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Delete Comment
+
+Deletes a comment from a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Action Id | The ID of the comment. To get the comment ID, copy the `id` value from the output of the [Create Comment](/content/integrations/trello-operations#create-comment) operation. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Create Checklist
+
+Creates a checklist on a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Name | The name of the checklist. | string | Required. |
+| Pos | The position: `top`, `bottom`, or a positive number. Defaults to `bottom`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `idCard`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Get Checklist
+
+Retrieves the details of a checklist by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Checklist Id | The ID of the checklist. To find the checklist ID, use the [Get Checklists on Card](/content/integrations/trello-operations#get-checklists-on-card) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `idCard`, and `pos`, and `checkItems`, a list of the checklist items, each with `id`, `name`, `state`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Get Checklists on Card
+
+Lists the checklists on a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `checklists`, a list of checklists, each with `id`, `name`, `idCard`, `pos`, and `checkItems` (a list of items, each with `id`, `name`, `state`, and `pos`).
+
+</TabItem>
+</Tabs>
+
+## Delete Checklist
+
+Deletes a checklist from a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Checklist Id | The ID of the checklist. To find the checklist ID, use the [Get Checklists on Card](/content/integrations/trello-operations#get-checklists-on-card) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Add Checklist Item
+
+Adds an item to a checklist.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Checklist Id | The ID of the checklist. To find the checklist ID, use the [Get Checklists on Card](/content/integrations/trello-operations#get-checklists-on-card) operation and copy the `id` value from its output. | string | Required. |
+| Name | The name of the item. | string | Required. |
+| Pos | The position: `top`, `bottom`, or a positive number. Defaults to `bottom`. | string | Optional. |
+| Checked | Whether the item is already checked. Defaults to `false`. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `state`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Update Checklist Item
+
+Updates the name, state, or position of an item in a checklist.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Check Item Id | The ID of the checklist item. To find the item ID, use the [Get Checklist](/content/integrations/trello-operations#get-checklist) operation and copy the `id` value of the item under `checkItems` in its output. | string | Required. |
+| Name | The new name of the item. | string | Optional. |
+| State | The state of the item: `complete` or `incomplete`. | string | Optional. |
+| Pos | The new position: `top`, `bottom`, or a positive number. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `state`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Delete Checklist Item
+
+Deletes an item from a checklist.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Check Item Id | The ID of the checklist item. To find the item ID, use the [Get Checklist](/content/integrations/trello-operations#get-checklist) operation and copy the `id` value of the item under `checkItems` in its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Get Check Item States
+
+Retrieves the state of the checklist items on a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `states`, a list of checklist item states, each with `idCheckItem`, and `state`.
+
+</TabItem>
+</Tabs>
+
+## Create Attachment
+
+Adds an attachment to a card from a URL.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Url | The URL of the attachment. | string | Required. |
+| Name | The display name of the attachment. | string | Optional. |
+| Set Cover | Set to `true` to use the attachment as the card cover. | boolean | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `url`, `mimeType`, `date`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Get Attachment
+
+Retrieves the details of a specific attachment on a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Attachment Id | The ID of the attachment. To find the attachment ID, use the [Get Attachments](/content/integrations/trello-operations#get-attachments) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `url`, `mimeType`, `date`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Get Attachments
+
+Lists the attachments on a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `attachments`, a list of attachments, each with `id`, `name`, `url`, `mimeType`, `date`, and `pos`.
+
+</TabItem>
+</Tabs>
+
+## Delete Attachment
+
+Deletes an attachment from a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Attachment Id | The ID of the attachment. To find the attachment ID, use the [Get Attachments](/content/integrations/trello-operations#get-attachments) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Create Label
+
+Creates a label on a board.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+| Name | The name of the label. | string | Required. |
+| Color | The color of the label: `yellow`, `purple`, `blue`, `red`, `green`, `orange`, `black`, `sky`, `pink`, or `lime`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `color`, and `idBoard`.
+
+</TabItem>
+</Tabs>
+
+## Get Label
+
+Retrieves the details of a label by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Label Id | The ID of the label. To find the label ID, use the [Get Board Labels](/content/integrations/trello-operations#get-board-labels) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `color`, and `idBoard`.
+
+</TabItem>
+</Tabs>
+
+## Get Board Labels
+
+Lists the labels on a board.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Board Id | The ID of the board. To find the board ID, use the [List Boards](/content/integrations/trello-operations#list-boards) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `labels`, a list of labels, each with `id`, `name`, `color`, and `idBoard`.
+
+</TabItem>
+</Tabs>
+
+## Update Label
+
+Updates the name or color of a label.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Label Id | The ID of the label. To find the label ID, use the [Get Board Labels](/content/integrations/trello-operations#get-board-labels) operation and copy the `id` value from its output. | string | Required. |
+| Name | The new name of the label. | string | Optional. |
+| Color | The new color of the label: `yellow`, `purple`, `blue`, `red`, `green`, `orange`, `black`, `sky`, `pink`, or `lime`. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `id`, `name`, `color`, and `idBoard`.
+
+</TabItem>
+</Tabs>
+
+## Delete Label
+
+Deletes a label.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Label Id | The ID of the label. To find the label ID, use the [Get Board Labels](/content/integrations/trello-operations#get-board-labels) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Add Label to Card
+
+Adds a label to a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Label Id | The ID of the label to add. To find the label ID, use the [Get Board Labels](/content/integrations/trello-operations#get-board-labels) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>
+
+## Remove Label from Card
+
+Removes a label from a card.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Card Id | The ID of the card. To find the card ID, use the [Get Cards in List](/content/integrations/trello-operations#get-cards-in-list) operation and copy the `id` value from its output. | string | Required. |
+| Label Id | The ID of the label to remove. To find the label ID, use the [Get Board Labels](/content/integrations/trello-operations#get-board-labels) operation and copy the `id` value from its output. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status` with the value `success`.
+
+</TabItem>
+</Tabs>

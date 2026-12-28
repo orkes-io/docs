@@ -1,0 +1,96 @@
+---
+slug: "/integrations/pipedrive"
+description: "Learn how to integrate Pipedrive with Orkes Conductor to automate your workflows and manage your Pipedrive deals, persons, organizations, activities, and notes directly from Conductor."
+---
+
+# Pipedrive Integration with Orkes Conductor
+
+:::info Available since
+- v5.7.0 and later
+:::
+
+Integrating Pipedrive with Orkes Conductor lets you build workflows that manage your Pipedrive sales CRM directly from Conductor. With the integration, you can create, retrieve, update, and delete deals, create, retrieve, search, and update persons, create, retrieve, and update organizations and activities, list and retrieve pipelines, and add notes to deals, persons, and organizations.
+
+This guide explains how to set up and use the integration. Here’s an overview:
+
+1. Get the API token from Pipedrive.
+2. Configure a new Pipedrive integration in Orkes Conductor.
+3. Use Pipedrive integration in workflows.
+
+## Step 1: Get the Pipedrive API token
+
+To integrate Pipedrive with Orkes Conductor, you need the personal API token of a Pipedrive user.
+
+**To get the API token:**
+
+<ol>
+<li>In Pipedrive, select your account name at the top right, then select <strong>Personal preferences</strong>.</li>
+<li>Select the <strong>API</strong> tab and copy your personal API token. For more details, see <a href="https://pipedrive.readme.io/docs/how-to-find-the-api-token">Pipedrive's guide to finding the API token</a>.</li>
+</ol>
+
+## Step 2: Add an integration for Pipedrive
+
+After obtaining the API token, add a Pipedrive integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>CRM</strong> section, choose <strong>Pipedrive</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. | 
+| API Key | The API token from [Step 1](/content/integrations/pipedrive#step-1-get-the-pipedrive-api-token). | Required. | 
+| Description | A description of the integration. | Required. | 
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Pipedrive integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows. 
+
+**To use Pipedrive integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Pipedrive</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/pipedrive#step-2-add-an-integration-for-pipedrive">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description | 
+| --------- | ----------- | 
+| [Create Deal](/content/integrations/pipedrive-operations#create-deal) | Creates a new deal. | 
+| [Get Deal](/content/integrations/pipedrive-operations#get-deal) | Retrieves the details of a deal by its ID. | 
+| [List Deals](/content/integrations/pipedrive-operations#list-deals) | Lists the deals, one page at a time. | 
+| [Update Deal](/content/integrations/pipedrive-operations#update-deal) | Updates the fields of a deal. | 
+| [Delete Deal](/content/integrations/pipedrive-operations#delete-deal) | Deletes a deal by its ID. | 
+| [Create Person](/content/integrations/pipedrive-operations#create-person) | Creates a new person. | 
+| [Get Person](/content/integrations/pipedrive-operations#get-person) | Retrieves the details of a person by its ID. | 
+| [Search Persons](/content/integrations/pipedrive-operations#search-persons) | Searches persons by name or email address, one page at a time. | 
+| [Update Person](/content/integrations/pipedrive-operations#update-person) | Updates the fields of a person. | 
+| [Create Organization](/content/integrations/pipedrive-operations#create-organization) | Creates a new organization. | 
+| [Get Organization](/content/integrations/pipedrive-operations#get-organization) | Retrieves the details of an organization by its ID. | 
+| [Update Organization](/content/integrations/pipedrive-operations#update-organization) | Updates the fields of an organization. | 
+| [Create Activity](/content/integrations/pipedrive-operations#create-activity) | Creates a new activity. | 
+| [Get Activity](/content/integrations/pipedrive-operations#get-activity) | Retrieves the details of an activity by its ID. | 
+| [Update Activity](/content/integrations/pipedrive-operations#update-activity) | Updates the fields of an activity. | 
+| [List Pipelines](/content/integrations/pipedrive-operations#list-pipelines) | Lists the pipelines, one page at a time. | 
+| [Get Pipeline](/content/integrations/pipedrive-operations#get-pipeline) | Retrieves the details of a pipeline by its ID. | 
+| [Add Note](/content/integrations/pipedrive-operations#add-note) | Adds a note to a deal, person, or organization. | 
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Pipedrive Operations Reference](/content/integrations/pipedrive-operations).
