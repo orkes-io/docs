@@ -23,7 +23,7 @@ Track a single event in Mixpanel in real time.
 | --------- | ----------- | ---- | ----------------- |
 | Event Name | The name of the event to track. To get it, go to **Data** > **Lexicon** in Mixpanel and copy the event name. | string | Required. |
 | Distinct Id | The unique identifier of the user who performed the event. To get it, go to **Data** > **Users** in Mixpanel and copy the **Distinct ID** of the user. | string | Required. |
-| Properties (JSON) | The event properties as a JSON object. For example, `{"plan":"pro","amount":49.5}`. | string | Optional. |
+| Properties (JSON) | The event properties as a JSON object. For example, `{"plan":"pro","amount":49.5}`. Set `time` in Unix seconds to backdate the event up to 5 days. An older or missing time is sent as the current time. Use [Import Events](#import-events) for older events. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -42,7 +42,7 @@ Import historical events to Mixpanel with custom timestamps.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Events (JSON) | A JSON array of 1 to 2000 events. Each event must have an `event` name and a `properties` object with `distinct_id`. Use `""` as the `distinct_id` for events without a user. Set `time` in Unix seconds; it defaults to the current time.<br/><br/>For example, `[{"event":"Purchase","properties":{"distinct_id":"user-123","time":1767225600}}]`. | string | Required. |
+| Events (JSON) | A JSON array of 1 to 2000 events. Each event must have an `event` name and a `properties` object with `distinct_id`. Use `""` as the `distinct_id` for events without a user. Set `time` in Unix seconds; it defaults to the current time. Set `$insert_id` to a unique ID for deduplication. One is generated if missing.<br/><br/>For example, `[{"event":"Purchase","properties":{"distinct_id":"user-123","time":1767225600}}]`. | string | Required. |
 | Project Id | The numeric ID of the Mixpanel project. To get it, go to **Settings** > **Project Settings** > **Overview** in Mixpanel. | string | Required. |
 
 </TabItem>
@@ -62,7 +62,7 @@ Track multiple events in Mixpanel in a single batch.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Events (JSON) | A JSON array of 1 to 2000 events. Each event must have an `event` name and can include a `properties` object. Set `time` in Unix seconds in `properties`; it defaults to the current time.<br/><br/>For example, `[{"event":"Signed Up","properties":{"distinct_id":"user-123","plan":"pro"}}]`. | string | Required. |
+| Events (JSON) | A JSON array of 1 to 2000 events. Each event must have an `event` name and can include a `properties` object. Set `time` in Unix seconds in `properties`; it defaults to the current time. The task fails if any event has a time more than 5 days ago. Use [Import Events](#import-events) for older events.<br/><br/>For example, `[{"event":"Signed Up","properties":{"distinct_id":"user-123","plan":"pro"}}]`. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -145,7 +145,7 @@ This operation has no input parameters.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `cohorts`. Each object in `cohorts` has the following fields: `id`, `name`, `description`, `count`, `created`, `is_visible`, and `project_id`.
+Returns `cohorts` and `total`. Each object in `cohorts` has the following fields: `id`, `name`, `description`, `count`, `created`, `is_visible`, and `project_id`.
 
 </TabItem>
 </Tabs>
@@ -179,8 +179,8 @@ Query data from a saved Insights report.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Bookmark Id | The ID of the saved Insights report. To get it, open the report from its board in Mixpanel and copy the number after `report-` in the URL. | string | Required. |
-| From Date | The start date in YYYY-MM-DD format. | string | Required. |
-| To Date | The end date in YYYY-MM-DD format. | string | Required. |
+| From Date | Not used. The date range of the saved report applies. | string | Optional. |
+| To Date | Not used. The date range of the saved report applies. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -214,16 +214,21 @@ Returns `meta` and `data`. The `meta` object has `dates`. The `data` object has 
 
 ## Get Retention
 
-Query data from a saved retention report.
+Query retention data for events over a date range.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Bookmark Id | The ID of the saved retention report. To get it, open the report from its board in Mixpanel and copy the number after `report-` in the URL. | string | Required. |
+| Bookmark Id | Not used. Mixpanel can't load a saved retention report this way. | string | Optional. |
 | From Date | The start date in YYYY-MM-DD format. | string | Required. |
 | To Date | The end date in YYYY-MM-DD format. | string | Required. |
+| Retention Type | The type of retention. Supported values:<ul><li>`birth` (first time, default)</li><li>`compounded` (recurring)</li></ul> | string | Optional. |
+| Born Event | The first event a user must do to enter a cohort, such as `Signed Up`. Required when **Retention Type** is `birth`. | string | Optional. |
+| Event | The return event to count. Leave empty to count all events. | string | Optional. |
+| Unit | The interval unit: `day`, `week`, or `month`. | string | Optional. |
+| Interval Count | The number of intervals to return. The default is `1`. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -242,12 +247,13 @@ Get recent events with aggregate counts.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Days | The number of days to look back. Maximum value is 30. Default is 7. | integer | Optional. |
+| Days | The number of days to look back, including today. The default is `7`. | integer | Optional. |
+| Events | The names of the events to count. Leave empty to count the 10 most common events in the project. | array | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `data` and `legend_size`. The `data` object has `series`, which lists the dates, and `values`, which has the counts for each event by date.
+Returns `events` (each with `name` and `counts`), `type`, `data`, and `legend_size`. The `data` object has `series`, which lists the dates, and `values`, which has the counts for each event by date.
 
 </TabItem>
 </Tabs>
@@ -300,8 +306,8 @@ List the annotations in the project for a date range.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| From Date | The start date in YYYY-MM-DD format. | string | Required. |
-| To Date | The end date in YYYY-MM-DD format. | string | Required. |
+| From Date | The start date in YYYY-MM-DD format. | string | Optional. |
+| To Date | The end date in YYYY-MM-DD format. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
