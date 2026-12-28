@@ -1902,6 +1902,30 @@ const sidebars = {
                         },
                         {
                             type: 'category',
+                            label: 'Marketing',
+                            link: {
+                                type: 'generated-index',
+                                title: 'Marketing',
+                                slug: '/category/integrations/marketing',
+                                description: 'Learn how to connect marketing platforms to query ad data and manage campaigns from your workflows.',
+                            },
+                            items: [
+                                {
+                                    type: 'category',
+                                    label: 'Google Ads',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/marketing/google-ads' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/marketing/google-ads-operations',
+                                            label: 'Google Ads Operations Reference',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
                             label: 'Messaging',
                             link: {
                                 type: 'generated-index',

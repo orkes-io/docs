@@ -1,0 +1,115 @@
+---
+slug: "/integrations/google-ads-operations"
+description: "Look up the input and output parameters for each operation available in the Google Ads integration with Orkes Conductor."
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Google Ads Operations Reference
+
+Orkes Conductor integrates with Google Ads to let you query your ad account and manage campaigns directly from your workflows. Once you configure the Google Ads integration, you can use the following operations in your workflows.
+
+This page covers the parameters and expected output for each operation available in the [Google Ads integration](/content/integrations/google-ads).
+
+## Search Google Ads
+
+Runs a Google Ads Query Language (GAQL) query to retrieve data from a Google Ads account, such as campaigns and performance metrics. For the query syntax, see the [GAQL documentation](https://developers.google.com/google-ads/api/docs/query/overview).
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Customer Id | The 10-digit ID of the Google Ads account, shown at the top of the Google Ads page. Dashes are allowed, for example `123-456-7890`. | string | Required. |
+| Login Customer Id | The 10-digit ID of the manager account. Set it when you reach the account through a manager account. | string | Optional. |
+| Query | The GAQL query, for example `SELECT campaign.id, campaign.name FROM campaign`. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `customerId`, `query`, `rows`, and `totalRows`. Each object in `rows` groups the selected fields by resource, such as `campaign`, `customer`, and `metrics`. Fields of other resources, such as `campaignBudget`, are under `allFields`.
+
+</TabItem>
+</Tabs>
+
+## Mutate Campaigns
+
+Creates, updates, or removes campaigns. A single call can carry several operations.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Customer Id | The 10-digit ID of the Google Ads account, shown at the top of the Google Ads page. Dashes are allowed, for example `123-456-7890`. | string | Required. |
+| Login Customer Id | The 10-digit ID of the manager account. Set it when you reach the account through a manager account. | string | Optional. |
+| Operations (JSON) | A JSON array of campaign operations. Each has `operation` and `campaign`, as listed below. | string | Required. |
+
+| Operation | Campaign fields |
+| --------- | --------------- |
+| `CREATE` | `name`, `status`, `advertisingChannelType`, `campaignBudget`, and a bidding strategy such as `manualCpc`. Optional: `networkSettings`, `startDateTime`, `endDateTime`, and `containsEuPoliticalAdvertising` (defaults to `DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING`). |
+| `UPDATE` | `resourceName`, and at least one of `name`, `status`, or `campaignBudget`. |
+| `REMOVE` | `resourceName`. |
+
+Examples:
+
+<Tabs>
+<TabItem value="create" label="CREATE">
+
+```json
+[
+  {
+    "operation": "CREATE",
+    "campaign": {
+      "name": "Winter Sale",
+      "status": "PAUSED",
+      "advertisingChannelType": "SEARCH",
+      "campaignBudget": "customers/1234567890/campaignBudgets/111",
+      "manualCpc": {}
+    }
+  }
+]
+```
+
+</TabItem>
+<TabItem value="update" label="UPDATE">
+
+```json
+[
+  {
+    "operation": "UPDATE",
+    "campaign": {
+      "resourceName": "customers/1234567890/campaigns/222",
+      "status": "PAUSED"
+    }
+  }
+]
+```
+
+</TabItem>
+<TabItem value="remove" label="REMOVE">
+
+```json
+[
+  {
+    "operation": "REMOVE",
+    "campaign": {
+      "resourceName": "customers/1234567890/campaigns/222"
+    }
+  }
+]
+```
+
+</TabItem>
+</Tabs>
+
+To get a `resourceName`, run [Search Google Ads](/content/integrations/google-ads-operations#search-google-ads) with `SELECT campaign.id, campaign.name FROM campaign`. For a budget, use `SELECT campaign_budget.resource_name FROM campaign_budget`.
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `customerId`, `results`, and `totalResults`. Each object in `results` has the `resourceName` of the affected campaign.
+
+</TabItem>
+</Tabs>

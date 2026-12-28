@@ -1,0 +1,98 @@
+---
+slug: "/integrations/google-ads"
+description: "Learn how to integrate Google Ads with Orkes Conductor to query your ad account and manage campaigns from workflows. Covers setup, configuration, and workflow usage."
+---
+
+# Google Ads Integration with Orkes Conductor
+
+:::info Available since:
+- v5.7.0 and later
+:::
+
+Integrating Google Ads with Orkes Conductor lets you build workflows that query your Google Ads data using Google Ads Query Language (GAQL), and create, update, or remove campaigns using the following operations:
+
+- Search Google Ads
+- Mutate Campaigns
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials from Google Cloud and Google Ads.
+2. Configure a new Google Ads integration in Orkes Conductor.
+3. Use Google Ads integration in workflows.
+
+## Step 1: Get the Google Ads credentials
+
+To integrate Google Ads with Orkes Conductor, you need a Google Cloud service account and its JSON key file. The service account must be added as a user to the Google Ads account.
+
+**To create a service account and generate a key:**
+
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/), select your project, and navigate to **APIs & Services** > **Library**.
+2. Search for **Google Ads API** and select **Enable**.
+3. Go to **IAM & Admin** > **Service Accounts**.
+4. Select **+ Create service account**, enter a name, and select **Done**.
+5. Select the service account, go to the **Keys** tab, and select **Add Key** > **Create new key**.
+6. Choose **JSON** as the key type and select **Create**. The key file downloads automatically.
+
+**To give the service account access to Google Ads:**
+
+1. Sign in to [Google Ads](https://ads.google.com/) as an administrator.
+2. Go to **Admin** > **Access and security**.
+3. In the **Users** tab, select **+**.
+4. Enter the service account email.
+5. Select **Standard** to manage campaigns, or **Read only** to only search.
+6. Select **Add account**.
+
+For more information, see [Google's service account guide](https://developers.google.com/google-ads/api/docs/oauth/service-accounts).
+
+Keep the JSON file ready. You need it in Step 2.
+
+## Step 2: Add an integration for Google Ads
+
+After obtaining the credentials, add a Google Ads integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Marketing</strong> section, choose <strong>Google Ads</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Service Account JSON | Upload the service account key JSON file downloaded in [Step 1](/content/integrations/google-ads#step-1-get-the-google-ads-credentials). | Required. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Google Ads integration in workflows
+
+Once the integration is ready, this can be used directly within the workflows.
+
+**To use Google Ads integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Google Ads</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/google-ads#step-2-add-an-integration-for-google-ads">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Search Google Ads](/content/integrations/google-ads-operations#search-google-ads) | Runs a Google Ads Query Language (GAQL) query to retrieve data from a Google Ads account, such as campaigns and performance metrics. |
+| [Mutate Campaigns](/content/integrations/google-ads-operations#mutate-campaigns) | Creates, updates, or removes campaigns. A single call can carry several operations. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Google Ads Operations Reference](/content/integrations/google-ads-operations).
