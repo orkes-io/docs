@@ -1874,6 +1874,18 @@ const sidebars = {
                                         },
                                     ],
                                 },
+                                {
+                                    type: 'category',
+                                    label: 'Kubernetes',
+                                    link: { type: 'doc', id: 'integrations/connected-apps/infrastructure/kubernetes' },
+                                    items: [
+                                        {
+                                            type: 'doc',
+                                            id: 'integrations/connected-apps/infrastructure/kubernetes-operations',
+                                            label: 'Kubernetes Operations Reference',
+                                        },
+                                    ],
+                                },
                             ],
                         },
                         {

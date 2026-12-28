@@ -1,0 +1,115 @@
+---
+slug: "/integrations/kubernetes"
+description: "Learn how to integrate Kubernetes with Orkes Conductor to apply manifests, get resources, and list pods on a Kubernetes cluster directly from your workflows."
+---
+
+# Kubernetes Integration with Orkes Conductor
+
+:::info Available since
+v5.7.0 and later
+:::
+
+Integrating Kubernetes with Orkes Conductor lets you build workflows that apply manifests, get resources, and list pods on a Kubernetes cluster directly from your workflows.
+
+This guide explains how to set up and use the integration. Here's an overview:
+
+1. Get the required credentials for your Kubernetes cluster.
+2. Configure a new Kubernetes integration in Orkes Conductor.
+3. Use the Kubernetes integration in workflows.
+
+## Step 1: Get the Kubernetes credentials
+
+To integrate Kubernetes with Orkes Conductor, you need:
+
+- The **Cluster URL**, which is the Kubernetes API server URL. It must be reachable from your Conductor cluster.
+- A **Bearer Token** for a Kubernetes service account.
+- (Optional) The **CA Certificate** of the cluster, to verify the TLS connection.
+
+**To get the credentials:**
+
+1. [Create a service account](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/):
+
+    ```bash
+    kubectl create serviceaccount conductor -n default
+    ```
+
+2. [Grant the service account access](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) to the resources your workflows use. Get Resource and List Pods need read access. Apply Manifest also needs create and update access. For example, to grant access in one namespace with the built-in `edit` role:
+
+    ```bash
+    kubectl create rolebinding conductor-edit --clusterrole=edit --serviceaccount=default:conductor -n default
+    ```
+
+3. [Create a token](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_create/kubectl_create_token/) for the service account and copy it:
+
+    ```bash
+    kubectl create token conductor -n default
+    ```
+
+    The token expires. To request a longer lifetime, add `--duration`, for example `--duration=48h`. The cluster may issue a token with a shorter or longer lifetime.
+
+4. Get the cluster URL:
+
+    ```bash
+    kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'
+    ```
+
+5. (Optional) Get the base64-encoded CA certificate:
+
+    ```bash
+    kubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}'
+    ```
+
+## Step 2: Add an integration for Kubernetes
+
+After obtaining the Kubernetes credentials, add a Kubernetes integration to your Conductor cluster.
+
+**To create an integration:**
+
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connected Apps</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ New integration</strong>.</li>
+<li>In the <strong>Infrastructure</strong> section, choose <strong>Kubernetes</strong>.</li>
+<li>Select <strong>+ Add</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameter | Description | Required/Optional |
+| --------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| Cluster URL | The Kubernetes API server URL, for example `https://your-cluster.example.com:6443`. | Required. |
+| Bearer Token | The service account token. | Required. |
+| CA Certificate | The base64-encoded CA certificate of the cluster. Enter `skip` or leave it empty to disable TLS verification. | Optional. |
+| Namespace | The default namespace for operations. If left empty, `default` is used. | Optional. |
+| Description | A description of the integration. | Required. |
+
+<ol start="5">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
+
+## Step 3: Use Kubernetes integration in workflows
+
+Once the integration is ready, it can be used directly within workflows.
+
+**To use the Kubernetes integration in a workflow:**
+
+<ol>
+<li>Go to <strong>Definitions</strong> &gt; <strong>Workflow</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>Select <strong>+ Define workflow</strong>.</li>
+<li>In your workflow, select the (<strong>+</strong>) icon.</li>
+<li>In the <strong>Add Task</strong> panel, select <strong>Connected Apps</strong>, then select <strong>Kubernetes</strong>. Under <strong>Integrations</strong>, select the integration created in <a href="/content/integrations/kubernetes#step-2-add-an-integration-for-kubernetes">Step 2</a>.</li>
+</ol>
+
+The following operations are available for use with this integration.
+
+| Operation | Description |
+| --------- | ----------- |
+| [Apply Manifest](/content/integrations/kubernetes-operations#apply-manifest) | Creates or replaces a resource from a manifest. |
+| [Get Resource](/content/integrations/kubernetes-operations#get-resource) | Retrieves a resource by kind and name. |
+| [List Pods](/content/integrations/kubernetes-operations#list-pods) | Lists the pods in a namespace. |
+
+<ol start="5">
+<li>Select the required operation, configure the parameters, and select <strong>Save</strong> &gt; <strong>Confirm</strong>.</li>
+<li>Select <strong>Execute</strong> to run the workflow.</li>
+</ol>
+
+For the complete operations parameters and output reference, see [Kubernetes Operations Reference](/content/integrations/kubernetes-operations).
