@@ -28,7 +28,7 @@ To integrate Discord with Orkes Conductor, you need a bot token, a webhook URL, 
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) and select **New Application**.
 2. Enter a name for the application and select **Create**.
 3. Go to the **Bot** tab, select **Reset Token**, and copy the token.
-4. Under **Privileged Gateway Intents**, turn on **Server Members Intent**. The List Members operation requires this intent to be turned on for the bot.
+4. Under **Privileged Gateway Intents**, turn on **Server Members Intent** and **Message Content Intent**. [List Members](/content/integrations/discord-operations#list-members) requires Server Members Intent. [Get Message](/content/integrations/discord-operations#get-message) and [List Messages](/content/integrations/discord-operations#list-messages) require Message Content Intent to return the text of messages that the bot did not send.
 5. Go to **OAuth2** > **URL Generator** and select the `bot` scope.
 6. Under **Bot Permissions**, select **Administrator**. For the permissions that each operation requires, see the [Discord API reference](https://docs.discord.com/developers/reference).
 7. Open the generated URL and add the bot to your server.

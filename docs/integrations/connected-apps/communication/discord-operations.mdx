@@ -27,7 +27,7 @@ Sends a message to a channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the message, including `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, and `attachments`. The values are returned under `data`.
+Returns the message, including `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, `attachments`, and `type`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -47,7 +47,7 @@ Retrieves a message from a channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the message, including `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, and `attachments`. The values are returned under `data`.
+Returns the message, including `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, `attachments`, `type`, and `contentHidden`. The values are returned under `data`. If Discord hides the message text because Message Content Intent is off, `contentHidden` is `true` and `warning` explains why.
 
 </TabItem>
 </Tabs>
@@ -68,7 +68,7 @@ Edits a message in a channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the message, including `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, and `attachments`. The values are returned under `data`.
+Returns the message, including `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, `attachments`, and `type`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -108,7 +108,7 @@ Retrieves recent messages from a channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of messages, each with `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, and `attachments`. The values are returned under `data`.
+Returns a list of messages, each with `id`, `channelId`, `guildId`, `author`, `content`, `timestamp`, `editedTimestamp`, `tts`, `mentionEveryone`, `mentions`, `mentionRoles`, `attachments`, `type`, and `contentHidden`. The values are returned under `data`. If Discord hides message text because Message Content Intent is off, `contentHidden` is `true` for those messages and `warning` explains why.
 
 </TabItem>
 </Tabs>
@@ -145,7 +145,7 @@ Posts a message through the webhook saved in the integration.
 | --------- | ----------- | ---- | ----------------- |
 | Content | The message content. | string | Required. | 
 | Username | A username to display instead of the webhook's default name. | string | Optional. | 
-| Wait For Message | Whether to wait for Discord to return the created message. Defaults to `true`. If `false`, Discord may return no message. | boolean | Optional. | 
+| Wait For Message | Whether to wait for Discord to return the created message. Defaults to `true`. If `false`, no message is returned. | boolean | Optional. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -188,7 +188,7 @@ Retrieves information about a channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, and `position`. The values are returned under `data`.
+Returns the channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, `position`, `nsfw`, and `rateLimitPerUser`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -207,7 +207,7 @@ Lists the channels in a server.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of channels, each with `id`, `type`, `guildId`, `name`, `topic`, `parentId`, and `position`. The values are returned under `data`.
+Returns a list of channels, each with `id`, `type`, `guildId`, `name`, `topic`, `parentId`, `position`, `nsfw`, and `rateLimitPerUser`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -228,7 +228,7 @@ Creates a channel in a server.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, and `position`. The values are returned under `data`.
+Returns the channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, `position`, `nsfw`, and `rateLimitPerUser`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -244,8 +244,8 @@ Updates the settings of a channel.
 | --------- | ----------- | ---- | ----------------- |
 | Channel Id | The ID of the channel to update. To get it, run [List Channels](/content/integrations/discord-operations#list-channels) and copy the `id` from the output. | string | Required. | 
 | Name | The new channel name (1-100 characters). | string | Optional. | 
-| Topic | The channel topic (0-1024 characters). | string | Optional. | 
-| Nsfw | Whether the channel is age-restricted. | boolean | Optional. | 
+| Topic | The channel topic (0-1024 characters). To remove the current topic, select *Clear Topic*. | string | Optional. | 
+| Nsfw | Whether the channel is age-restricted. Select *Yes*, *No*, or *Don't change*. | boolean | Optional. | 
 | Rate Limit Per User | The number of seconds a user must wait before sending another message in the channel (slowmode), from 0 to 21600. Set to 0 to turn slowmode off. | integer | Optional. | 
 
 Provide at least one of Name, Topic, Nsfw, or Rate Limit Per User.
@@ -253,7 +253,7 @@ Provide at least one of Name, Topic, Nsfw, or Rate Limit Per User.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, and `position`. The values are returned under `data`. The output does not include Nsfw or Rate Limit Per User.
+Returns the channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, `position`, `nsfw`, and `rateLimitPerUser`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
@@ -272,7 +272,7 @@ Deletes a channel.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the deleted channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, and `position`. The values are returned under `data`.
+Returns the deleted channel, including `id`, `type`, `guildId`, `name`, `topic`, `parentId`, `position`, `nsfw`, and `rateLimitPerUser`. The values are returned under `data`.
 
 </TabItem>
 </Tabs>
