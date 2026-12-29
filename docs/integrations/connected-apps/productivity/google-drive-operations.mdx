@@ -119,7 +119,7 @@ Download file content as base64 by file ID. Use this to feed file contents into 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the full Google Drive `File` object, `base64Content` (base64-encoded content of the file), and `contentMimeType` (the MIME type of that content).
+Returns `file` (the full Google Drive `File` object), `base64Content` (base64-encoded content of the file), and `contentMimeType` (the MIME type of that content).
 
 </TabItem>
 </Tabs>
@@ -295,7 +295,7 @@ List files matching an optional Drive query and/or restricted to a parent folder
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a `FileList` object containing a `files` array of full Google Drive `File` objects, a `nextPageToken` for pagination, and an `incompleteSearch` flag. For the complete schema, refer to the [Google Drive Files API documentation](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list).
+Returns a `FileList` object containing a `files` array of full Google Drive `File` objects, a `nextPageToken` for pagination, an `incompleteSearch` flag, and `kind`. For the complete schema, refer to the [Google Drive Files API documentation](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list).
 
 </TabItem>
 </Tabs>
