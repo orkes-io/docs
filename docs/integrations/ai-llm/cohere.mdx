@@ -2,47 +2,31 @@
 slug: "/integrations/ai-llm/cohere"
 description: "Learn how to integrate Cohere so workflows can use Cohere models through Conductor AI tasks."
 ---
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
 
 # Cohere Integration with Orkes Conductor
 
 To use [system AI tasks](/content/glossary#ai-tasks) in Orkes Conductor, you must integrate your Conductor cluster with the necessary AI/LLM providers. This guide explains how to integrate Cohere with Orkes Conductor. Here’s an overview:
 
-1. Get the required credentials from Cohere.
-2. Configure a new Cohere integration in Orkes Conductor.
-3. Add models to the integration.
-4. Set access limits to the AI model to govern which applications or groups can use it.
+1. Get the Cohere credentials.
+2. Add an integration for Cohere.
+3. Add Cohere models.
 
 ## Step 1: Get the Cohere credentials
 
-To integrate Cohere with Orkes Conductor, retrieve the API key and endpoint from the Cohere console. You can choose between **Trial** or **Production** keys, depending on your environment.
+**Prerequisites:**
 
-:::note
-A production key requires a paid subscription.
-:::
+- A [Cohere account](https://dashboard.cohere.com/).
+- Choose a Trial or a Production key. Trial keys are free, rate-limited, and cannot be used for commercial purposes. Usage of a Production key is paid.
 
-<Tabs>
-<TabItem value="To get the Trial API key:" label="Trial">
+For more information, see the Cohere documentation on [rate limits and key types](https://docs.cohere.com/docs/rate-limits).
 
-1. Sign in to the [Cohere console](https://dashboard.cohere.com/api-keys).
+**To get the API key:**
+
+1. Sign in to the [Cohere dashboard](https://dashboard.cohere.com/api-keys).
 2. Go to **Platform** > **API Keys** from the left menu.
-3. In **Trial keys**, select **+ New Trial key**.
-4. Enter a **Key Name**, and select **Generate Trial key**. 
-5. Copy and store the generated key.
-
-</TabItem>
-<TabItem value="To get the Production API key:" label="Production">
-
-1. Sign in to the [Cohere console](https://dashboard.cohere.com/api-keys).
-2. Go to **Platform** > **API Keys** from the left menu.
-3. Select **Get your Production key** and follow the on-screen instructions.
-4. Generate a production key, then copy and store it securely.
-
-</TabItem>
-</Tabs>
-
-The default API endpoint for Cohere is https://api.cohere.ai/v1. Use this as the API endpoint when configuring the integration.
+3. Select **+ New Trial key** in **Trial keys**, or **+ New Production key** in **Production keys**.
+4. Enter a **Key Name** and select **Generate Trial key** or **Generate Production key**.
+5. Copy and store the generated key securely.
 
 ## Step 2: Add an integration for Cohere
 
@@ -57,44 +41,50 @@ After obtaining the credentials, add a Cohere integration to your Conductor clus
 <li>Select <strong>+ Add</strong> and enter the following parameters:</li>
 </ol>
 
-| Parameters | Description |
-| ---------- | ----------- |
-| Integration name | A name for the integration. |
-| API Key | The trial or production API key copied previously from the Cohere console. |
-| API Endpoint | Use the default API endpoint for Cohere, which is https://api.cohere.ai/v1. |
-| Description | A description of the integration. | 
+| Parameters | Description | Required/Optional |
+| ---------- | ----------- | ----------------- |
+| Integration name | A name for the integration. | Required. |
+| API Key | The trial or production API key copied previously from the Cohere dashboard. | Required. |
+| API Endpoint | The Cohere API endpoint. | Required. |
+| Description | A description of the integration. | Required. |
 
 <ol start="5">
-<li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don’t want to activate the integration instantly.</li>
 <li>Select <strong>Save</strong>.</li>
 </ol>
 
 ## Step 3: Add Cohere models
 
-Once you’ve integrated Cohere, the next step is to configure specific models. Cohere has different models, each designed for various use cases. Choose the model that best fits your use case.
+Once you’ve integrated Cohere, the next step is to add specific models. Cohere has different models, each designed for various use cases. Choose the model that best fits your use case.
 
 **To add a model to the Cohere integration:**
 
-1. Go to **Integrations** and select the **+** button next to the integration created.
-2. Select **+ New model**.
-3. Enter the **Model name**. The name must exactly match the Cohere model name. For a complete list, see the [Cohere documentation](https://docs.cohere.com/docs/models).
-4. Provide a **Description**. 
-5. (Optional) Toggle the **Active** button off if you don’t want to activate the model instantly.
-6. Select **Save**.
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connections and Resources</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>In the <strong>Resources</strong> column of the Cohere integration, select <strong>Models</strong>.</li>
+<li>Select <strong>Add Model</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameters | Description | Required/Optional |
+| ---------- | ----------- | ----------------- |
+| Model | The Cohere model name. The name must exactly match the Cohere model name. For a complete list, see the [Cohere documentation](https://docs.cohere.com/docs/models). | Required. |
+| Description | A description of the model. | Required. |
+
+<ol start="4">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don’t want to activate the model instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
 
 This saves the model for future use in AI tasks within Orkes Conductor.
 
-## Step 4: Set access limits to integration
+:::note
+Access to the integration is governed by Conductor’s role-based access control (RBAC). To let an application or group use the integration, grant them the required permissions on it. See [Role Based Access Control](/content/category/access-control-and-security) for an overview of roles and permissions.
+:::
 
-Once the integration is configured, set access controls to manage which [applications](https://orkes.io/content/access-control-and-security/applications) or [groups](https://orkes.io/content/access-control-and-security/users-and-groups#groups) can use the models.
+## APIs
 
-**To provide access to an application or group:**
+Manage integrations programmatically with the [Integrations API](/content/reference-docs/api/integrations).
 
-1. Go to **Access Control** > **Applications** or **Groups** from the left navigation menu on your Conductor cluster.
-2. Create a new group/application or select an existing one.
-3. In the **Permissions** section, select **+ Add Permission**.
-4. In the **Integration** tab, select the required AI models and toggle the necessary permissions.
-5. Select **Add Permissions**. 
-The group or application can now access the AI model according to the configured permissions.
+## Next steps
 
 With the integration in place, you can now create workflows using [AI/LLM tasks](https://orkes.io/content/category/reference-docs/ai-tasks).

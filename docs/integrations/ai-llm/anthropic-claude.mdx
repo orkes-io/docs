@@ -7,25 +7,23 @@ description: "Learn how to integrate Anthropic Claude so workflows can use Claud
 
 To use [system AI tasks](/content/glossary#ai-tasks) in Orkes Conductor, you must integrate your Conductor cluster with the necessary AI/LLM providers. This guide explains how to integrate Anthropic Claude with Orkes Conductor. Here’s an overview:
 
-1. Get the required credentials from Anthropic Claude.
-2. Configure a new Anthropic Claude integration in Orkes Conductor.
-3. Add models to the integration.
-4. Set access limits to the AI model to govern which applications or groups can use it.
+1. Get the Anthropic Claude credentials.
+2. Add an integration for Anthropic Claude.
+3. Add Anthropic Claude models.
 
 ## Step 1: Get the Anthropic Claude credentials
 
-To integrate Anthropic Claude with Orkes Conductor, retrieve the API key and endpoint from the Anthropic Console. 
+**Prerequisites:**
+
+- A [Claude account](https://platform.claude.com/) with API credits.
 
 **To get the API key:**
 
-1. Sign in to the [Anthropic Console](https://console.anthropic.com/).
-2. Go to [API keys](https://console.anthropic.com/settings/keys) from the left menu.
-3. Select **+ Create Key**.
-4. In **Create in Workspace**, select your workspace and **Name your key**.
-5. Select **Add**.
-6. Copy and store the generated key.
-
-The default API endpoint for Anthropic Claude is https://api.anthropic.com/v1. Use this as the API endpoint when configuring the integration.
+1. Sign in to the [Claude Console](https://platform.claude.com/).
+2. Go to [**API keys**](https://platform.claude.com/keys/api-keys).
+3. Select **Create key**.
+4. Enter a **Name** for the key, and then select **Create key**.
+5. Copy and store the generated key securely.
 
 ## Step 2: Add an integration for Anthropic Claude
 
@@ -40,15 +38,15 @@ After obtaining the credentials, add an Anthropic Claude integration to your Con
 <li>Select <strong>+ Add</strong> and enter the following parameters:</li>
 </ol>
 
-| Parameters | Description | Required/Optional | 
+| Parameters | Description | Required/Optional |
 | ---------- | ----------- | ----------------- |
-| Integration name | A name for the integration. | Required. | 
-| API Key | The API key copied previously from the Anthropic console. | Required. | 
-| API Endpoint | Use the default API endpoint for Anthropic Claude, which is https://api.anthropic.com/v1. | Required. | 
-| Chat Completion Path | The endpoint path used for chat completions. For example, `/v1/messages`. | Optional. | 
-| Version | The API schema version date. | Optional. | 
-| Beta Features Version | Flag to enable beta features. | Optional. | 
-| Description | A description of the integration. | Required. | 
+| Integration name | A name for the integration. | Required. |
+| API Key | The API key copied previously from the Claude Console. | Required. |
+| API Endpoint | The Anthropic API endpoint. The default is `https://api.anthropic.com/v1`. | Required. |
+| Chat Completion Path | The path used for chat completions. The default is `/v1/messages`. | Optional. |
+| Version | The API version date. The default is `2023-06-01`. | Optional. |
+| Beta Features Version | The beta features version. The default is `tools-2024-04-04`. | Optional. |
+| Description | A description of the integration. | Required. |
 
 <ol start="5">
 <li>(Optional) Toggle the <strong>Active</strong> button off if you don’t want to activate the integration instantly.</li>
@@ -57,31 +55,36 @@ After obtaining the credentials, add an Anthropic Claude integration to your Con
 
 ## Step 3: Add Anthropic Claude models
 
-Once you’ve integrated Anthropic Claude, the next step is to configure specific models. Anthropic Claude has different models, each designed for various use cases. Choose the model that best fits your use case.
+Once you’ve integrated Anthropic Claude, the next step is to add specific models. Anthropic Claude has different models, each designed for various use cases. Choose the model that best fits your use case.
 
 **To add a model to the Anthropic Claude integration:**
 
-1. Go to **Integrations** and select the **+** button next to the integration created.
-2. Select **+ New model**.
-3. Enter the **Model name**. The name must exactly match the Anthropic model name. For a complete list, see the [Anthropic documentation](https://platform.claude.com/docs/en/about-claude/models/overview).
-4. Provide a **Description**. 
-5. (Optional) Toggle the **Active** button off if you don’t want to activate the model instantly.
-6. Select **Save**.
+<ol>
+<li>Go to <strong>Integrations</strong> &gt; <strong>Connections and Resources</strong> from the left navigation menu on your Conductor cluster.</li>
+<li>In the <strong>Resources</strong> column of the Anthropic Claude integration, select <strong>Models</strong>.</li>
+<li>Select <strong>Add Model</strong> and enter the following parameters:</li>
+</ol>
+
+| Parameters | Description | Required/Optional |
+| ---------- | ----------- | ----------------- |
+| Model | The Anthropic model name. The name must exactly match the Anthropic model name. For a complete list, see the [Anthropic documentation](https://platform.claude.com/docs/en/about-claude/models/overview). | Required. |
+| Description | A description of the model. | Required. |
+
+<ol start="4">
+<li>(Optional) Toggle the <strong>Active</strong> button off if you don’t want to activate the model instantly.</li>
+<li>Select <strong>Save</strong>.</li>
+</ol>
 
 This saves the model for future use in AI tasks within Orkes Conductor.
 
-## Step 4: Set access limits to integration
+:::note
+Access to the integration is governed by Conductor’s role-based access control (RBAC). To let an application or group use the integration, grant them the required permissions on it. See [Role Based Access Control](/content/category/access-control-and-security) for an overview of roles and permissions.
+:::
 
-Once the integration is configured, set access controls to manage which [applications](https://orkes.io/content/access-control-and-security/applications) or [groups](https://orkes.io/content/access-control-and-security/users-and-groups#groups) can use the models.
+## APIs
 
-**To provide access to an application or group:**
+Manage integrations programmatically with the [Integrations API](/content/reference-docs/api/integrations).
 
-1. Go to **Access Control** > **Applications** or **Groups** from the left navigation menu on your Conductor cluster.
-2. Create a new group/application or select an existing one.
-3. In the **Permissions** section, select **+ Add Permission**.
-4. In the **Integration** tab, select the required AI models and toggle the necessary permissions.
-5. Select **Add Permissions**. 
-
-The group or application can now access the AI model according to the configured permissions.
+## Next steps
 
 With the integration in place, you can now create workflows using [AI/LLM tasks](https://orkes.io/content/category/reference-docs/ai-tasks).
