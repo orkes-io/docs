@@ -38,7 +38,7 @@ To integrate HubSpot with Orkes Conductor, create a service key in HubSpot and c
 | crm.objects.contacts.write | Create Contact, Update Contact, Delete Contact |
 | crm.objects.companies.read | Get Company, List Companies, Search Companies, Search Companies By Domain |
 | crm.objects.companies.write | Create Company, Update Company, Delete Company |
-| crm.objects.deals.read | Get Deal, List Deals, Search Deals, Get Deal Pipelines |
+| crm.objects.deals.read | Get Deal, List Deals, Search Deals, Get Deal Pipelines, Create Deal (when Deal Stage is empty) |
 | crm.objects.deals.write | Create Deal, Update Deal, Delete Deal |
 | crm.objects.owners.read | Get Owners |
 | crm.objects.tickets.read | Get Ticket, List Tickets, Get Ticket Pipelines |
@@ -97,7 +97,7 @@ The following operations are available for use with this integration.
 | [Create Contact](/content/integrations/hubspot-operations#create-contact) | Creates a new contact in HubSpot. |
 | [Get Contact](/content/integrations/hubspot-operations#get-contact) | Retrieves a contact by ID from HubSpot. |
 | [List Contacts](/content/integrations/hubspot-operations#list-contacts) | Lists contacts from HubSpot with optional pagination and sorting. |
-| [Search Contacts](/content/integrations/hubspot-operations#search-contacts) | Searches contacts in HubSpot by email. |
+| [Search Contacts](/content/integrations/hubspot-operations#search-contacts) | Searches contacts in HubSpot by name, email, phone, or company. |
 | [Search Contacts By Email](/content/integrations/hubspot-operations#search-contacts-by-email) | Searches contacts in HubSpot by exact email address. |
 | [Update Contact](/content/integrations/hubspot-operations#update-contact) | Updates an existing contact in HubSpot. |
 | [Delete Contact](/content/integrations/hubspot-operations#delete-contact) | Deletes a contact from HubSpot. |
