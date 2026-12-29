@@ -25,6 +25,7 @@ Integrating Google Drive with Orkes Conductor lets you build workflows that inte
 - List Files
 - Delete File
 - Search Files and Folders
+- Create Shared Drive
 - Update Shared Drive
 - Get Shared Drive
 - Get Many Shared Drives
@@ -38,7 +39,14 @@ This guide explains how to set up and use the integration. Here’s an overview:
 
 ## Step 1: Get the Google Console credentials
 
-To integrate Google Drive with Orkes Conductor, you need a Google Cloud service account and its JSON key file, with the Google Drive API enabled. You also need to share your Shared Drive with the service account.
+You can connect Google Drive in one of two ways:
+
+- **Service account**: The integration works with the Shared Drives shared with the service account.
+- **Workspace user OAuth**: The integration works as the Google Workspace user who authorizes it.
+
+### Service account
+
+You need a Google Cloud service account and its JSON key file, with the Google Drive API enabled. You also need to share your Shared Drive with the service account.
 
 **To create a service account and generate a key:**
 
@@ -56,7 +64,7 @@ Keep the JSON file ready. You need its full contents in Step 2.
 2. Select **+ Enable APIs and services**.
 3. Search for **Google Drive API** and enable it.
 
-### Share the Shared Drive with the service account
+#### Share the Shared Drive with the service account
 
 The integration can only access Shared Drives that are shared with the service account. A folder in My Drive cannot be used as the parent folder.
 
@@ -66,6 +74,32 @@ The integration can only access Shared Drives that are shared with the service a
     - The **Content manager** role is enough for all file and folder operations except deleting.
     - The **Manager** role is needed for **Delete File** and **Delete Folder** operations.
 4. To get a folder ID, open the folder in the Shared Drive. The ID is the string at the end of the URL: `https://drive.google.com/drive/u/0/folders/<FOLDER-ID>`. You enter it in each operation that needs a parent folder.
+
+### Workspace user OAuth
+
+**To enable Google Drive API access:**
+
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/) and select your project.
+2. Navigate to **APIs & Services** > **Enabled APIs & services**.
+3. Select **+ Enable APIs and services**.
+4. Search for **Google Drive API** and enable it.
+
+**To configure the consent screen:**
+
+1. Navigate to [Google Auth Platform](https://console.cloud.google.com/auth/overview) and select **Get started**. If it is already set up, skip these steps.
+2. Enter the **App name** and **User support email**, and select **Next**.
+3. Choose the **Audience**: **Internal** for users in your Google Workspace organization, or **External** for others. For **External**, add the users who will authorize as test users.
+4. Enter the contact email, accept the policy, and select **Create**.
+
+**To create the OAuth client:**
+
+1. In Google Auth Platform, go to [Clients](https://console.cloud.google.com/auth/clients) and select **Create client**.
+2. For **Application type**, choose **Web application**, and enter a name.
+3. Under **Authorized redirect URIs**, select **+ Add URI** and enter: `<your Conductor URL>/integrations/oauth/callback`
+4. Select **Create**.
+5. Copy the **Client ID** and **Client secret**. You need them in [Step 2](/content/integrations/google-drive#step-2-add-an-integration-for-google-drive).
+
+For more on these, see Google's guides to [the consent screen](https://developers.google.com/workspace/guides/configure-oauth-consent) and [OAuth client IDs](https://developers.google.com/workspace/guides/create-credentials#oauth-client-id).
 
 ## Step 2: Add an integration for Google Drive
 
@@ -83,12 +117,16 @@ After obtaining the credentials, add a Google Drive integration to your Conducto
 | Parameters | Description | Required/Optional |
 | --------- | ----------- | ----------------- |
 | Integration name | A name for the integration. | Required. |
-| Service Account JSON | Paste the full contents of the service account key JSON file downloaded in [Step 1](/content/integrations/google-drive#step-1-get-the-google-console-credentials). | Required. |
+| Authentication | Select **Service account** or **Workspace user OAuth**. | Required. |
+| Service Account JSON | Paste the full contents of the service account key JSON file downloaded in [Step 1](/content/integrations/google-drive#step-1-get-the-google-console-credentials). | Required if *Authentication* is *Service account*. |
+| Scope | Google Drive access to request when you authorize. Supported values:<ul><li>**Full access**: Work with all files and shared drives that you can access.</li><li>**Files created or opened by this app**: Work only with files that this app created or opened. It can't access your existing Shared Drive folders.</li></ul> | Required if *Authentication* is *Workspace user OAuth*. |
+| OAuth Client ID | Client ID of your Google OAuth client, copied in [Step 1](/content/integrations/google-drive#workspace-user-oauth). | Required if *Authentication* is *Workspace user OAuth*. |
+| OAuth Client Secret | Client secret of your Google OAuth client, copied in [Step 1](/content/integrations/google-drive#workspace-user-oauth). | Required if *Authentication* is *Workspace user OAuth*. |
 | Description | A description of the integration. | Required. |
 
 <ol start="5">
 <li>(Optional) Toggle the <strong>Active</strong> button off if you don't want to activate the integration instantly.</li>
-<li>Select <strong>Save</strong>.</li>
+<li>For <strong>Service account</strong>, select <strong>Save</strong>. For <strong>Workspace user OAuth</strong>, select <strong>Authorize</strong> and sign in with your Google Workspace account.</li>
 </ol>
 
 ## Step 3: Use Google Drive integration in workflows
@@ -122,9 +160,10 @@ The following operations are available for use with this integration.
 | [List Files](/content/integrations/google-drive-operations#list-files) | Lists files from Google Drive matching the query. |
 | [Delete File](/content/integrations/google-drive-operations#delete-file) | Delete a file by file ID. |
 | [Search Files and Folders](/content/integrations/google-drive-operations#search-files-and-folders) | Search files and folders in Google Drive. |
+| [Create Shared Drive](/content/integrations/google-drive-operations#create-shared-drive) | Create a shared drive. |
 | [Update Shared Drive](/content/integrations/google-drive-operations#update-shared-drive) | Update the name of a shared drive. |
 | [Get Shared Drive](/content/integrations/google-drive-operations#get-shared-drive) | Retrieve a shared drive by ID. |
-| [Get Many Shared Drives](/content/integrations/google-drive-operations#get-many-shared-drives) | List the shared drives the service account is a member of. |
+| [Get Many Shared Drives](/content/integrations/google-drive-operations#get-many-shared-drives) | List the shared drives that the service account or authorized user is a member of. |
 | [Delete Shared Drive](/content/integrations/google-drive-operations#delete-shared-drive) | Delete a shared drive. |
 
 <ol start="5">
