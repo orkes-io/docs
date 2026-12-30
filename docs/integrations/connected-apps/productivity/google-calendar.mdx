@@ -37,7 +37,7 @@ To integrate Google Calendar with Orkes Conductor, you need a Google Cloud servi
 4. Select the new service account, go to the **Keys** tab, and select **Add Key** > **Create new key**.
 5. Choose **JSON** as the key type and select **Create**. The key file downloads automatically.
 
-Keep the JSON file ready. You need its full contents in Step 2.
+Keep the JSON file ready. You upload it in [Step 2](/content/integrations/google-calendar#step-2-add-an-integration-for-google-calendar).
 
 **To enable the Google Calendar API:**
 
@@ -70,7 +70,7 @@ After obtaining the credentials, add a Google Calendar integration to your Condu
 | Parameter | Description | Required/Optional |
 | --------- | ----------- | ----------------- |
 | Integration name | A name for the integration. | Required. |
-| Service Account JSON | Paste the full contents of the service account key JSON file downloaded in [Step 1](/content/integrations/google-calendar#step-1-get-the-google-cloud-credentials). | Required. |
+| Service Account JSON | Upload the service account key JSON file downloaded in [Step 1](/content/integrations/google-calendar#step-1-get-the-google-cloud-credentials). | Required. |
 | Description | A description of the integration. | Required. |
 
 <ol start="5">
@@ -96,7 +96,7 @@ The following operations are available for use with this integration.
 | Operation | Description |
 | --------- | ----------- |
 | [Add Event](/content/integrations/google-calendar-operations#add-event) | Create a new event in a Google Calendar with details including title, description, location, and time. |
-| [List Upcoming Events](/content/integrations/google-calendar-operations#list-upcoming-events) | Retrieve a list of upcoming events from a Google Calendar within a specified time range. |
+| [List Upcoming Events](/content/integrations/google-calendar-operations#list-upcoming-events) | Retrieve upcoming events from a Google Calendar from a given time onward, ordered by start time. |
 | [Update Event](/content/integrations/google-calendar-operations#update-event) | Update an existing event with details including title, description, location, and time. |
 | [Update Event Time](/content/integrations/google-calendar-operations#update-event-time) | Update the start and end times of an existing calendar event by its event ID. |
 | [Get Event](/content/integrations/google-calendar-operations#get-event) | Retrieve a calendar event by its unique event ID. |
