@@ -35,7 +35,7 @@ Returns a full Google Docs `Document` object containing: `documentId`, `title`, 
 
 ## Update Document
 
-Replace all document content with new text. The existing content is fully deleted before the new text is inserted. Use this when you need to overwrite a document with fresh output. 
+Replace the content of the document's first tab with new text. Other tabs are not changed. Use this when you need to overwrite a document with fresh output. 
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -43,7 +43,7 @@ Replace all document content with new text. The existing content is fully delete
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Document Id | The ID of the document to update.<br/>To get the document ID, open the Google doc. The ID is the string of characters at the end of the URL: `https://docs.google.com/document/d/<YOUR-DOC-ID>/edit?tab=t.0`. | string | Required. | 
-| Text | The new plain text content to replace the entire document body. If left empty, the document content is cleared. | string | Optional. | 
+| Text | The new plain text content for the first tab. If left empty, the first tab is cleared. | string | Optional. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -70,14 +70,14 @@ Fetch a Google Doc by ID, including structure and content metadata. Use this whe
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a full Google Docs Document `object` containing `documentId`, `title`, `body`, `documentStyle`, `namedStyles`, `revisionId`, and all structural content. For the complete schema, refer to the [Google Docs API documentation](https://developers.google.com/docs/api/reference/rest/v1/documents#Document).
+Returns a Google Docs Document `object` containing `documentId`, `title`, `revisionId`, and `tabs`. The `tabs` array has one entry for each tab, with its name in `tabProperties.title` and its content in `documentTab.body`. The top-level `body`, `documentStyle`, and `namedStyles` fields hold the content of the first tab. For the complete schema, refer to the [Google Docs API documentation](https://developers.google.com/docs/api/reference/rest/v1/documents#Document).
 
 </TabItem>
 </Tabs>
 
 ## Replace Text
 
-Find and replace all occurrences of target text in a Google Doc. Use this when you need to update placeholders, fix wording, or apply template substitutions at scale.
+Find and replace all occurrences of target text in every tab of a Google Doc. Use this when you need to update placeholders, fix wording, or apply template substitutions at scale.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -103,7 +103,7 @@ Find and replace all occurrences of target text in a Google Doc. Use this when y
 
 ## Append Text
 
-Append text to the end of an existing Google Doc. Use this when you want to progressively build up content or add AI-generated sections to a document.
+Append text to the end of the first tab of an existing Google Doc. Use this when you want to progressively build up content or add AI-generated sections to a document.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -111,7 +111,7 @@ Append text to the end of an existing Google Doc. Use this when you want to prog
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Document Id | The Google Doc ID where text will be appended.<br/>To get the document ID, open the document. The ID is the string of characters at the end of the URL: `https://docs.google.com/document/d/<YOUR-DOC-ID>/edit?tab=t.0`. | string | Required. | 
-| Text | The text to append at the end of the document. | string | Required. | 
+| Text | The text to append at the end of the document's first tab. | string | Required. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
