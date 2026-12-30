@@ -22,14 +22,14 @@ Lists the Cloud Functions in a Firebase project and region.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Project Id | The Firebase Google Cloud project ID. | string | Required. |
-| Location | The region where the functions are deployed. For example: `us-central1`. | string | Required. |
-| Page Size | The maximum number of functions to return per page. Accepted values: 1–500. Defaults to 100. | integer | Optional. |
+| Location | The region where the functions are deployed. For example: `us-central1`. Use `-` to list functions from all regions. | string | Required. |
+| Page Size | The maximum number of functions to return per page. Accepted values: 1–1000. Defaults to 100. | integer | Optional. |
 | Page Token | The continuation token returned by the previous List Functions response. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `functions`, an array of function objects (name, description, environment, state, url, createTime, updateTime, labels, buildConfig, serviceConfig, stateMessages), and `nextPageToken`, which is null on the last page.
+Returns `functions`, an array of function objects (name, description, environment, state, url, createTime, updateTime, labels, buildConfig, serviceConfig, stateMessages), `nextPageToken`, which is null on the last page, and `unreachable`, the locations that could not be read when Location is `-`.
 
 </TabItem>
 </Tabs>
@@ -66,17 +66,17 @@ Creates a 2nd gen HTTP or callable function from a ZIP source. It never overwrit
 | --------- | ----------- | ---- | ----------------- |
 | Project Id | The Google Cloud project ID. | string | Required. |
 | Location | The region to deploy to. | string | Required. |
-| Function Name | The ID of the new function. | string | Required. |
+| Function Name | The ID of the new function. It must be 4–63 characters: Lowercase letters, digits, or hyphens. | string | Required. |
 | Function Type | `HTTP` or `CALLABLE`. Must match the source package. | string | Required. |
 | Runtime | The runtime. For example: `nodejs22` or `python312`. | string | Required. |
 | Entry Point | The exported function entry point. | string | Required. |
-| Runtime Service Account | The email of the service account the function runs as. This is not credentials. | string | Required. |
+| Runtime Service Account | The email of the service account the function runs as. This is not credentials. If left empty, the project's default compute service account is used. | string | Optional. |
 | Source type | `BASE64` or `CLOUD_LOCATION`. | string | Required. |
-| ZIP file (Base64) | The ZIP archive encoded as Base64. Required for `BASE64`. Up to 10 MiB. | string | Conditional. |
-| Source location | A Cloud Storage ZIP archive, as `gs://bucket/object`. Required for `CLOUD_LOCATION`. | string | Conditional. |
-| Object version | A numeric Cloud Storage object generation. Used with a Cloud Storage source location. | string | Optional. |
+| ZIP file (Base64) | The ZIP archive encoded as Base64. Up to 10 MiB. | string | Required if *Source type* is *BASE64*. |
+| Source location | A Cloud Storage ZIP archive, as `gs://bucket/object`. | string | Required if *Source type* is *CLOUD_LOCATION*. |
+| Object version | A numeric Cloud Storage object generation, used with a Cloud Storage source location. If left empty, the current object is deployed. A generation that does not exist fails the task. With a generation, the ZIP file can be up to 100 MiB, and the management service account needs `storage.objects.get` on the file. | string | Optional. |
 | Build Service Account | The Cloud Build service account resource name. | string | Optional. |
-| Memory | The runtime memory. For example: `256Mi`. | string | Optional. |
+| Memory | The runtime memory, with the unit `k`, `M`, `G`, `Mi`, or `Gi`. A number with no unit is read as bytes. For example: `256M` or `1Gi`. | string | Optional. |
 | Timeout Seconds | The request timeout, in seconds. | integer | Optional. |
 | Max Instances | The maximum number of instances. | integer | Optional. |
 | Environment Variables Json | The runtime environment variables as JSON text. For example: `{"KEY":"value"}`. | string | Optional. |
@@ -103,11 +103,11 @@ Updates a function's runtime configuration without changing its source. Only the
 | Project Id | The Google Cloud project ID. | string | Required. |
 | Location | The region where the function is deployed. | string | Required. |
 | Function Name | The function ID, not a URL or resource path. | string | Required. |
-| Memory | The runtime memory. For example: `256Mi` or `1Gi`. | string | Optional. |
+| Memory | The runtime memory, with the unit `k`, `M`, `G`, `Mi`, or `Gi`. A number with no unit is read as bytes. For example: `256M` or `1Gi`. | string | Optional. |
 | Timeout Seconds | The request timeout, 1–3600. | integer | Optional. |
 | Max Instances | The maximum number of instances. | integer | Optional. |
 | Environment Variables Json | Replaces the entire environment variable map. `{}` clears all variables. | string | Optional. |
-| Description | The function description. An empty string clears it. | string | Optional. |
+| Description | The function description. To remove the current description, select **Clear Description**. In workflow JSON, an empty string does the same. | string | Optional. |
 
 At least one of the optional fields is required.
 
@@ -135,7 +135,7 @@ Reads the status of a create, update, or delete operation.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `state` (`ACCEPTED` or `DEPLOYING` while pending, `READY` when the operation finished successfully, `FAILED`, or `UNKNOWN`), `deploymentId`, `resourceName`, `functionUrl` (set when a created function is `READY`), `isError`, and `errorMessage`.
+Returns `state` (`ACCEPTED` or `DEPLOYING` while pending, `READY` when the operation finished successfully, `FAILED`, or `UNKNOWN`), `deploymentId`, `resourceName`, `functionUrl` (set when a created or updated function is `READY`), `isError`, and `errorMessage`. When `state` is `FAILED`, `errorMessage` gives the reason.
 
 </TabItem>
 </Tabs>
