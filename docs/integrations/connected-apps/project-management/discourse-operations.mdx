@@ -106,7 +106,7 @@ Create a new category in the Discourse forum.
 | Name | The category name. This will be displayed in the forum navigation. | string | Required. | 
 | Color | The category color as a hex code without `#`. For example: `0088CC`. | string | Optional. | 
 | Text Color | The text color as a hex code without `#`. For example: `0088CC`. | string | Optional. | 
-| Parent Category | The category ID of the parent category, if creating a sub-category.<br/>To get the category ID, open the specific category and the ID is the integer at the end of the URL: `https://<FORUM-BASE-URL>/c/<CATEGORY-NAME>/<CATEGORY-ID>`. | integer | Optional. | 
+| Parent Category Id | The category ID of the parent category, if creating a sub-category.<br/>To get the category ID, open the specific category and the ID is the integer at the end of the URL: `https://<FORUM-BASE-URL>/c/<CATEGORY-NAME>/<CATEGORY-ID>`. | integer | Optional. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -125,19 +125,19 @@ Retrieve all categories from the forum.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Include Subcategories | Whether to include subcategories in the results. | boolean | Optional. | 
+| Include Subcategories | Whether to return each category's subcategories. Defaults to false. | boolean | Optional. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-The operation returns a `categories` array, where each category includes `id`, `name`, `slug`, `color`, `textColor`, `topicCount`, `postCount`, and more.
+The operation returns a `categories` array, where each category includes `id`, `name`, `slug`, `color`, `textColor`, `topicCount`, `postCount`, `hasChildren`, `subcategoryIds`, and more. When **Include Subcategories** is true, `subcategoryList` contains each category's subcategories.
 
 </TabItem>
 </Tabs>
 
 ## Update Category
 
-Update an existing category's properties.
+Update an existing category's name, color, or text color.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -182,6 +182,8 @@ Create a new user account.
 | active | Indicates whether the newly created user account is active. | 
 | message | A message describing the account activation status. | 
 
+If Discourse does not create the user, for example because the username is already taken, the task fails with the reason from Discourse.
+
 </TabItem>
 </Tabs>
 
@@ -213,15 +215,16 @@ List users with optional filtering (admin only).
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Flag | Filter users by status. Supported values: <ul><li>active</li><li>new</li><li>staff</li><li>suspended</li><li>blocked</li><li>suspect</li></ul>Defaults to active. | string | Optional. | 
-| Order | The field to sort results by. Supported values:<ul><li>created</li><li>last_emailed</li><li>seen</li><li>username</li><li>trust_level</li></ul> | string | Optional. | 
+| Flag | Filter users by status. Supported values: <ul><li>active</li><li>new (trust level 0)</li><li>staff</li><li>admins</li><li>moderators</li><li>suspended</li><li>silenced</li><li>pending</li><li>staged</li><li>a trust level name, such as basic</li></ul>Defaults to active. | string | Optional. | 
+| Order | The field to sort results by. Supported values:<ul><li>created</li><li>last_emailed</li><li>seen</li><li>username</li><li>email</li><li>trust_level</li></ul> | string | Optional. | 
 | Ascending | Whether to sort the results in ascending order. Takes effect only when **Order** is set. | boolean | Optional. | 
 | Page | The page number for pagination. Defaults to 1. | integer | Optional. | 
+| Show Emails | Whether to include email addresses in the output. Discourse logs these requests in the staff action logs. Always on when **Order** is email. | boolean | Optional. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-The operation returns a `users` array, where each user includes `id`, `username`, `name`, `trustLevel`, `active`, `admin`, `moderator`, `createdAt`, and more.
+The operation returns a `users` array, where each user includes `id`, `username`, `name`, `trustLevel`, `active`, `admin`, `moderator`, `createdAt`, and more. To get every user's `email`, turn on **Show Emails** or set **Order** to email.
 
 </TabItem>
 </Tabs>
@@ -269,7 +272,7 @@ The operation returns the group object containing its `id`, `name`, `fullName`, 
 
 ## List Groups
 
-List all groups in the forum.
+List the first page of groups in the forum.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -279,14 +282,14 @@ This operation has no input parameters.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-The operation returns a `groups` array and a `totalRowsGroups` count. Each group object contains its `id`, `name`, `fullName`, `bioRaw`, `bioCooked`, `userCount`, `visibilityLevel`, `automatic`, and `primaryGroup`.
+The operation returns a `groups` array and a `totalRowsGroups` count, which is the total number of groups. Each group object contains its `id`, `name`, `fullName`, `bioRaw`, `bioCooked`, `userCount`, `visibilityLevel`, `automatic`, and `primaryGroup`.
 
 </TabItem>
 </Tabs>
 
 ## Update Group
 
-Update an existing group's properties.
+Update an existing group's name, full name, or description.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -294,7 +297,7 @@ Update an existing group's properties.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Id | The group ID to update.<br/>To get the group ID, navigate to the group and append `.json` to the URL: `https://<FORUM-BASE-URL>/g/<GROUP-SLUG>.json`. The `id` field in the response is the group ID.  | integer | Required. |
-| Name | The updated group name. Numbers, letters, dashes, dots, and underscores are allowed. Used for @mentions. This also updates the group URL and the old URL will no longer work. | string | Optional. | 
+| Name | The updated group name. Numbers, letters, dashes, dots, and underscores are allowed. Used for @mentions. This also updates the group URL and the old URL will no longer work. If you leave it empty, the current name is kept. | string | Optional. | 
 | Full Name | The updated display name of the group shown in the UI. | string | Optional. | 
 | Bio Raw | The updated group description in raw Markdown format. | string | Optional. | 
 
