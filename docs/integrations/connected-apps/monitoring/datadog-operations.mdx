@@ -45,8 +45,8 @@ Submits a metric data point.
 | Metric | The metric name. | string | Required. |
 | Value | The metric value. | number | Required. |
 | Timestamp | The Unix timestamp of the data point, in seconds. | integer | Required. |
-| Tags | Comma-separated tags, for example `env:prod,service:api`. | string | Required. |
-| Type | The metric type. Valid values are `gauge`, `count`, and `rate`. | string | Required. |
+| Tags | Comma-separated tags, for example `env:prod,service:api`. | string | Optional. |
+| Type | The metric type. Valid values are `gauge`, `count`, and `rate`. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -103,9 +103,9 @@ Creates a monitor.
 | --------- | ----------- | ---- | ----------------- |
 | Type | The monitor type. Valid values are `metric alert`, `service check`, and `event alert`. | string | Required. |
 | Query | The monitor query, for example `avg(last_5m):avg:system.cpu.user{*} > 80`. | string | Required. |
-| Name | The monitor name. | string | Required. |
-| Message | The monitor message. | string | Required. |
-| Tags | Comma-separated tags for the monitor. | string | Required. |
+| Name | The monitor name. | string | Optional. |
+| Message | The monitor message. | string | Optional. |
+| Tags | Comma-separated tags for the monitor. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -125,9 +125,9 @@ Updates a monitor.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Monitor ID | The ID of the monitor to update. To get it, run [List Monitors](/content/integrations/datadog-operations#list-monitors) and copy the `id` from the output. | integer | Required. |
-| Query | The new monitor query. | string | Required. |
-| Name | The new monitor name. | string | Required. |
-| Message | The new monitor message. | string | Required. |
+| Query | The new monitor query. Leave it empty to keep the current value. | string | Optional. |
+| Name | The new monitor name. Leave it empty to keep the current value. | string | Optional. |
+| Message | The new monitor message. Leave it out to keep the current value. Select *Clear Message* to remove it. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -167,13 +167,13 @@ Posts an event to Datadog.
 | --------- | ----------- | ---- | ----------------- |
 | Title | The event title. | string | Required. |
 | Text | The event description. | string | Required. |
-| Alert Type | The alert type. Valid values are `error`, `warning`, `info`, and `success`. | string | Required. |
-| Tags | Comma-separated tags for the event. | string | Required. |
+| Alert Type | The alert type. Valid values are `error`, `warning`, `info`, and `success`. For organizations that only accept v2 events, `error` and `warning` are sent as the `error` and `warn` statuses, and the others as `ok`. | string | Optional. |
+| Tags | Comma-separated tags for the event. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `status` and `event`.
+Returns `status` and `event`. For organizations that only accept v2 events, returns `status`, `data`, and `links`.
 
 </TabItem>
 </Tabs>
@@ -200,12 +200,15 @@ Returns `events`, a list of event objects. Each event object contains `id`, `tit
 
 ## List Dashboards
 
-Lists all dashboards in Datadog.
+Lists the dashboards in Datadog.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
 
-This operation has no input parameters.
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Count | The maximum number of dashboards to return. Defaults to 100. | integer | Optional. |
+| Start | The offset of the first dashboard to return. For the next page, add *Count* to *Start*. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -244,27 +247,31 @@ Sends a log entry to Datadog.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Message | The log message. | string | Required. |
-| Level | The log level. Valid values are `debug`, `info`, `warn`, and `error`. | string | Required. |
-| Service | The service name. | string | Required. |
-| Hostname | The hostname. | string | Required. |
-| Tags | Comma-separated tags for the log. | string | Required. |
+| Level | The log level. Valid values are `debug`, `info`, `warn`, and `error`. | string | Optional. |
+| Service | The service name. | string | Optional. |
+| Hostname | The hostname. | string | Optional. |
+| Tags | Comma-separated tags for the log. | string | Optional. |
+| Source | The technology the log came from, for example `nginx` or `java`. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `status`.
+Returns `status`, set to `accepted`.
 
 </TabItem>
 </Tabs>
 
 ## List Incidents
 
-Lists the incidents in Datadog.
+Lists one page of incidents in Datadog.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
 
-This operation has no input parameters.
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Page Size | The number of incidents per page, from 1 to 100. | integer | Optional. |
+| Page Offset | The offset of the first incident to return. To get the next page, copy `meta.pagination.next_offset` from the previous output. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -284,8 +291,9 @@ Creates an incident.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Title | The incident title. | string | Required. |
-| Customer Impact | A summary of the impact customers experienced during the incident. | string | Required. |
 | Severity | The incident severity. Valid values are `SEV-1`, `SEV-2`, `SEV-3`, `SEV-4`, and `SEV-5`. | string | Required. |
+| Customer Impacted | Whether the incident caused customer impact. Defaults to `true` when *Customer Impact* is set, otherwise `false`. | boolean | Optional. |
+| Customer Impact | A summary of the impact customers experienced during the incident. | string | Required if *Customer Impacted* is `true`. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
