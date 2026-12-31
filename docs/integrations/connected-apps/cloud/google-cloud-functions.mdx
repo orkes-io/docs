@@ -36,13 +36,13 @@ To integrate Google Cloud Functions with Orkes Conductor, you need a Google Clou
 3. Select **+ Create service account**, enter a name and description, and select **Create and continue**.
 4. Assign the IAM roles based on the access level required:
     - **Cloud Functions Developer**: List, view, create, update, and delete functions, and read operation status.
-    - **Service Account User**: Run a new function as a service account. Grant it on the runtime service account.
+    - **Service Account User**: Run a new function as a service account. Grant it on the runtime service account, or on the default compute service account if you do not set one.
     - **Cloud Run Invoker**: Invoke 2nd gen functions.
 5. Select **Continue**, then **Done**.
 6. Select the newly created service account, go to the **Keys** tab, and select **Add Key** > **Create new key**.
 7. Choose **JSON** as the key type and select **Create**. The key file downloads automatically.
 
-Keep the downloaded JSON file ready. You'll need its full contents in the next step.
+Keep the downloaded JSON file ready. You'll upload it in the next step.
 
 Enable these APIs for the project (**APIs & Services** > **Enabled APIs & services** > **+ Enable APIs and services**): **Cloud Functions API**, **Cloud Build API**, **Cloud Run Admin API**, and **Artifact Registry API**.
 
@@ -74,7 +74,7 @@ After obtaining the credentials, add a Google Cloud Functions integration to you
 | Parameter | Description | Required/Optional |
 | --------- | ----------- | ----------------- |
 | Integration name | A name for the integration. | Required. |
-| Service Account JSON | Paste the full contents of the Google Cloud service account key JSON file downloaded in [Step 1](/content/integrations/google-cloud-functions#step-1-get-the-google-cloud-credentials). | Required. |
+| Service Account JSON | Upload the Google Cloud service account key JSON file downloaded in [Step 1](/content/integrations/google-cloud-functions#step-1-get-the-google-cloud-credentials). | Required. |
 | Description | A description of the integration. | Required. |
 
 <ol start="5">
@@ -101,7 +101,7 @@ The following operations are available for use with this integration.
 
 | Operation | Description |
 | --------- | ----------- |
-| [List Functions](/content/integrations/google-cloud-functions-operations#list-functions) | Lists the functions in a project and region, including Cloud Functions and Cloud Run functions. |
+| [List Functions](/content/integrations/google-cloud-functions-operations#list-functions) | Lists the functions in a project and region, or in all regions, including Cloud Functions and Cloud Run functions. |
 | [Get Function Details](/content/integrations/google-cloud-functions-operations#get-function-details) | Gets the deployed configuration and metadata of a function. |
 | [Create Function](/content/integrations/google-cloud-functions-operations#create-function) | Creates a 2nd gen HTTP function from a ZIP source. It never overwrites an existing function. |
 | [Update Function Configuration](/content/integrations/google-cloud-functions-operations#update-function-configuration) | Updates a function's runtime configuration without changing its source or invocation access. |
