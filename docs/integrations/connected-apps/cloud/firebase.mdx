@@ -6,7 +6,7 @@ description: "Learn how to integrate Firebase Cloud Functions with Orkes Conduct
 # Firebase Cloud Functions Integration with Orkes Conductor
 
 :::info Available since:
-- v5.6.3 and later
+- v5.7.0 and later
 :::
 
 Integrating Firebase Cloud Functions with Orkes Conductor lets you build workflows that deploy, manage, and invoke your Firebase functions using the following operations:
@@ -96,12 +96,12 @@ After obtaining the credentials, add a Firebase Cloud Functions integration to y
 | --------- | ----------- | ----------------- |
 | Integration name | A name for the integration. | Required. |
 | Function type | The type of function to invoke. Supported types:<ul><li>**HTTP** uses Invoke HTTP Function.</li><li>**Callable** uses Invoke Callable Function.</li></ul> | Required. |
-| Management Google Credentials (JSON) | The full contents of the service account key JSON from [Step 1](/content/integrations/firebase#management-service-account-key). Used by the management operations, independent of invocation authentication. | Required. |
-| HTTP Authentication | The type of authentication for HTTP functions. Supported types:<ul><li>**None** sends no identity token.</li><li>**Google ID token** gets a fresh, audience-specific token for each invocation.</li></ul> | Required if *Function Type* is *HTTP*. |
-| HTTP Invocation Google Credentials (JSON) | The service account key JSON from [Step 1](/content/integrations/firebase#http-invocation-service-account-key), used to get Google ID tokens. | Required if *HTTP Authentication* is *Google ID token*. |
-| App Check | The App Check setting for callable functions. Supported types:<ul><li>**Disabled** sends no App Check token.</li><li>**Service Account** gets an App Check token for each invocation.</li></ul> | Required if *Function Type* is *Callable*. |
+| Management Google Credentials (JSON) | Upload the service account key JSON file downloaded in [Step 1](/content/integrations/firebase#management-service-account-key). Used by the management operations, independent of invocation authentication. | Required. |
+| HTTP Authentication | The type of authentication for HTTP functions. Supported types:<ul><li>**None** sends no identity token.</li><li>**Google ID token** gets a fresh, audience-specific token for each invocation.</li></ul> | Required if *Function type* is *HTTP*. |
+| HTTP Invocation Google Credentials (JSON) | Upload the service account key JSON file downloaded in [Step 1](/content/integrations/firebase#http-invocation-service-account-key), used to get Google ID tokens. | Required if *HTTP Authentication* is *Google ID token*. |
+| App Check | The App Check setting for callable functions. Supported types:<ul><li>**Disabled** sends no App Check token.</li><li>**Service Account** gets an App Check token for each invocation.</li></ul> | Required if *Function type* is *Callable*. |
 | Firebase App ID | The registered Firebase app ID from [Step 1](/content/integrations/firebase#app-check-credentials), for example `1:123456789:web:abcdef`. | Required if *App Check* is *Service Account*. |
-| App Check Google Credentials (JSON) | The service account key JSON from [Step 1](/content/integrations/firebase#app-check-credentials), authorized to mint App Check tokens. | Required if *App Check* is *Service Account*. |
+| App Check Google Credentials (JSON) | Upload the service account key JSON file downloaded in [Step 1](/content/integrations/firebase#app-check-credentials), authorized to mint App Check tokens. | Required if *App Check* is *Service Account*. |
 | App Check Token Type | The type of App Check token to send. Supported types:<ul><li>**Session**</li><li>**Limited Use (Replay Protection)** for callable functions that enforce replay protection.</li></ul> | Required if *App Check* is *Service Account*. |
 | Description | A description of the integration. | Required. |
 

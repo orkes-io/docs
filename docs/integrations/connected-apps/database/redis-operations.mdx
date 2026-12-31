@@ -23,7 +23,7 @@ Sets a string value for a key, with optional expiration and conditional write su
 | --------- | ----------- | ---- | ----------------- |
 | Key | The key to set. | string | Required. |
 | Value | The value to store. | string | Required. |
-| TTL Seconds | The time to live in seconds. Set to 0 for no expiry. | integer | Optional. |
+| TTL Seconds | The time to live in seconds. Set to 0 for no expiry. Negative values are not allowed. | integer | Optional. |
 | Only If Absent | Whether to set the key only if it does not already exist. | boolean | Optional. |
 
 </TabItem>
@@ -69,7 +69,7 @@ Upserts a single field in a hash key.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the key, field, and value that were set, and a flag indicating whether the field was newly created (**1**) or updated (**0**).
+Returns the key, field, and value that were set, `updated`, and `created`. For a new field, `updated` is **1** and `created` is true. For an existing field, `updated` is **0** and `created` is false.
 
 </TabItem>
 </Tabs>
@@ -200,12 +200,12 @@ Retrieves information and statistics about the Redis instance.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Section | The INFO section to retrieve (e.g., `server`, `clients`). If not provided, all sections are returned. | string | Optional. |
+| Section | The INFO sections to retrieve, separated by commas or spaces (e.g., `server`, `clients`, `all`). If empty, the default sections are returned. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the requested section name, the parsed info fields as an object, and the raw INFO response string. The keys in the info object are prefixed with the section name, for example `server.redis_version`.
+Returns the section name (`default` if **Section** is empty), the parsed info fields as an object, and the raw INFO response string. The keys in the info object are prefixed with the section name, for example `server.redis_version`.
 
 </TabItem>
 </Tabs>

@@ -84,13 +84,13 @@ Retrieve the value of a specific property from a page.
 | --------- | ----------- | ---- | ----------------- |
 | Page Id | The ID of the page to retrieve the properties from. The page ID can be provided with or without dashes.<br/>To get the page ID, open the page shared with your integration in Notion and copy the ID from the end of the URL: <ul><li>`https://www.notion.so/<page-title>-<page-id>`</li><li>or (newer Notion URLs): `https://app.notion.com/p/<page-id>`</li></ul> | string | Required. |
 | Property Id | The ID of the property to retrieve. To get the property ID, use the [Retrieve Page operation](/content/integrations/notion-operations#retrieve-page) and copy the required `id` value from the property in the response. | string | Required. |
-| Start Cursor | The start cursor for pagination. To paginate through results, pass the `nextCursor` value from the previous response into this field. For properties with multiple values, the response includes `next_cursor` and `has_more`. | string | Optional. |
+| Start Cursor | The start cursor for pagination. To paginate through results, pass the `next_cursor` value from the previous response into this field. For properties with multiple values, the response includes `next_cursor` and `has_more`. | string | Optional. |
 | Page Size | The maximum number of property item objects to return. Maximum value is 100. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the value and data of the specified property.
+Returns the value and data of the specified property. For properties with multiple values, the output includes `results`, `has_more`, and `next_cursor`.
 
 </TabItem>
 </Tabs>
@@ -105,7 +105,7 @@ Create a new database as a subpage under a specified parent page.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Parent | The parent page under which the new database will be created, provided as a JSON string. For example, `{"type":"page_id","page_id":"<page-id>"}`.<br/>To get the page ID, open the page shared with your integration in Notion and copy the ID from the end of the URL: <ul><li>`https://www.notion.so/<page-title>-<page-id>`</li><li>or (newer Notion URLs): `https://app.notion.com/p/<page-id>`</li></ul>**Note**: The parent must be a Notion page. A database cannot be created directly inside another database. | string (JSON) | Required. |
-| Title | The database title as a JSON array string. For example, `[{"type":"text","text":{"content":"My Database"}}]`. | string (JSON array) | Required. |
+| Title | The database title as a JSON array string. For example, `[{"type":"text","text":{"content":"My Database"}}]`. Notion uses "Untitled" when empty. | string (JSON array) | Optional. |
 |Properties | The database properties schema as a JSON string. For example, `{"Name":{"title":{}},"Status":{"select":{}}}`. | string (JSON) | Required. |
 
 </TabItem>
@@ -159,7 +159,7 @@ Returns the updated Notion database object, including its ID, parent, title, pro
 
 ## List Databases
 
-List databases accessible to the integration.
+List databases shared with the integration. Each run returns one page of results.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -309,14 +309,14 @@ Add a comment to a page or a discussion thread.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Parent | The parent page for the comment, provided as a JSON string. For example, `{"type":"page_id","page_id":"<page-id>"}`.<br/>To get the page ID, open the page in Notion and copy the ID from the end of the URL: <ul><li>`https://www.notion.so/<page-title>-<page-id>`</li><li>or (newer Notion URLs): `https://app.notion.com/p/<page-id>`</li></ul> | string (JSON) | Required. |
+| Parent | The parent page for the comment, provided as a JSON string. For example, `{"type":"page_id","page_id":"<page-id>"}`.<br/>To get the page ID, open the page in Notion and copy the ID from the end of the URL: <ul><li>`https://www.notion.so/<page-title>-<page-id>`</li><li>or (newer Notion URLs): `https://app.notion.com/p/<page-id>`</li></ul>Ignored if *Discussion Id* is set. | string (JSON) | Required if *Discussion Id* is empty. |
 | Rich Text | The comment as a JSON array string. For example, `[{"text":{"content":"This is a comment"}}]`. | string (JSON array) | Required. |
-| Discussion Id | The ID of an existing discussion thread to add the comment to. If provided, the comment is added as a reply to that thread.<br/>To get the discussion ID, copy the link to the comment in Notion. The discussion ID is the value of the `d=` parameter in the URL: `https://www.notion.so/<page-title>-<page-id>?d=<discussion-id>&source=copy_link`. | string | Optional. |
+| Discussion Id | The ID of an existing discussion thread. If set, the comment is added as a reply to that thread.<br/>To get the ID, run [List Comments](/content/integrations/notion-operations#list-comments) or [Create Comment](/content/integrations/notion-operations#create-comment) and copy `discussionId` from the output. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the created Notion comment object, including its ID, parent, rich text content, and creation details.
+Returns the created Notion comment object, including its ID, discussion ID (`discussionId`), parent, rich text content, and creation details.
 
 </TabItem>
 </Tabs>
@@ -337,7 +337,7 @@ Retrieve comments for a page or block.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of comment objects, a `nextCursor` for pagination, and a `hasMore` flag indicating whether there are more results. If `hasMore` is `true`, pass the `nextCursor` value into the Start Cursor parameter to retrieve the next page.
+Returns a list of comment objects, each with its `discussionId`, a `nextCursor` for pagination, and a `hasMore` flag indicating whether there are more results. If `hasMore` is `true`, pass the `nextCursor` value into the Start Cursor parameter to retrieve the next page.
 
 </TabItem>
 </Tabs>
@@ -407,7 +407,7 @@ Search for pages and databases in the Notion workspace by title.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Query | The search query string to match against page and database titles. | string | Required. | 
+| Query | The text to match against page and database titles. Leave empty to search without a title filter. | string | Optional. | 
 | Filter | Filter results by object type. Use `page` or `database`, or provide a full JSON string. For example, `{"property":"object","value":"page"}`. | string | Optional. |
 | Sort | The sort direction for results. Use `ascending` or `descending`, or provide a full JSON string. For example, `{"direction":"ascending","timestamp":"last_edited_time"}`. | string | Optional. | 
 | Start Cursor | The start cursor for pagination. To paginate through results, pass the `nextCursor` value from the previous response into this field. | string | Optional. | 

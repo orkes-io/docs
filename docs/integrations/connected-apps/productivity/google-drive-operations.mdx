@@ -66,7 +66,7 @@ Share a folder with a user. Use this when you need to grant access to folder con
 | Folder ID | The ID of the folder to share.<br/>To get the folder ID, open the folder in Google Drive. The ID is the string of characters at the end of the URL: `https://drive.google.com/drive/u/0/folders/<FOLDER-ID>?ths=true`. | string | Required. |
 | Email Address | The email address of the user to share the folder with. | string | Required. | 
 | Role | The access role. Default is `reader`. Supported values:<ul><li>`reader`</li><li>`commenter`</li><li>`writer`</li></ul> | string | Optional. |
-| Send Notification Email | Whether to send a notification email to the user. Default is false. | boolean | Optional. |
+| Send Notification Email | Whether to send a notification email to the user. Default is true. | boolean | Optional. |
 | Email Message | A message to include in the notification email. | string | Optional. |
 
 </TabItem>
@@ -114,11 +114,12 @@ Download file content as base64 by file ID. Use this to feed file contents into 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | File Id | The ID of the file to download.<br/> To get the file ID, open the file in Google Drive. The ID is the string of characters at the end of the URL: `https://drive.google.com/file/d/<FILE-ID>/view`. | string | Required. |
+| Export Mime Type | The export format for Google Docs, Sheets, Slides, and Drawings (for example, `text/plain` or `text/csv`). Default is `application/pdf`. Ignored for other files. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the full Google Drive `File` object and the `base64Content` (base64-encoded content of the file).
+Returns `file` (the full Google Drive `File` object), `base64Content` (base64-encoded content of the file), and `contentMimeType` (the MIME type of that content).
 
 </TabItem>
 </Tabs>
@@ -199,7 +200,7 @@ Copy a file in Google Drive. Use this when you need a duplicate for templating o
 
 ## Update File
 
-Update a file's metadata or content. Use this when you need to rename or overwrite a file. Provide at least one of Name, Mime Type or Base 64 Content.
+Update a file's metadata or content. Use this when you need to rename or overwrite a file. Provide Name or Base 64 Content.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -208,7 +209,7 @@ Update a file's metadata or content. Use this when you need to rename or overwri
 | --------- | ----------- | ---- | ----------------- |
 | File ID | The ID of the file to be updated.<br/>To get the file ID, open the file in Google Drive. The ID is the string of characters at the end of the URL: `https://drive.google.com/file/d/<FILE-ID>/view`. | string | Required. | 
 | Name | Updated name of the file. | string | Optional. | 
-| Mime Type | The mime type of the updated file. | string | Optional. |  
+| Mime Type | The MIME type of the new content. It can only be changed together with Base 64 Content. | string | Optional. |  
 | Base 64 Content | The base64-encoded content to be updated. | string | Optional. | 
 
 </TabItem>
@@ -261,7 +262,7 @@ Share a file with a user. Use this when you need to grant access to Drive files.
 | File ID | The ID of the file to share.<br/> To get the file ID, open the file in Google Drive. The ID is the string of characters at the end of the URL: `https://docs.google.com/document/d/<YOUR-DOC-ID>`. | string | Required. |
 | Email Address | The email address of the user to share the file with. | string | Required. | 
 | Role | The access role. Default is `reader`. Supported values:<ul><li>`reader`</li><li>`commenter`</li><li>`writer`</li></ul> | string | Optional. | 
-| Send Notification Email | Whether to send a notification email to the user. Default is false. | boolean | Optional. | 
+| Send Notification Email | Whether to send a notification email to the user. Default is true. | boolean | Optional. | 
 | Email Message | A message to include in the notification email. | string | Optional. | 
 
 </TabItem>
@@ -288,12 +289,13 @@ List files matching an optional Drive query and/or restricted to a parent folder
 | --------- | ----------- | ---- | ----------------- |
 | Query | The Drive query to filter files. For example, `mimeType='application/pdf'`.<br/>Leave empty to list all the files. | string | Optional. | 
 | Page Size | The number of files to return per page. | integer | Required. | 
-| Parent Folder Id | The ID of the folder to list files from.<br/>To get the folder ID, open the folder in Google Drive. The ID is the string of characters at the end of the URL: `https://drive.google.com/drive/u/0/folders/<FOLDER-ID>?ths=true`.  | string | Optional. | 
+| Parent Folder Id | The ID of the folder to list files from.<br/>To get the folder ID, open the folder in Google Drive. The ID is the string of characters at the end of the URL: `https://drive.google.com/drive/u/0/folders/<FOLDER-ID>?ths=true`.  | string | Optional. |
+| Page Token | The page token for pagination. Pass the `nextPageToken` value from a previous response to get the next page. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a `FileList` object containing a `files` array of full Google Drive `File` objects, a `nextPageToken` for pagination, and an `incompleteSearch` flag. For the complete schema, refer to the [Google Drive Files API documentation](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list).
+Returns a `FileList` object containing a `files` array of full Google Drive `File` objects, a `nextPageToken` for pagination, an `incompleteSearch` flag, and `kind`. For the complete schema, refer to the [Google Drive Files API documentation](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list).
 
 </TabItem>
 </Tabs>
@@ -329,6 +331,7 @@ Search files and folders in Google Drive. Use this when you need a quick filtere
 | Query | The Drive query string to filter files and folders. For example, `mimeType='application/pdf'` or `name='report.pdf'`. Leave empty to return all files.<br/>For supported query fields and operators, refer to the [Google Drive query string documentation](https://developers.google.com/workspace/drive/api/guides/search-files#examples). | string | Optional. |
 | Page Size | The number of results to return per page. Default is 100. | integer | Optional. | 
 | Parent Folder ID | The ID of the folder to search in.<br/>To get the folder ID, open the folder in Google Drive. The ID is the string of characters at the end of the URL: `https://drive.google.com/drive/u/0/folders/<FOLDER-ID>?ths=true`. | string | Optional. |
+| Page Token | The page token for pagination. Pass the `nextPageToken` value from a previous response to get the next page. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -341,6 +344,29 @@ Search files and folders in Google Drive. Use this when you need a quick filtere
 | files.**mimeType** | The MIME type of the file or folder. | 
 | files.**parents** | The IDs of the parent folders. | 
 | nextPageToken | The token to retrieve the next page of results. Returns `null` if there are no more results. | 
+
+</TabItem>
+</Tabs>
+
+## Create Shared Drive
+
+Create a shared drive. Requires Workspace user OAuth with a user who is allowed to create shared drives.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the new shared drive. | string | Required. |
+| Request ID | A unique ID for this creation request. Reusing an ID is refused, so a retry doesn't create a second drive. | string | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+| Parameter | Description |
+| --------- | ----------- |
+| id | The unique ID of the new shared drive. |
+| name | The name of the new shared drive. |
 
 </TabItem>
 </Tabs>
@@ -392,7 +418,7 @@ Retrieve a shared drive by ID. Use this when you need shared drive metadata.
 
 ## Get Many Shared Drives
 
-List the shared drives the service account is a member of. Use this when you need to enumerate team drives.
+List the shared drives that the service account or authorized user is a member of. Use this when you need to enumerate team drives.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -407,7 +433,7 @@ List the shared drives the service account is a member of. Use this when you nee
 
 | Parameter | Description | 
 | --------- | ----------- |
-| sharedDrives | An array of shared drive objects the service account is a member of. | 
+| sharedDrives | An array of shared drive objects that the service account or authorized user is a member of. | 
 | sharedDrives.**id** | The unique ID of the shared drive. | 
 | sharedDrives.**name** | The name of the shared drive. | 
 | nextPageToken | The token to retrieve the next page of results. Returns `null` if there are no more results. | 

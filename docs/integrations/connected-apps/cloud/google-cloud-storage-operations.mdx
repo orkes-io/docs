@@ -127,7 +127,7 @@ List all Google Cloud Storage buckets in the project.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Project ID | The ID of the Google Cloud project whose buckets to list. | string | Required. |
-| Max Results | The maximum number of buckets to return. | integer | Required. |
+| Max Results | The maximum number of buckets to return. The default is `100`. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -148,7 +148,7 @@ Provision a new Google Cloud Storage bucket.
 | --------- | ----------- | ---- | ----------------- |
 | Project ID | The ID of the Google Cloud project in which to create the bucket. | string | Required. |
 | Bucket Name | A globally unique name for the new bucket. | string | Required. |
-| Location | The geographic location for the bucket (e.g., `US`, `EU`, `ASIA`). | string | Required. |
+| Location | The geographic location for the bucket (e.g., `US`, `EU`, `ASIA`). The default is `US`. | string | Optional. |
 | Storage Class | The storage class for the bucket. Supported values:<ul><li>`STANDARD`</li><li>`NEARLINE`</li><li>`COLDLINE`</li><li>`ARCHIVE`</li></ul>. | string | Optional. |
 
 </TabItem>
@@ -188,7 +188,7 @@ Modify a Google Cloud Storage bucket's settings, such as versioning or storage c
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Bucket Name | The name of the bucket to update. | string | Required. |
-| Versioning Enabled | Set to `true` to enable object versioning or `false` to disable it. | boolean | Required. |
+| Versioning Enabled | Set to `true` to enable object versioning or `false` to disable it. Leave empty to keep the current setting. Set Versioning Enabled, Storage Class, or both. | boolean | Optional. |
 | Storage Class | The new storage class for the bucket. Supported values:<ul><li>`STANDARD`</li><li>`NEARLINE`</li><li>`COLDLINE`</li><li>`ARCHIVE`</li></ul> | string | Optional. |
 
 </TabItem>

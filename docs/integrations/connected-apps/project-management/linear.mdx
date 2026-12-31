@@ -6,7 +6,7 @@ description: "Learn how to integrate Linear with Orkes Conductor to automate you
 # Linear Integration with Orkes Conductor
 
 :::info Available since
-- v5.6.3 and later
+- v5.7.0 and later
 :::
 
 Integrating Linear with Orkes Conductor lets you build workflows that interact with your Linear workspace using the following operations:
@@ -66,7 +66,7 @@ After obtaining the credentials, add a Linear integration to your Conductor clus
 | Integration name | A name for the integration. | Required. | 
 | Client ID | The Client ID of your Linear OAuth application, from [Step 1](/content/integrations/linear#step-1-get-the-linear-credentials). | Required. | 
 | Client Secret | The Client Secret of your Linear OAuth application, from [Step 1](/content/integrations/linear#step-1-get-the-linear-credentials). | Required. | 
-| Scopes | The comma-separated scopes required by the operations you want to use. Defaults to `read,write`. | Required. | 
+| Scopes | The comma-separated scopes required by the operations you want to use. If left empty, `read,write` is used. | Optional. | 
 | Description | A description of the integration. | Required. | 
 
 <ol start="5">
@@ -94,7 +94,7 @@ The following operations are available for use with this integration.
 | [Create Issue](/content/integrations/linear-operations#create-issue) | Creates a new issue in Linear. | 
 | [Get Issue](/content/integrations/linear-operations#get-issue) | Retrieves the details of a specific issue by its ID or identifier. | 
 | [Update Issue](/content/integrations/linear-operations#update-issue) | Updates an existing issue. | 
-| [Delete Issue](/content/integrations/linear-operations#delete-issue) | Deletes an issue by its ID. | 
+| [Delete Issue](/content/integrations/linear-operations#delete-issue) | Moves an issue to the trash by its ID. | 
 | [Search Issues](/content/integrations/linear-operations#search-issues) | Searches for issues, with optional filters for team, assignee, state, and priority. | 
 | [Add Comment](/content/integrations/linear-operations#add-comment) | Adds a comment to an issue. | 
 | [List Projects](/content/integrations/linear-operations#list-projects) | Lists the projects in the workspace, with an optional team filter. | 

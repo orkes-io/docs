@@ -21,9 +21,9 @@ Creates a new contact in HubSpot.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Email | The contact's email address. | string | Required. |
-| First Name | The contact's first name. | string | Optional. |
-| Last Name | The contact's last name. | string | Optional. |
+| Email | The contact's email address. Enter at least one of Email, First Name, or Last Name. | string | Required if *First Name* and *Last Name* are empty. |
+| First Name | The contact's first name. | string | Required if *Email* and *Last Name* are empty. |
+| Last Name | The contact's last name. | string | Required if *Email* and *First Name* are empty. |
 | Company | The company associated with the contact. | string | Optional. |
 | Phone | The contact's phone number. | string | Optional. |
 
@@ -77,15 +77,16 @@ Returns a list of contacts, each containing the contact's ID, properties, creati
 
 ## Search Contacts
 
-Searches contacts in HubSpot by email.
+Searches contacts in HubSpot by name, email, phone, or company.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Query | The text to search for in the contact's email address. Leave empty or enter `*` to return all contacts that have an email address. | string | Optional. |
+| Query | The text to search for in the contact's name, email, phone, or company. Leave empty or enter `*` to return all contacts. | string | Optional. |
 | Limit | The maximum number of contacts to return. Defaults to 10. | integer | Optional. |
+| After | The paging cursor (`nextAfter`) from the previous response, used to retrieve the next page of results. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -106,6 +107,7 @@ Searches contacts in HubSpot by exact email address.
 | --------- | ----------- | ---- | ----------------- |
 | Email | The email address to search for. | string | Required. |
 | Limit | The maximum number of contacts to return. Defaults to 10. | integer | Optional. |
+| After | The paging cursor (`nextAfter`) from the previous response, used to retrieve the next page of results. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -125,7 +127,7 @@ Updates an existing contact in HubSpot.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Contact Id | The unique ID of the contact to update. To get this value, use [Search Contacts](/content/integrations/hubspot-operations#search-contacts) or [List Contacts](/content/integrations/hubspot-operations#list-contacts) and copy the `id` from the response. You can also find it in the HubSpot URL when viewing a contact record. For example, in `app.hubspot.com/contacts/123456789/record/0-1/777350510839`, the contact ID is `777350510839`. | string | Required. |
-| Properties | The contact properties to update, provided as a JSON object. For example, `{"firstname": "Jane", "phone": "123456789"}`. | JSON map | Required. |
+| Properties (JSON) | The contact properties to update, as a JSON object. For example, `{"firstname": "Jane", "phone": "123456789"}`. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -227,6 +229,7 @@ Searches companies in HubSpot by name.
 | --------- | ----------- | ---- | ----------------- |
 | Name | The text to search for in the company name. Leave empty or enter `*` to return all companies. | string | Optional. |
 | Limit | The maximum number of companies to return. Defaults to 10. | integer | Optional. |
+| After | The paging cursor (`nextAfter`) from the previous response, used to retrieve the next page of results. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -247,6 +250,7 @@ Searches companies in HubSpot by domain name.
 | --------- | ----------- | ---- | ----------------- |
 | Domain | The domain name to search for. For example, `example.com`. | string | Required. |
 | Limit | The maximum number of companies to return. Defaults to 10. | integer | Optional. |
+| After | The paging cursor (`nextAfter`) from the previous response, used to retrieve the next page of results. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -266,7 +270,7 @@ Updates an existing company in HubSpot.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Company Id | The unique ID of the company to update. To get this value, use [Search Companies](/content/integrations/hubspot-operations#search-companies) or [List Companies](/content/integrations/hubspot-operations#list-companies) and copy the `id` from the response. You can also find it in the HubSpot URL when viewing a company record. For example, in `app.hubspot.com/contacts/123456789/record/0-2/429954357457`, the company ID is `429954357457`. | string | Required. |
-| Properties | The company properties to update, provided as a JSON object. For example, `{"name": "Acme Corp", "domain": "acme.com"}`. | JSON map | Required. |
+| Properties (JSON) | The company properties to update, as a JSON object. For example, `{"name": "Acme Corp", "domain": "acme.com"}`. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -340,8 +344,8 @@ Creates a new deal in HubSpot.
 | --------- | ----------- | ---- | ----------------- |
 | Deal Name | The name of the deal. | string | Required. |
 | Amount | The monetary value of the deal. | string | Optional. |
-| Deal Stage | The ID of the deal stage. Use [Get Deal Pipelines](/content/integrations/hubspot-operations#get-deal-pipelines) to retrieve the valid stage IDs for your account. If not set, the deal has no stage. | string | Optional. |
-| Pipeline | The ID of the pipeline the deal belongs to. Use [Get Deal Pipelines](/content/integrations/hubspot-operations#get-deal-pipelines) to retrieve the pipeline IDs for your account. If not set, the deal has no pipeline. | string | Optional. |
+| Deal Stage | The ID of the deal stage. Use [Get Deal Pipelines](/content/integrations/hubspot-operations#get-deal-pipelines) to retrieve the valid stage IDs for your account. If not set, the deal starts in the first stage of its pipeline, and the service key needs the `crm.objects.deals.read` scope. | string | Optional. |
+| Pipeline | The ID of the pipeline the deal belongs to. Use [Get Deal Pipelines](/content/integrations/hubspot-operations#get-deal-pipelines) to retrieve the pipeline IDs for your account. If not set, the default pipeline is used. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -402,6 +406,7 @@ Searches deals in HubSpot by deal name.
 | --------- | ----------- | ---- | ----------------- |
 | Deal Name | The text to search for in the deal name. Leave empty or enter `*` to return all deals. | string | Optional. |
 | Limit | The maximum number of deals to return. Defaults to 10. | integer | Optional. |
+| After | The paging cursor (`nextAfter`) from the previous response, used to retrieve the next page of results. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -421,7 +426,7 @@ Updates an existing deal in HubSpot.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Deal Id | The unique ID of the deal to update. To get this value, use [Search Deals](/content/integrations/hubspot-operations#search-deals) or [List Deals](/content/integrations/hubspot-operations#list-deals) and copy the `id` from the response. You can also find it in the HubSpot URL when viewing a deal record. For example, in `app.hubspot.com/contacts/123456789/record/0-3/502507770065`, the deal ID is `502507770065`. | string | Required. |
-| Properties | The deal properties to update, provided as a JSON object. For example, `{"dealname": "New Deal Name", "amount": "10000"}`. | JSON map | Required. |
+| Properties (JSON) | The deal properties to update, as a JSON object. For example, `{"dealname": "New Deal Name", "amount": "10000"}`. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -522,7 +527,7 @@ Updates an existing ticket in HubSpot.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Ticket Id | The unique ID of the ticket to update. To get this value, use [List Tickets](/content/integrations/hubspot-operations#list-tickets) and copy the `id` from the response. You can also find it in the HubSpot URL when viewing a ticket record. For example, in `app.hubspot.com/contacts/123456789/record/0-5/417248509143`, the ticket ID is `417248509143`. | string | Required. |
-| Properties | The ticket properties to update, provided as a JSON object. For example, `{"subject": "Updated Ticket", "content": "Updated description"}`. | JSON map | Required. |
+| Properties (JSON) | The ticket properties to update, as a JSON object. For example, `{"subject": "Updated Ticket", "content": "Updated description"}`. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -721,7 +726,8 @@ Submits data to a HubSpot form using the public submission endpoint.
 | --------- | ----------- | ---- | ----------------- |
 | Portal Id | The numeric HubSpot portal ID. You can find it in HubSpot URLs. For example, in `app.hubspot.com/contacts/123456789/record/0-1/777350510839`, the portal ID is `123456789`. | string | Required. |
 | Form Id | The unique ID of the form. To find this, go to **Marketing** > **Forms** in HubSpot, open a form, and copy the UUID after `/form/` in the URL. For example, in `app.hubspot.com/submissions/123456789/form/4cf6934c-e42e-4585-a944-d709e2e685fd`, the form ID is `4cf6934c-e42e-4585-a944-d709e2e685fd`. | string | Required. |
-| Fields | The form field values to submit, provided as a JSON object. The keys are the form field names. For example, `{"email": "test@example.com", "firstname": "Jane"}`. | JSON map | Required. |
+| Fields (JSON) | The form field values to submit, as a JSON object. The keys are the form field names. For example, `{"email": "test@example.com", "firstname": "Jane"}`. To send a value to another object, prefix the name with its object type ID, for example `{"0-2/name": "Acme"}`. | string | Required. |
+| Object Type Id | The object type of the field names that have no prefix: `0-1` for contact or `0-2` for company. Defaults to `0-1`. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
