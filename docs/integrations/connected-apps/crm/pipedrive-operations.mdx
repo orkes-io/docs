@@ -8,7 +8,7 @@ import TabItem from '@theme/TabItem';
 
 # Pipedrive Operations Reference
 
-Orkes Conductor integrates with Pipedrive to let you manage deals, persons, organizations, activities, pipelines, and notes directly from your workflows. Once you configure the Pipedrive integration, you can use the following operations to create, retrieve, search, and update your sales CRM data without leaving your workflow.
+Orkes Conductor integrates with Pipedrive to let you manage deals, persons, organizations, activities, pipelines, stages, and notes directly from your workflows. Once you configure the Pipedrive integration, you can use the following operations to create, retrieve, search, and update your sales CRM data without leaving your workflow.
 
 This page covers the parameters and expected output for each operation available in the [Pipedrive integration](/content/integrations/pipedrive).
 
@@ -27,7 +27,7 @@ Creates a new deal.
 | Person Id | The ID of the person to link to the deal. To find the person ID, run [Create Person](/content/integrations/pipedrive-operations#create-person) or [Search Persons](/content/integrations/pipedrive-operations#search-persons) and copy the `id` from the output. | string | Optional. |
 | Organization Id | The ID of the organization to link to the deal. To find the organization ID, run [Create Organization](/content/integrations/pipedrive-operations#create-organization) and copy the `id` from the output. | string | Optional. |
 | Pipeline Id | The ID of the pipeline to add the deal to. To find the pipeline ID, run [List Pipelines](/content/integrations/pipedrive-operations#list-pipelines) and copy the `id` from the output. | string | Optional. |
-| Stage Id | The ID of the stage to add the deal to. The deal goes to the pipeline that owns the stage. To find the stage ID, see [Pipedrive's Stages API](https://developers.pipedrive.com/docs/api/v1/Stages). | string | Optional. |
+| Stage Id | The ID of the stage to add the deal to. The deal goes to the pipeline that owns the stage. To find the stage ID, run [List Stages](/content/integrations/pipedrive-operations#list-stages) and copy the `id` from the output. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -80,7 +80,7 @@ Returns `success`, `data`, and `additional_data`. `data` is a list of deals. Eac
 
 ## Update Deal
 
-Updates the fields of a deal.
+Updates the fields of a deal. Only the fields you set are changed. Set at least one field to update.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -88,7 +88,22 @@ Updates the fields of a deal.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Deal Id | The ID of the deal. To find the deal ID, run [Create Deal](/content/integrations/pipedrive-operations#create-deal) or [List Deals](/content/integrations/pipedrive-operations#list-deals) and copy the `id` from the output. | string | Required. |
-| Properties | The fields to update, as a JSON object of Pipedrive field names and values. For example, `{"stage_id": 3, "value": 1250}`. | object | Required. |
+| Title | The new title of the deal. | string | Optional. |
+| Value | The value of the deal, for example `1250.50`. | string | Optional. |
+| Currency | The currency code of the deal value, for example `USD` or `EUR`. | string | Optional. |
+| Status | The deal status: `open`, `won`, or `lost`. | string | Optional. |
+| Stage Id | The ID of the stage. To find the stage ID, run [List Stages](/content/integrations/pipedrive-operations#list-stages) and copy the `id` from the output. | string | Optional. |
+| Pipeline Id | The ID of the pipeline. To find the pipeline ID, run [List Pipelines](/content/integrations/pipedrive-operations#list-pipelines) and copy the `id` from the output. | string | Optional. |
+| Owner Id | The ID of the Pipedrive user who owns the deal. To find a user ID, run [Get Deal](/content/integrations/pipedrive-operations#get-deal) and copy `owner_id` from the output. | string | Optional. |
+| Person Id | The ID of the person to link to the deal. To find the person ID, run [Create Person](/content/integrations/pipedrive-operations#create-person) or [Search Persons](/content/integrations/pipedrive-operations#search-persons) and copy the `id` from the output. | string | Optional. |
+| Organization Id | The ID of the organization to link to the deal. To find the organization ID, run [Create Organization](/content/integrations/pipedrive-operations#create-organization) and copy the `id` from the output. | string | Optional. |
+| Expected Close Date | The expected close date, in `YYYY-MM-DD` format. | string | Optional. |
+| Probability | The deal success probability, from `0` to `100`. Deal probability must be turned on for the pipeline. | integer | Optional. |
+| Lost Reason | The reason the deal was lost. | string | Optional. |
+| Clear Lost Reason | Select to remove the current lost reason. | boolean | Optional. |
+| Visible To | Who can see the item: `1` = owner only, `3` = owner's visibility group, `5` = owner's visibility group and sub-groups, `7` = entire company. The available values depend on your Pipedrive plan. | integer | Optional. |
+| Custom Fields (JSON) | A JSON object of custom field values, keyed by each field's API key. To find a key, go to **Company settings** > **Data fields** in Pipedrive and select **Copy API key** from the field's menu. | string | Optional. |
+| Other Fields (JSON) | A JSON object of other Pipedrive fields to update, for example `{"title": "Renewal", "value": 5000}`. A field set in its own parameter replaces the same field here. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -183,7 +198,7 @@ Returns `success`, `data`, and `additional_data`. `data` holds `items`, a list o
 
 ## Update Person
 
-Updates the fields of a person.
+Updates the fields of a person. Only the fields you set are changed. Set at least one field to update.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -191,7 +206,14 @@ Updates the fields of a person.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Person Id | The ID of the person. To find the person ID, run [Create Person](/content/integrations/pipedrive-operations#create-person) or [Search Persons](/content/integrations/pipedrive-operations#search-persons) and copy the `id` from the output. | string | Required. |
-| Properties | The fields to update, as a JSON object of Pipedrive field names and values. For example, `{"name": "Sam Lee", "org_id": 42}`. | object | Required. |
+| Name | The name of the person. | string | Optional. |
+| Email | The email address. It replaces the person's current email addresses. | string | Optional. |
+| Phone | The phone number. It replaces the person's current phone numbers. | string | Optional. |
+| Organization Id | The ID of the organization to link to the person. To find the organization ID, run [Create Organization](/content/integrations/pipedrive-operations#create-organization) and copy the `id` from the output. | string | Optional. |
+| Owner Id | The ID of the user who owns the person. To find a user ID, run [Get Person](/content/integrations/pipedrive-operations#get-person) and copy `owner_id` from the output. | string | Optional. |
+| Visible To | Who can see the item: `1` = owner only, `3` = owner's visibility group, `5` = owner's visibility group and sub-groups, `7` = entire company. The available values depend on your Pipedrive plan. | integer | Optional. |
+| Custom Fields (JSON) | A JSON object of custom field values, keyed by each field's API key. To find a key, go to **Company settings** > **Data fields** in Pipedrive and select **Copy API key** from the field's menu. | string | Optional. |
+| Other Fields (JSON) | A JSON object of other Pipedrive fields to update, for example `{"name": "Sam Lee", "org_id": 42}`. A field set in its own parameter replaces the same field here. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -211,7 +233,7 @@ Creates a new organization.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Name | The name of the organization. | string | Required. |
-| Owner Id | The ID of the Pipedrive user who owns the organization. | string | Optional. |
+| Owner Id | The ID of the Pipedrive user who owns the organization. To find a user ID, run [Get Organization](/content/integrations/pipedrive-operations#get-organization) and copy `owner_id` from the output. | string | Optional. |
 | Address | The address of the organization. | string | Optional. |
 
 </TabItem>
@@ -243,7 +265,7 @@ Returns `success` and `data`, which holds the details of the organization: `add_
 
 ## Update Organization
 
-Updates the fields of an organization.
+Updates the fields of an organization. Only the fields you set are changed. Set at least one field to update.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -251,7 +273,12 @@ Updates the fields of an organization.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Organization Id | The ID of the organization. To find the organization ID, run [Create Organization](/content/integrations/pipedrive-operations#create-organization) and copy the `id` from the output. | string | Required. |
-| Properties | The fields to update, as a JSON object of Pipedrive field names and values. For example, `{"name": "Example Inc."}`. | object | Required. |
+| Name | The name of the organization. | string | Optional. |
+| Owner Id | The ID of the user who owns the organization. To find a user ID, run [Get Organization](/content/integrations/pipedrive-operations#get-organization) and copy `owner_id` from the output. | string | Optional. |
+| Address | The address of the organization. | string | Optional. |
+| Visible To | Who can see the item: `1` = owner only, `3` = owner's visibility group, `5` = owner's visibility group and sub-groups, `7` = entire company. The available values depend on your Pipedrive plan. | integer | Optional. |
+| Custom Fields (JSON) | A JSON object of custom field values, keyed by each field's API key. To find a key, go to **Company settings** > **Data fields** in Pipedrive and select **Copy API key** from the field's menu. | string | Optional. |
+| Other Fields (JSON) | A JSON object of other Pipedrive fields to update, for example `{"name": "Acme", "owner_id": 7}`. A field set in its own parameter replaces the same field here. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -270,10 +297,10 @@ Creates a new activity.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Subject | The subject of the activity. | string | Required. |
-| Type | The type of the activity: `call`, `meeting`, `task`, `deadline`, `email`, or `lunch`. | string | Required. |
+| Subject | The subject of the activity. | string | Optional. |
+| Type | The type of the activity: `call`, `meeting`, `task`, `deadline`, `email`, `lunch`, or a custom type. The default is `call`. | string | Optional. |
 | Due Date | The due date of the activity, in `YYYY-MM-DD` format. | string | Optional. |
-| Due Time | The due time of the activity, in `HH:MM` format. | string | Optional. |
+| Due Time | The due time of the activity, in `H:MM` or `HH:MM` format, 24-hour. | string | Optional. |
 | Deal Id | The ID of the deal to link to the activity. To find the deal ID, run [Create Deal](/content/integrations/pipedrive-operations#create-deal) or [List Deals](/content/integrations/pipedrive-operations#list-deals) and copy the `id` from the output. | string | Optional. |
 | Person Id | The ID of the person to link to the activity. To find the person ID, run [Create Person](/content/integrations/pipedrive-operations#create-person) or [Search Persons](/content/integrations/pipedrive-operations#search-persons) and copy the `id` from the output. | string | Optional. |
 | Organization Id | The ID of the organization to link to the activity. To find the organization ID, run [Create Organization](/content/integrations/pipedrive-operations#create-organization) and copy the `id` from the output. | string | Optional. |
@@ -307,7 +334,7 @@ Returns `success` and `data`, which holds the details of the activity: `add_time
 
 ## Update Activity
 
-Updates the fields of an activity.
+Updates the fields of an activity. Only the fields you set are changed. Set at least one field to update.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -315,7 +342,19 @@ Updates the fields of an activity.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Activity Id | The ID of the activity. To find the activity ID, run [Create Activity](/content/integrations/pipedrive-operations#create-activity) and copy the `id` from the output. | string | Required. |
-| Properties | The fields to update, as a JSON object of Pipedrive field names and values. For example, `{"subject": "Review proposal", "deal_id": 42}`. | object | Required. |
+| Subject | The subject of the activity. | string | Optional. |
+| Type | The type of the activity: `call`, `meeting`, `task`, `deadline`, `email`, `lunch`, or a custom type. | string | Optional. |
+| Due Date | The due date of the activity, in `YYYY-MM-DD` format. | string | Optional. |
+| Due Time | The due time of the activity, in `H:MM` or `HH:MM` format, 24-hour. | string | Optional. |
+| Duration | The duration, in `H:MM` format, for example `1:30`. | string | Optional. |
+| Done | Whether the activity is done. | boolean | Optional. |
+| Note | The note for the activity. HTML is allowed. | string | Optional. |
+| Clear Note | Select to remove the current note. | boolean | Optional. |
+| Deal Id | The ID of the deal to link to the activity. To find the deal ID, run [Create Deal](/content/integrations/pipedrive-operations#create-deal) or [List Deals](/content/integrations/pipedrive-operations#list-deals) and copy the `id` from the output. | string | Optional. |
+| Person Id | The ID of the person to link to the activity. It replaces the activity's participants. To find the person ID, run [Create Person](/content/integrations/pipedrive-operations#create-person) or [Search Persons](/content/integrations/pipedrive-operations#search-persons) and copy the `id` from the output. | string | Optional. |
+| Organization Id | The ID of the organization to link to the activity. To find the organization ID, run [Create Organization](/content/integrations/pipedrive-operations#create-organization) and copy the `id` from the output. | string | Optional. |
+| Owner Id | The ID of the user who owns the activity. To find a user ID, run [Get Activity](/content/integrations/pipedrive-operations#get-activity) and copy `owner_id` from the output. | string | Optional. |
+| Other Fields (JSON) | A JSON object of other Pipedrive fields to update, for example `{"subject": "Call back", "done": true}`. A field set in its own parameter replaces the same field here. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -366,6 +405,29 @@ Returns `success` and `data`, which holds the details of the pipeline: `add_time
 </TabItem>
 </Tabs>
 
+## List Stages
+
+Lists the pipeline stages, one page at a time.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Pipeline Id | The ID of the pipeline whose stages to list. Leave it empty to list the stages of all pipelines. To find the pipeline ID, run [List Pipelines](/content/integrations/pipedrive-operations#list-pipelines) and copy the `id` from the output. | string | Optional. |
+| Limit | The number of stages to return per page, from `1` to `500`. The default is `100`. | integer | Optional. |
+| Cursor | The `next_cursor` value from `additional_data` in the previous response. Leave it empty on the first request. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `success`, `data`, and `additional_data`. `data` is a list of stages. Each one has: `add_time`, `days_to_rotten`, `deal_probability`, `id`, `is_deal_rot_enabled`, `is_deleted`, `name`, `order_nr`, `pipeline_id`, and `update_time`.
+
+`additional_data` holds `next_cursor`. To get the next page, pass `next_cursor` into the Cursor parameter. When `next_cursor` is empty, there are no more pages.
+
+</TabItem>
+</Tabs>
+
 ## Add Note
 
 Adds a note to a deal, person, or organization.
@@ -376,9 +438,9 @@ Adds a note to a deal, person, or organization.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Content | The text of the note. | string | Required. |
-| Deal Id | The ID of the deal to attach the note to. To find the deal ID, run [Create Deal](/content/integrations/pipedrive-operations#create-deal) or [List Deals](/content/integrations/pipedrive-operations#list-deals) and copy the `id` from the output. | string | Optional. |
-| Person Id | The ID of the person to attach the note to. To find the person ID, run [Create Person](/content/integrations/pipedrive-operations#create-person) or [Search Persons](/content/integrations/pipedrive-operations#search-persons) and copy the `id` from the output. | string | Optional. |
-| Organization Id | The ID of the organization to attach the note to. To find the organization ID, run [Create Organization](/content/integrations/pipedrive-operations#create-organization) and copy the `id` from the output. | string | Optional. |
+| Deal Id | The ID of the deal to attach the note to. To find the deal ID, run [Create Deal](/content/integrations/pipedrive-operations#create-deal) or [List Deals](/content/integrations/pipedrive-operations#list-deals) and copy the `id` from the output. | string | Required if *Person Id* and *Organization Id* are empty. |
+| Person Id | The ID of the person to attach the note to. To find the person ID, run [Create Person](/content/integrations/pipedrive-operations#create-person) or [Search Persons](/content/integrations/pipedrive-operations#search-persons) and copy the `id` from the output. | string | Required if *Deal Id* and *Organization Id* are empty. |
+| Organization Id | The ID of the organization to attach the note to. To find the organization ID, run [Create Organization](/content/integrations/pipedrive-operations#create-organization) and copy the `id` from the output. | string | Required if *Deal Id* and *Person Id* are empty. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">

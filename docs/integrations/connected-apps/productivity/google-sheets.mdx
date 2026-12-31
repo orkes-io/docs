@@ -6,7 +6,7 @@ description: "Learn how to integrate Google Sheets with Orkes Conductor to autom
 # Google Sheets Integration with Orkes Conductor
 
 :::info Available since:
-- v5.6.3 and later
+- v5.7.0 and later
 :::
 
 Integrating Google Sheets with Orkes Conductor lets you build workflows that interact with your Google Sheets using the following operations:
@@ -95,7 +95,7 @@ After obtaining the credentials, add a Google Sheets integration to your Conduct
 | Parameters | Description | Required/Optional |
 | --------- | ----------- | ----------------- |
 | Integration name | A name for the integration. | Required. |
-| Service Account JSON | Paste the full contents of the service account key JSON file downloaded in [Step 1](/content/integrations/google-sheets#step-1-get-the-google-console-credentials). | Required. |
+| Service Account JSON | Upload the service account key JSON file downloaded in [Step 1](/content/integrations/google-sheets#step-1-get-the-google-console-credentials). | Required. |
 | Description | A description of the integration. | Required. |
 
 <ol start="5">
@@ -124,7 +124,7 @@ The following operations are available for use with this integration.
 | [Delete Spreadsheet](/content/integrations/google-sheets-operations#delete-spreadsheet) | Permanently delete a spreadsheet by its ID, without moving it to the trash. |
 | [Append Values](/content/integrations/google-sheets-operations#append-values) | Append multiple rows to a specified range in a sheet. |
 | [Append Row](/content/integrations/google-sheets-operations#append-row) | Append a single row to a sheet. |
-| [Append or Update Row](/content/integrations/google-sheets-operations#append-or-update-row) | Update a row at the given index if it exists, or append a new row at the end of the sheet if it doesn't. |
+| [Append or Update Row](/content/integrations/google-sheets-operations#append-or-update-row) | Update a row at the given index if it has data, or write the row there if it is empty. |
 | [Read Values](/content/integrations/google-sheets-operations#read-values) | Read values from a specified range in a sheet. |
 | [Get Rows](/content/integrations/google-sheets-operations#get-rows) | Read all rows from a sheet. |
 | [Update Row](/content/integrations/google-sheets-operations#update-row) | Update a specific row by index. |

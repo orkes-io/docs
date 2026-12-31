@@ -40,12 +40,13 @@ Retrieves incoming updates using long polling.
 | --------- | ----------- | ---- | ----------------- |
 | Offset | The identifier of the first update to return. | string | Optional. | 
 | Limit | The maximum number of updates to return (1-100). | string | Optional. | 
-| Timeout | The timeout in seconds for long polling. | string | Optional. | 
+| Timeout | The timeout in seconds for long polling. The default is 0, which is short polling. | string | Optional. | 
+| Allowed Updates | The update types to receive, for example `["message", "edited_message", "callback_query", "inline_query"]`. Include `callback_query` and `inline_query` to get the IDs that Answer Callback Query and Answer Inline Query need. Telegram keeps this list for the bot, for every client and webhook, until it is set again. Leave it empty to keep the current setting. | array | Optional. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns a list of updates, each with `updateId`, `message`, and `editedMessage`. The values are returned under `data.result`.
+Returns a list of updates. Each update has an `updateId` and one field for its type, such as `message`, `editedMessage`, `callbackQuery`, or `inlineQuery`. The other type fields are null. A `callbackQuery` includes `id`, `from`, `message`, and `data`. An `inlineQuery` includes `id`, `from`, and `query`. The values are returned under `data.result`.
 
 </TabItem>
 </Tabs>
@@ -207,7 +208,7 @@ Sends a static .WEBP, animated .TGS, or video .WEBM sticker.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Chat Id | The ID of the chat to send the sticker to. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
-| Sticker | The file ID or the URL of the sticker. | string | Required. | 
+| Sticker | The file ID of the sticker, or the URL of a .WEBP sticker. | string | Required. | 
 | Emoji | The emoji associated with the sticker. | string | Optional. | 
 | Disable Notification | Whether to send the message silently. Set to `true` to send it silently. | string | Optional. | 
 | Reply To Message Id | The ID of the message to reply to. | string | Optional. | 
@@ -215,7 +216,7 @@ Sends a static .WEBP, animated .TGS, or video .WEBM sticker.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the sent message with `messageId`, `date`, `chat`, and `from`. The values are returned under `data.result`.
+Returns the sent message with `messageId`, `date`, `chat`, `from`, and `sticker` (`fileId`, `fileUniqueId`, `type`, `width`, `height`, `isAnimated`, `isVideo`, `thumbnail`, `emoji`, `setName`, and `fileSize`). The values are returned under `data.result`.
 
 </TabItem>
 </Tabs>
@@ -251,7 +252,7 @@ Shows a status, such as typing, to the user. The status lasts 5 seconds or less.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Chat Id | The ID of the chat to show the status in. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
+| Chat Id | The ID of the chat to show the status in, or the @username of the supergroup. Channels are not supported. To get the chat ID, send a message to the bot, run the [Get Updates](/content/integrations/telegram-operations#get-updates) operation, and copy the `id` under `message.chat` in the output. Group chat IDs start with a minus sign. | string | Required. | 
 | Action | The status to show. Supported values are `typing`, `upload_photo`, `record_video`, `upload_video`, `record_voice`, `upload_voice`, `upload_document`, `choose_sticker`, `find_location`, `record_video_note`, and `upload_video_note`. | string | Required. | 
 
 </TabItem>
@@ -530,7 +531,7 @@ Retrieves basic information about a file and prepares it for download.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| File Id | The ID of the file. To get the file ID, copy the `fileId` from the `photo`, `video`, `audio`, `document`, or `animation` field of a message in the output of an operation such as [Send Photo](/content/integrations/telegram-operations#send-photo) or [Get Updates](/content/integrations/telegram-operations#get-updates). | string | Required. | 
+| File Id | The ID of the file. To get the file ID, copy the `fileId` from the `photo`, `video`, `audio`, `document`, `animation`, or `sticker` field of a message in the output of an operation such as [Send Photo](/content/integrations/telegram-operations#send-photo) or [Get Updates](/content/integrations/telegram-operations#get-updates). | string | Required. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -549,7 +550,7 @@ Sends an answer to a callback query from an inline keyboard. The answer appears 
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Callback Query Id | The ID of the callback query to answer. Telegram provides this ID when a user presses a button on an inline keyboard. No operation in this integration returns it. As a workaround, use an HTTP task to call the Telegram Bot API `getUpdates` method and read `callback_query.id` from the response. | string | Required. | 
+| Callback Query Id | The ID of the callback query to answer. Telegram provides this ID when a user presses a button on an inline keyboard. To get it, run [Get Updates](/content/integrations/telegram-operations#get-updates) with `callback_query` in Allowed Updates and copy `callbackQuery.id` from the output. Answer soon after the button press, or Telegram rejects the ID. | string | Required. | 
 | Text | The text of the notification, 0-200 characters. | string | Optional. | 
 | Show Alert | Whether to show an alert instead of a notification. Set to `true` to show an alert. | string | Optional. | 
 | Url | The URL that the user's client opens. | string | Optional. | 
@@ -572,10 +573,13 @@ Sends an answer to an inline query.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Inline Query Id | The ID of the inline query to answer. Telegram provides this ID when a user types the bot's username in a chat. No operation in this integration returns it. As a workaround, use an HTTP task to call the Telegram Bot API `getUpdates` method and read `inline_query.id` from the response. | string | Required. | 
+| Inline Query Id | The ID of the inline query to answer. Telegram provides this ID when a user types the bot's username in a chat. To get it, turn on inline mode by sending `/setinline` to @BotFather, then run [Get Updates](/content/integrations/telegram-operations#get-updates) with `inline_query` in Allowed Updates and copy `inlineQuery.id` from the output. | string | Required. | 
 | Results | A JSON array of inline query results. For example, `[{"type":"article","id":"1","title":"Title","input_message_content":{"message_text":"Text"}}]`. | string | Required. | 
-| Cache Time | The maximum time in seconds that the results are cached (0-300). | string | Optional. | 
+| Cache Time | The maximum time in seconds that the results are cached on the server. The default is 300. | string | Optional. | 
 | Is Personal | Whether the results are cached only for the user who sent the query. Set to `true` to cache them only for that user. | string | Optional. | 
+| Button Text | The text of the button shown above the inline results. Also set *Button Start Parameter* or *Button Web App Url*, but not both. | string | Required if *Button Start Parameter* or *Button Web App Url* is set. | 
+| Button Start Parameter | The parameter sent in the `/start` message when the user presses the button. Use 1-64 characters: A-Z, a-z, 0-9, `_`, and `-`. | string | Required if *Button Text* is set and *Button Web App Url* is empty. | 
+| Button Web App Url | The HTTPS URL of the Web App that opens when the user presses the button. | string | Required if *Button Text* is set and *Button Start Parameter* is empty. | 
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">

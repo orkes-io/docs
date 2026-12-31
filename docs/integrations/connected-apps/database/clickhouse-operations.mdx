@@ -21,14 +21,13 @@ Runs a SQL statement on the ClickHouse database and returns the result rows.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Query | The SQL statement to run. To pass values in, use named parameters in the form `{name: Type}`, for example `{uid: UInt64}`. | string | Required. |
-| Params | The values for the named parameters, as a JSON object with the parameter names as keys, for example `{"uid": 12345}`. Required if the query contains named parameters. | string | Optional. |
-| Format | The output format, for example JSON, JSONEachRow, or CSV. | string | Optional. |
+| Query | The SQL statement to run. To pass values in, use named parameters in the form `{name: Type}`, for example `{uid: UInt64}`. To pass a table or database name, use the type `Identifier`, for example `{table: Identifier}`. | string | Required. |
+| Params | The values for the named parameters, as a JSON object with the parameter names as keys, for example `{"uid": 12345}`. A value can be text, a number, or a list. Text given for a number or date parameter is converted to that type. Required if the query contains named parameters. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `rows`, a list of objects with the column names as keys. Statements that return no rows, such as CREATE TABLE, ALTER TABLE, and INSERT, return an empty list. Only one statement can run per query.
+Returns `rows`, a list of objects with the column names as keys. Statements that return no rows, such as CREATE TABLE, ALTER TABLE, and INSERT, return an empty list. Only one statement can run per query. Date and DateTime values are returned as text, for example `2026-12-31T10:00:00`.
 
 </TabItem>
 </Tabs>
@@ -44,8 +43,7 @@ Inserts one or more rows into a table.
 | --------- | ----------- | ---- | ----------------- |
 | Table | The name of the table. You can include the database as `database.table`. Without it, the table is looked up in the integration's database. | string | Required. |
 | Columns | The column names, in the same order as the values in each row. | list of strings | Required. |
-| Rows | The rows to insert. Each inner list is one row, with one value per column in the same order as **Columns**. | list of lists | Required. |
-| Format | The data format, for example JSONEachRow or CSV. | string | Optional. |
+| Rows | The rows to insert. Each inner list is one row, with one value per column in the same order as **Columns**. ClickHouse converts each value to the column type. You can also give the rows as JSON text. | list of lists | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">

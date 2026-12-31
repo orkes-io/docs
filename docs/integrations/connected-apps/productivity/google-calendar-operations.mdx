@@ -28,7 +28,7 @@ Create a new event in a Google Calendar with details including title, descriptio
 | Location | The event location, such as an address or meeting room name. | string | Optional. | 
 | Start ISO 8601 | The event start time in ISO 8601 format. For example: **2025-09-22T15:00:00-07:00**. | string | Required. | 
 | End ISO 8601 | The event end time in ISO 8601 format. For example: **2025-09-22T16:00:00-07:00**. | string | Required. |
-| Time Zone Id | The time zone ID in IANA format. Defaults to **UTC** if not specified.<br/>For example: **America/Los_Angeles**. | string | Optional. |
+| Time Zone Id | The time zone ID in IANA format. A start or end time without a UTC offset is read in this time zone, or in **UTC** if not specified.<br/>For example: **America/Los_Angeles**. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -40,7 +40,7 @@ The output contains the created event's details. For a full list of output param
 
 ## List Upcoming Events
 
-Retrieve a list of upcoming events from a Google Calendar within a specified time range. Use it when you need to check availability, display scheduled meetings, or gather calendar data for analytics and reporting.
+Retrieve upcoming events from a Google Calendar from a given time onward, ordered by start time. Use it when you need to check availability, display scheduled meetings, or gather calendar data for analytics and reporting.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -49,8 +49,8 @@ Retrieve a list of upcoming events from a Google Calendar within a specified tim
 | --------- | ----------- | ---- | ----------------- |
 | Calendar Id | The ID of the calendar to use. The calendar must be shared with the service account. | string | Required. |
 | Max Results | The maximum number of events to return. | integer | Required. |
-| Time Min ISO 8601 | The lower bound (inclusive) for the event’s start time in ISO 8601 format. For example: **2025-09-22T15:00:00-07:00**. | string | Required. |
-| Time Zone Id | The time zone ID in IANA format. Defaults to **UTC** if not specified. Include the UTC offset in the ISO 8601 value.<br/>For example: **America/Los_Angeles**. | string | Optional. |
+| Time Min ISO 8601 | Returns events that end after this time, in ISO 8601 format. Events already in progress at this time are included. For example: **2025-09-22T15:00:00-07:00**. | string | Required. |
+| Time Zone Id | The time zone ID in IANA format. A Time Min value without a UTC offset is read in this time zone, or in **UTC** if not specified. If specified, event times in the output use this time zone. Otherwise, they use the calendar's time zone.<br/>For example: **America/Los_Angeles**. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -76,7 +76,7 @@ Update an existing event with details including title, description, location, an
 | Location | The event location, such as an address or meeting room name. Pass an empty value to clear the location. | string | Optional. | 
 | Start ISO 8601 | The updated event start time in ISO 8601 format. For example: **2025-09-22T15:00:00-07:00**. | string | Optional. |
 | End ISO 8601 | The updated event end time in ISO 8601 format. For example: **2025-09-22T16:00:00-07:00**. | string | Optional. |
-| Time Zone Id | The updated time zone ID in IANA format. Defaults to **UTC** if not specified.<br/>For example: **America/Los_Angeles**. | string | Optional. |
+| Time Zone Id | The updated time zone ID in IANA format. A start or end time without a UTC offset is read in this time zone, or in **UTC** if not specified.<br/>For example: **America/Los_Angeles**. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -101,7 +101,7 @@ Events that have attendees can't be updated with this operation. Using it on an 
 | Event Id | The event ID of the calendar event to update. You can get the event ID from the `id` field in the output of the [Add Event](/content/integrations/google-calendar-operations#add-event) or [List Upcoming Events](/content/integrations/google-calendar-operations#list-upcoming-events) operation. | string | Required. |
 | Start ISO 8601 | The updated event start time in ISO 8601 format. For example: **2025-09-22T15:00:00-07:00**. | string | Required. |
 | End ISO 8601 | The updated event end time in ISO 8601 format. For example: **2025-09-22T16:00:00-07:00**. | string | Required. |
-| Time Zone Id | The updated time zone ID in IANA format. Defaults to **UTC** if not specified.<br/>For example: **America/Los_Angeles**. | string | Optional. |
+| Time Zone Id | The updated time zone ID in IANA format. A start or end time without a UTC offset is read in this time zone, or in **UTC** if not specified.<br/>For example: **America/Los_Angeles**. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -133,7 +133,7 @@ The output contains the retrieved event's details. For a full list of output par
 
 ## Check Availability
 
-Check calendar availability for a time slot. Use it when you need to know if a slot is free.
+Check calendar availability for a time slot. Use it when you need to know if a slot is free. Events marked as **Free** in Google Calendar don't count as conflicts.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -143,7 +143,7 @@ Check calendar availability for a time slot. Use it when you need to know if a s
 | Calendar Id | The ID of the calendar to use. The calendar must be shared with the service account. | string | Required. |
 | Start ISO 8601 | The event start time to check for availability in ISO 8601 format. For example: **2025-09-22T15:00:00-07:00**. | string | Required. |
 | End ISO 8601 | The event end time to check for availability in ISO 8601 format. For example: **2025-09-22T16:00:00-07:00**. | string | Required. |
-| Time Zone Id | The time zone ID in IANA format. Defaults to **UTC** if not specified. Include the UTC offset in the ISO 8601 values.<br/>For example: **America/Los_Angeles**. | string | Optional. |
+| Time Zone Id | The time zone ID in IANA format. A start or end time without a UTC offset is read in this time zone, or in **UTC** if not specified.<br/>For example: **America/Los_Angeles**. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">

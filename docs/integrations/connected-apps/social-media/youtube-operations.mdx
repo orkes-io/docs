@@ -99,7 +99,7 @@ List the playlists of your channel or the public playlists of another YouTube ch
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Channel Id | The ID of the channel whose playlists you want. Leave it empty for your own playlists. | string | Optional. |
-| Max Results | The number of playlists to return per page, from 1 to 50. | integer | Optional. |
+| Max Results | The number of playlists to return per page, from 1 to 50. The default is `5`. | integer | Optional. |
 | Page Token | The token of the page to return. Use `nextPageToken` or `prevPageToken` from a previous response. | string | Optional. |
 
 </TabItem>
@@ -199,7 +199,7 @@ List the videos in a playlist.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Playlist Id | The ID of the playlist.<br/>To get it, run the [List Playlists](/content/integrations/youtube-operations#list-playlists) operation and copy the `id` of the playlist in `playlists` from the output. | string | Required. |
-| Max Results | The number of items to return per page, from 1 to 50. | integer | Optional. |
+| Max Results | The number of items to return per page, from 1 to 50. The default is `5`. | integer | Optional. |
 | Page Token | The token of the page to return. Use `nextPageToken` or `prevPageToken` from a previous response. | string | Optional. |
 
 </TabItem>
@@ -258,7 +258,7 @@ List the videos uploaded to a channel.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Channel Id | The ID of the channel, or `mine` for your own channel.<br/>To get your channel ID, run the [List My Channels](/content/integrations/youtube-operations#list-my-channels) operation and copy the `id` from the output. | string | Required. |
-| Max Results | The number of videos to return per page, from 1 to 50. | integer | Optional. |
+| Max Results | The number of videos to return per page, from 1 to 50. The default is `5`. | integer | Optional. |
 | Page Token | The token of the page to return. Use `nextPageToken` or `prevPageToken` from a previous response. | string | Optional. |
 
 </TabItem>
@@ -293,7 +293,7 @@ Returns `videoId`, `title`, `status`, and `privacyStatus`.
 
 ## Update Video
 
-Update the title, description, tags, and category of a video. If Tags is empty, the existing tags are removed.
+Update the title, description, tags, and category of a video.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -303,8 +303,8 @@ Update the title, description, tags, and category of a video. If Tags is empty, 
 | Video Id | The ID of the video to update.<br/>It is the value after `v=` in the video URL: `https://www.youtube.com/watch?v=<VIDEO-ID>`. | string | Required. |
 | Title | The new title of the video. | string | Required. |
 | Description | The new description of the video. | string | Required. |
-| Tags | Comma-separated tags for the video. | string | Optional. |
-| Category Id | The ID of the video category, such as `22` (People & Blogs).<br/>To get category IDs, run the [List Video Categories](/content/integrations/youtube-operations#list-video-categories) operation and copy the `id` from the output. | string | Required. |
+| Tags | Comma-separated tags for the video. Leave empty to keep the current tags. | string | Optional. |
+| Category Id | The ID of the video category, such as `22` (People & Blogs).<br/>To get category IDs, run the [List Video Categories](/content/integrations/youtube-operations#list-video-categories) operation and copy the `id` from the output.<br/>Leave empty to keep the current category. | string | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">

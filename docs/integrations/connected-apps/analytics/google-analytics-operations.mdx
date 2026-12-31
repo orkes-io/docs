@@ -26,11 +26,13 @@ Retrieves a custom analytics report for a GA4 property over a specified date ran
 | End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
 | Metrics | A comma-separated list of GA4 metric names, for example `activeUsers,sessions,screenPageViews`. | string | Required. |
 | Dimensions | A comma-separated list of GA4 dimension names to group results by, for example `pagePath,country`. | string | Optional. |
+| Limit | The maximum number of rows to return. Defaults to 10,000. The maximum is 250,000. | integer | Optional. |
+| Offset | The number of rows to skip, for paging. Defaults to 0. To get the next page, use the `nextOffset` value from the previous response. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `dimensionHeaders` (array of dimension name objects), `metricHeaders` (array of objects with `name` and `type`), `rowCount` (total number of rows), `rows` (array of objects each with a `dimensions` object and a `metrics` object), and `metadata` (`currencyCode` and `timeZone`).
+Returns `dimensionHeaders` (array of dimension name objects), `metricHeaders` (array of objects with `name` and `type`), `rowCount` (total number of matching rows), `nextOffset` (only when more rows remain), `rows` (array of objects each with a `dimensions` object and a `metrics` object), and `metadata` (`currencyCode` and `timeZone`).
 
 </TabItem>
 </Tabs>
@@ -73,7 +75,7 @@ Retrieves the most-visited pages for a GA4 property over a specified date range.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `startDate`, `endDate`, and `pages` (array of objects each with `pagePath`, `pageTitle`, `pageViews`, `activeUsers`, and `averageSessionDuration`).
+Returns `startDate`, `endDate`, `pages` (array of objects each with `pagePath`, `pageTitle`, `pageViews`, `activeUsers`, and `averageSessionDuration`), and `totalPages` (the number of pages returned).
 
 </TabItem>
 </Tabs>
@@ -90,11 +92,13 @@ Retrieves traffic source data showing where users are coming from.
 | Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
 | Start Date | The start date for the report, in YYYY-MM-DD format or as a relative value such as `7daysAgo` or `yesterday`. | string | Required. |
 | End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
+| Limit | The maximum number of rows to return. Defaults to 10,000. The maximum is 250,000. | integer | Optional. |
+| Offset | The number of rows to skip, for paging. Defaults to 0. To get the next page, use the `nextOffset` value from the previous response. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `startDate`, `endDate`, `totalSources` (total number of traffic sources), and `sources` (array of objects each with `source`, `medium`, `campaignName`, `sessions`, `activeUsers`, and `newUsers`).
+Returns `startDate`, `endDate`, `totalSources` (number of sources in this response), `rowCount` (total number of matching rows), `nextOffset` (only when more rows remain), and `sources` (array of objects each with `source`, `medium`, `campaignName`, `sessions`, `activeUsers`, and `newUsers`).
 
 </TabItem>
 </Tabs>
@@ -111,11 +115,13 @@ Retrieves demographic data including country, city, and language for users.
 | Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
 | Start Date | The start date for the report, in YYYY-MM-DD format or as a relative value such as `7daysAgo` or `yesterday`. | string | Required. |
 | End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
+| Limit | The maximum number of rows to return. Defaults to 10,000. The maximum is 250,000. | integer | Optional. |
+| Offset | The number of rows to skip, for paging. Defaults to 0. To get the next page, use the `nextOffset` value from the previous response. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `startDate`, `endDate`, `totalRecords` (total number of demographic records), and `demographics` (array of objects each with `country`, `city`, `language`, `activeUsers`, `sessions`, and `pageViews`).
+Returns `startDate`, `endDate`, `totalRecords` (number of records in this response), `rowCount` (total number of matching rows), `nextOffset` (only when more rows remain), and `demographics` (array of objects each with `country`, `city`, `language`, `activeUsers`, `sessions`, and `pageViews`).
 
 </TabItem>
 </Tabs>
@@ -132,11 +138,13 @@ Retrieves a breakdown of sessions and users by device category, browser, and ope
 | Property Id | The numeric GA4 property ID. To get it, go to your GA4 property and navigate to **Admin** > **Property settings** > **Property ID**. | string | Required. |
 | Start Date | The start date for the report, in YYYY-MM-DD format or as a relative value such as `7daysAgo` or `yesterday`. | string | Required. |
 | End Date | The end date for the report, in YYYY-MM-DD format or as a relative value such as `today`. | string | Required. |
+| Limit | The maximum number of rows to return. Defaults to 10,000. The maximum is 250,000. | integer | Optional. |
+| Offset | The number of rows to skip, for paging. Defaults to 0. To get the next page, use the `nextOffset` value from the previous response. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `startDate`, `endDate`, `totalRecords` (total number of device records), and `devices` (array of objects each with `deviceCategory`, `browser`, `operatingSystem`, `activeUsers`, `sessions`, and `bounceRate`).
+Returns `startDate`, `endDate`, `totalRecords` (number of records in this response), `rowCount` (total number of matching rows), `nextOffset` (only when more rows remain), and `devices` (array of objects each with `deviceCategory`, `browser`, `operatingSystem`, `activeUsers`, `sessions`, and `bounceRate`).
 
 </TabItem>
 </Tabs>

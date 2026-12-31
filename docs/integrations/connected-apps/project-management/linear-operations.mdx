@@ -51,7 +51,7 @@ Retrieves the details of a specific issue by its ID or identifier.
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns the `issue` under `data`, with `id`, `identifier`, `title`, `description`, `priority`, `priorityLabel`, `state` (`name`, `color`), `assignee` (`name`, `email`), `creator` (`name`, `email`), `team` (`name`), `project` (`name`), `labels` (a `nodes` list with `name` and `color`), `createdAt`, `updatedAt`, and `url`.
+Returns the `issue` under `data`, with `id`, `identifier`, `title`, `description`, `priority`, `priorityLabel`, `state` (`name`, `color`), `assignee` (`name`, `email`), `creator` (`name`, `email`), `team` (`name`), `project` (`name`), `labels` (a `nodes` list with `name` and `color`), `createdAt`, `updatedAt`, and `url`. For an issue that was moved to the trash, the output also includes `trashed` set to `true`, and `archivedAt`.
 
 </TabItem>
 </Tabs>
@@ -82,14 +82,14 @@ Returns `success` and the updated `issue` under `data.issueUpdate`, with `id`, `
 
 ## Delete Issue
 
-Deletes an issue by its ID.
+Moves an issue to the trash by its ID. You can still retrieve it with [Get Issue](/content/integrations/linear-operations#get-issue).
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Issue Id | The ID of the issue to delete. To find the issue ID, use the [Search Issues](/content/integrations/linear-operations#search-issues) operation and copy the `id` value from its output. | string | Required. |
+| Issue Id | The ID of the issue to move to the trash. To find the issue ID, use the [Search Issues](/content/integrations/linear-operations#search-issues) operation and copy the `id` value from its output. | string | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -152,7 +152,7 @@ Lists the projects in the workspace, with an optional team filter.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Team Id | The ID of the team to filter by. To find the team ID, use the [List Teams](/content/integrations/linear-operations#list-teams) operation and copy the `id` value from its output. | string | Optional. |
-| First | The maximum number of results to return (default 50). | integer | Optional. |
+| First | The maximum number of results to return (default 50, maximum 250). | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -268,7 +268,7 @@ Lists the cycles of a team, with an optional filter for active cycles.
 | --------- | ----------- | ---- | ----------------- |
 | Team Id | The ID of the team to list cycles for. To find the team ID, use the [List Teams](/content/integrations/linear-operations#list-teams) operation and copy the `id` value from its output. | string | Required. |
 | Active Only | Select to list only active cycles. | boolean | Optional. |
-| First | The maximum number of results to return (default 50). | integer | Optional. |
+| First | The maximum number of results to return (default 50, maximum 250). | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">

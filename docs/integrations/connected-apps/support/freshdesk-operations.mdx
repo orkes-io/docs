@@ -24,8 +24,8 @@ Creates a new ticket.
 | Subject | The subject of the ticket. | string | Required. |
 | Description | The content of the ticket, in HTML. | string | Required. |
 | Email | The email address of the requester. If no contact has this email address, Freshdesk creates one. | string | Required. |
-| Priority | The priority of the ticket: `1` (Low), `2` (Medium), `3` (High), or `4` (Urgent). | integer | Required. |
-| Status | The status of the ticket: `2` (Open), `3` (Pending), `4` (Resolved), or `5` (Closed). | integer | Required. |
+| Priority | The priority of the ticket: `1` (Low), `2` (Medium), `3` (High), or `4` (Urgent). Default: `1`. | integer | Optional. |
+| Status | The status of the ticket: `2` (Open), `3` (Pending), `4` (Resolved), or `5` (Closed). Default: `2`. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -56,7 +56,7 @@ Returns the ticket details: `association_type`, `attachments`, `cc_emails`, `com
 
 ## Update Ticket
 
-Updates the subject, description, priority, and status of a ticket.
+Updates one or more details of a ticket. Enter at least one of Subject, Description, Priority, or Status. Fields left empty keep their current value.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -64,10 +64,10 @@ Updates the subject, description, priority, and status of a ticket.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/freshdesk-operations#create-ticket) or [List Tickets](/content/integrations/freshdesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
-| Subject | The new subject of the ticket. | string | Required. |
-| Description | The new content of the ticket, in HTML. | string | Required. |
-| Priority | The new priority of the ticket: `1` (Low), `2` (Medium), `3` (High), or `4` (Urgent). | integer | Required. |
-| Status | The new status of the ticket: `2` (Open), `3` (Pending), `4` (Resolved), or `5` (Closed). | integer | Required. |
+| Subject | The new subject of the ticket. | string | Optional. |
+| Description | The new content of the ticket, in HTML. | string | Optional. |
+| Priority | The new priority of the ticket: `1` (Low), `2` (Medium), `3` (High), or `4` (Urgent). | integer | Optional. |
+| Status | The new status of the ticket: `2` (Open), `3` (Pending), `4` (Resolved), or `5` (Closed). | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -79,19 +79,28 @@ Returns the details of the updated ticket: `attachments`, `cc_emails`, `company_
 
 ## List Tickets
 
-Lists the tickets, one page at a time.
+Lists tickets, with optional filters and sorting. Without Filter or Updated Since, Freshdesk returns only tickets created in the last 30 days.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Page | The page number to return, starting from `1`. | integer | Required. |
+| Filter | A predefined filter: `new_and_my_open`, `watching`, `spam`, or `deleted`. Leave empty to list all tickets. | string | Optional. |
+| Requester Id | Only tickets raised by this contact. To find the contact ID, run [List Contacts](/content/integrations/freshdesk-operations#list-contacts) and copy the `id` from the output. | integer | Optional. |
+| Email | Only tickets raised by the requester with this email address. | string | Optional. |
+| Company Id | Only tickets of this company. To find the company ID, run [List Companies](/content/integrations/freshdesk-operations#list-companies) and copy the `id` from the output. | integer | Optional. |
+| Updated Since | Only tickets updated at or after this time, in ISO 8601 format. For example, `2026-01-01T00:00:00Z`. | string | Optional. |
+| Order By | The field to sort by: `created_at`, `due_by`, `updated_at`, or `status`. Default: `created_at`. | string | Optional. |
+| Order Type | The sort direction: `asc` or `desc`. Default: `desc`. | string | Optional. |
+| Include Description | Select to return the description of each ticket. Freshdesk charges extra API credits for it. | boolean | Optional. |
+| Page | The page number to return. Default: `1`. | integer | Optional. |
+| Per Page | The number of tickets per page, from `1` to `100`. Default: `30`. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
-Returns `tickets`, a list of tickets. Each ticket has: `associated_tickets_count`, `association_type`, `cc_emails`, `company_id`, `created_at`, `custom_fields`, `due_by`, `email_config_id`, `fr_due_by`, `fr_escalated`, `fwd_emails`, `group_id`, `id`, `is_escalated`, `nr_due_by`, `nr_escalated`, `priority`, `product_id`, `reply_cc_emails`, `requester_id`, `responder_id`, `source`, `source_info`, `spam`, `status`, `structured_description`, `subject`, `support_email`, `tags`, `ticket_bcc_emails`, `ticket_cc_emails`, `to_emails`, `type`, and `updated_at`.
+Returns `tickets`, a list of tickets. Each ticket has: `associated_tickets_count`, `association_type`, `cc_emails`, `company_id`, `created_at`, `custom_fields`, `due_by`, `email_config_id`, `fr_due_by`, `fr_escalated`, `fwd_emails`, `group_id`, `id`, `is_escalated`, `nr_due_by`, `nr_escalated`, `priority`, `product_id`, `reply_cc_emails`, `requester_id`, `responder_id`, `source`, `source_info`, `spam`, `status`, `structured_description`, `subject`, `support_email`, `tags`, `ticket_bcc_emails`, `ticket_cc_emails`, `to_emails`, `type`, and `updated_at`. The `description` and `description_text` fields are returned only when Include Description is selected.
 
 </TabItem>
 </Tabs>
@@ -115,6 +124,25 @@ Returns `status`, which is `deleted` once the ticket is deleted.
 </TabItem>
 </Tabs>
 
+## Restore Ticket
+
+Restores a deleted ticket by its ID.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Ticket Id | The ID of the deleted ticket. To find the ticket ID, run [List Tickets](/content/integrations/freshdesk-operations#list-tickets) with Filter set to `deleted` and copy the `id` from the output. | integer | Required. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns `status`, which is `restored` once the ticket is restored.
+
+</TabItem>
+</Tabs>
+
 ## Add Note To Ticket
 
 Adds a note to a ticket.
@@ -126,7 +154,7 @@ Adds a note to a ticket.
 | --------- | ----------- | ---- | ----------------- |
 | Ticket Id | The ID of the ticket. To find the ticket ID, run [Create Ticket](/content/integrations/freshdesk-operations#create-ticket) or [List Tickets](/content/integrations/freshdesk-operations#list-tickets) and copy the `id` from the output. | integer | Required. |
 | Body | The content of the note, in HTML. | string | Required. |
-| Private Note | Select to make the note private, visible only to agents. Clear it to make the note public, which sends it to the requester. | boolean | Required. |
+| Private Note | Select to make the note private, visible only to agents. Clear it to make the note public, visible to the ticket's requester. Selected by default. | boolean | Required. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -158,7 +186,7 @@ Returns the details of the created reply: `attachments`, `bcc_emails`, `body`, `
 
 ## Create Contact
 
-Creates a new contact.
+Creates a new contact. Enter at least one of Email, Phone, Mobile, Twitter Id, or Unique External Id.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -166,9 +194,12 @@ Creates a new contact.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Name | The name of the contact. | string | Required. |
-| Email | The email address of the contact. It must be unique in Freshdesk. | string | Required. |
-| Phone | The phone number of the contact. | string | Required. |
-| Company Id | The ID of the company the contact belongs to. Enter `0` if the contact has no company. To find the company ID, run [List Companies](/content/integrations/freshdesk-operations#list-companies) and copy the `id` from the output. | integer | Required. |
+| Email | The primary email address of the contact. It must be unique in Freshdesk. | string | Optional. |
+| Phone | The phone number of the contact. | string | Optional. |
+| Mobile | The mobile number of the contact. | string | Optional. |
+| Twitter Id | The Twitter (X) handle of the contact. Freshdesk saves it in `social_handler`, not in `twitter_id`. | string | Optional. |
+| Unique External Id | Your own unique ID for the contact. | string | Optional. |
+| Company Id | The ID of the company to link the contact to. To find the company ID, run [List Companies](/content/integrations/freshdesk-operations#list-companies) and copy the `id` from the output. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -199,7 +230,7 @@ Returns the contact details: `active`, `address`, `avatar`, `city`, `company_id`
 
 ## Update Contact
 
-Updates the name and phone number of a contact.
+Updates one or more details of a contact. Enter at least one of Name, Email, Phone, Mobile, or Company Id. Fields left empty keep their current value.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
@@ -207,8 +238,11 @@ Updates the name and phone number of a contact.
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
 | Contact Id | The ID of the contact. To find the contact ID, run [Create Contact](/content/integrations/freshdesk-operations#create-contact) or [List Contacts](/content/integrations/freshdesk-operations#list-contacts) and copy the `id` from the output. | integer | Required. |
-| Name | The new name of the contact. | string | Required. |
-| Phone | The new phone number of the contact. | string | Required. |
+| Name | The new name of the contact. | string | Optional. |
+| Email | The new primary email address of the contact. | string | Optional. |
+| Phone | The new phone number of the contact. | string | Optional. |
+| Mobile | The new mobile number of the contact. | string | Optional. |
+| Company Id | The ID of the company to link the contact to. To find the company ID, run [List Companies](/content/integrations/freshdesk-operations#list-companies) and copy the `id` from the output. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -220,19 +254,48 @@ Returns the details of the updated contact: `active`, `address`, `avatar`, `city
 
 ## List Contacts
 
-Lists the contacts, one page at a time.
+Lists contacts, with optional filters.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Page | The page number to return, starting from `1`. | integer | Required. |
+| Email | Only the contact with this email address. | string | Optional. |
+| Mobile | Only contacts with this mobile number. | string | Optional. |
+| Phone | Only contacts with this phone number. | string | Optional. |
+| Company Id | Only contacts of this company. To find the company ID, run [List Companies](/content/integrations/freshdesk-operations#list-companies) and copy the `id` from the output. | integer | Optional. |
+| State | Only contacts in this state: `blocked`, `deleted`, `unverified`, or `verified`. | string | Optional. |
+| Updated Since | Only contacts updated at or after this time, in ISO 8601 format. For example, `2026-01-01T00:00:00Z`. | string | Optional. |
+| Page | The page number to return. Default: `1`. | integer | Optional. |
+| Per Page | The number of contacts per page, from `1` to `100`. Default: `30`. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
 
 Returns `contacts`, a list of contacts. Each contact has: `active`, `address`, `city`, `company_id`, `contact_type`, `country`, `created_at`, `csat_rating`, `custom_fields`, `description`, `email`, `facebook_id`, `first_name`, `first_seen`, `guest_name`, `guest_profile_pic`, `id`, `ip_address`, `job_title`, `language`, `last_name`, `last_seen`, `mobile`, `mobile_dialable`, `name`, `org_contact_id`, `org_contact_id_str`, `other_companies`, `other_phone_numbers`, `owner_agent`, `phone`, `phone_dialable`, `preferred_source`, `social_handler`, `state`, `time_zone`, `twitter_id`, `unique_external_id`, `updated_at`, `visitor_id`, and `zipcode`.
+
+</TabItem>
+</Tabs>
+
+## Create Company
+
+Creates a new company.
+
+<Tabs>
+<TabItem value="input" label="Input Parameters">
+
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Name | The name of the company. It must be unique in Freshdesk. | string | Required. |
+| Description | The description of the company. | string | Optional. |
+| Domains | The email domains of the company. For example, `example.com`. Contacts with these domains are linked to the company. Select **Add item** to add each domain. | array | Optional. |
+| Note | An internal note about the company. | string | Optional. |
+
+</TabItem>
+<TabItem value="output" label="Output Parameters">
+
+Returns the details of the created company: `account_tier`, `created_at`, `custom_fields`, `description`, `domains`, `health_score`, `id`, `industry`, `name`, `note`, `org_company_id`, `org_company_id_str`, `owner_agent`, `renewal_date`, and `updated_at`.
 
 </TabItem>
 </Tabs>
@@ -246,7 +309,7 @@ Lists the companies, one page at a time.
 
 | Parameter | Description | Type | Required/Optional |
 | --------- | ----------- | ---- | ----------------- |
-| Page | The page number to return, starting from `1`. | integer | Required. |
+| Page | The page number to return. Default: `1`. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
@@ -277,12 +340,15 @@ Returns the company details: `account_tier`, `created_at`, `custom_fields`, `des
 
 ## List Agents
 
-Lists all the agents.
+Lists the agents, one page at a time.
 
 <Tabs>
 <TabItem value="input" label="Input Parameters">
 
-This operation has no input parameters.
+| Parameter | Description | Type | Required/Optional |
+| --------- | ----------- | ---- | ----------------- |
+| Page | The page number to return. Default: `1`. | integer | Optional. |
+| Per Page | The number of agents per page, from `1` to `100`. Default: `30`. | integer | Optional. |
 
 </TabItem>
 <TabItem value="output" label="Output Parameters">
